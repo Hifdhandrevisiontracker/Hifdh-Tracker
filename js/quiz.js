@@ -5,7 +5,7 @@
    The student marks their own answer (Correct / Hesitated / Missed); pages
    they miss can be marked "weak" so revision gives them more attention.
    ========================================================================== */
-const QZ_TYPES=['next','prev','finish','surah'];
+const QZ_TYPES=['next','prev','finish','surah','similar'];
 let QZ=null;            // the quiz in progress (kept while moving between tabs)
 let QZ_CFG=null;        // the setup form
 let QZ_RNG=Math.random; // tests can replace this to get the same questions every time
@@ -50,7 +50,7 @@ function qzShuffle(arr){for(let i=arr.length-1;i>0;i--){const j=Math.floor(QZ_RN
 function qzCandidates(pool){
   const inPool=new Set(pool.map(([s,a])=>s+':'+a));
   const surahsInPool=new Set(pool.map(x=>x[0]));
-  const c={next:[],prev:[],finish:[],surah:[]};
+  const c={next:[],prev:[],finish:[],surah:[],similar:(typeof simQuizCandidates==='function')?simQuizCandidates(pool):[]};
   for(const [s,a] of pool){
     const n=QuranData.Sura[s][1], w=qzWords(s,a).length;
     if(a<n&&inPool.has(s+':'+(a+1)))c.next.push({type:'next',s,a,as:s,aa:a+1});
@@ -85,6 +85,7 @@ function qzBuild(cfg){
     if(used.has(key))continue;
     used.add(key);
     if(q.type==='surah')q.opts=qzSurahOptions(q.s,surahsInPool);
+    if(q.type==='similar'){q.opts=qzShuffle([q.ai,...q.others]);q.ans=q.ai}
     qs.push(q);
   }
   return qzShuffle(qs);
@@ -98,8 +99,11 @@ function qzSet(k,v){
   else c[k]=v;
   rQuiz();
 }
-function qzStart(){
+async function qzStart(){
   const c=qzCfg();
+  if(c.types.includes('similar')){
+    try{await Promise.all([simLoad(),loadMushaf().catch(()=>{}),loadQText('ar')])}catch(e){toast(t('sim_err'),4000);return}
+  }
   if(c.scope==='pages'){
     const a=Math.round(Number(($('qzFrom')||{}).value||c.from)),b=Math.round(Number(($('qzTo')||{}).value||c.to));
     if(!(a>=1&&a<=604&&b>=1&&b<=604)){toast(t('qz_pages_bad'));return}
@@ -117,7 +121,7 @@ function qzHint(){if(QZ){QZ.hint=true;rQuiz(true)}}
 function qzPick(opt){
   if(!QZ||QZ.picked!=null)return;
   const q=QZ.qs[QZ.i];QZ.picked=opt;QZ.shown=true;
-  qzRecord(opt===q.s?'c':'m');
+  qzRecord(opt===(q.type==='similar'?q.ans:q.s)?'c':'m');
   rQuiz(true);
 }
 function qzGrade(g){if(!QZ||QZ.res.length>QZ.i)return;qzRecord(g);qzNext()}
@@ -238,16 +242,32 @@ function qzSetupHtml(){
 function qzQuestionHtml(){
   const q=QZ.qs[QZ.i], n=QZ.qs.length;
   const graded=QZ.res[QZ.i]!=null;
-  const ask={next:t('qz_ask_next'),prev:t('qz_ask_prev'),finish:t('qz_ask_finish'),surah:t('qz_ask_surah')}[q.type];
+  const ask={next:t('qz_ask_next'),prev:t('qz_ask_prev'),finish:t('qz_ask_finish'),surah:t('qz_ask_surah'),similar:t('qz_ask_similar')}[q.type];
   let h=`<div class="qz-progress"><div class="row"><span class="mu">${esc(t('qz_q_of',{i:QZ.i+1,n}))}</span>
       <button class="linkbtn" onclick="qzFinish()">${esc(t('qz_end'))}</button></div>
       <div class="qz-bar"><i style="width:${(QZ.i/n)*100}%"></i></div></div>
     <div class="card qz-card">
       <div class="pill">${esc(t('qz_t_'+q.type))}</div>
       <div class="qz-ask">${esc(ask)}</div>
-      ${q.type==='finish'?qzAyahHtml(q.s,q.a,{cut:q.cut,rest:QZ.shown}):qzAyahHtml(q.s,q.a,{noNum:q.type==='surah'&&!QZ.shown})}
-      ${q.type!=='surah'||QZ.shown?`<div class="qz-ref mu">${esc(qzRef(q.s,q.a))}</div>`:''}
+      ${q.type==='similar'?(q.a>1?qzAyahHtml(q.s,q.a-1)+`<div class="qz-ref mu">${esc(qzRef(q.s,q.a-1))}</div>`:`<div class="qz-ayah sim-sur" lang="ar" dir="rtl">سُورَةُ ${esc(QuranData.Sura[q.s][4])}</div><div class="qz-ref mu">${esc(t('qz_sim_start',{name:surahName(q.s-1)}))}</div>`)
+       :(q.type==='finish'?qzAyahHtml(q.s,q.a,{cut:q.cut,rest:QZ.shown}):qzAyahHtml(q.s,q.a,{noNum:q.type==='surah'&&!QZ.shown}))}
+      ${q.type!=='similar'&&(q.type!=='surah'||QZ.shown)?`<div class="qz-ref mu">${esc(qzRef(q.s,q.a))}</div>`:''}
     </div>`;
+  if(q.type==='similar'){
+    const done=QZ.picked!=null;
+    h+=`<div class="qz-opts sim-opts">${q.opts.map(o=>{
+      let cls='';if(done){if(o===q.ans)cls='right';else if(o===QZ.picked)cls='wrong'}
+      const [so,ao]=ayahRef(o);
+      const rg=done?(o===q.ans?(q.others.map(j=>simBackRanges(q.ans,j)||[]).flat()):((simOf(q.ans).find(x=>x[0]===o)||[])[3]||[])):null;
+      return `<button type="button" class="qz-opt sim-opt ${cls}" ${done?'disabled':''} onclick="qzPick(${o})">${simAyahHtml(o,rg)}${done?`<span class="mu sim-oref">${esc(surahName(so-1))} ${so}:${ao}</span>`:''}</button>`}).join('')}</div>`;
+    if(done){
+      h+=`<div class="ai-status ${QZ.picked===q.ans?'ok':'err'}" role="status">${esc(QZ.picked===q.ans?t('qz_right'):t('qz_sim_wrong',{ref:q.s+':'+q.a}))}</div>
+        <div class="mu" style="font-size:.78rem;margin:6px 2px">${esc(t('qz_sim_note'))}</div>
+        <div class="two"><button class="g" onclick="openSimilarSheet(${q.ans})">🔍 ${esc(t('sim_compare'))}</button>
+        <button onclick="qzNext()">${esc(QZ.i+1>=n?t('qz_finish'):t('qz_next_q'))}</button></div>`;
+    }
+    return h;
+  }
   if(q.type==='surah'){
     h+=`<div class="qz-opts">${q.opts.map(o=>{
       let cls='';if(QZ.picked!=null){if(o===q.s)cls='right';else if(o===QZ.picked)cls='wrong'}

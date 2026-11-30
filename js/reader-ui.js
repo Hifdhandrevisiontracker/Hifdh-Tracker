@@ -13,6 +13,8 @@ let RD_TOK=0, RD_PANELS=null, RD_UNIT=1, RD_SPREAD=false, RD_BUSY=false, RD_PT=n
 /* Small line icons (same style as the rest of the app) */
 const RDI=(d,w)=>`<svg viewBox="0 0 24 24" width="${w||22}" height="${w||22}" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${d}</svg>`;
 const RD_ICO={
+  sim:RDI('<rect x="3" y="5" width="12" height="12" rx="2"/><path d="M9 3h10a2 2 0 0 1 2 2v10"/>'),
+  coach:RDI('<path d="M4 19V9l8-5 8 5v10"/><path d="m8.5 13.5 2.5 2.5 4.5-5"/>'),
   goto:RDI('<path d="M4 6h16M4 12h16M4 18h10"/>'),
   bm:RDI('<path d="M6 3h12v18l-6-4-6 4z"/>'),
   bmOn:RDI('<path d="M6 3h12v18l-6-4-6 4z" fill="currentColor"/>'),
@@ -58,11 +60,11 @@ function rdSurahsOn(p){return [...new Set(ayahsOnPage(p).map(x=>x[0]))]}
 /* ------------------------------ Shell ------------------------------------- */
 function rdShellHtml(r){
   const ib=(fn,label,glyph,cls)=>`<button type="button" class="rd-ib${cls?' '+cls:''}" aria-label="${esc(label)}" onclick="${fn}">${glyph}</button>`;
-  return `<div class="rd${r.night?' night':''}${r.test?' test':''}" id="rd" data-ui="${r.ui?1:0}" data-view="${r.view}" onclick="rdRootClick(event)" oncontextmenu="return false">
+  return `<div class="rd${r.night?' night':''}${r.test?' test':''}${r.fit==='fill'?'':' cmf'}" id="rd" data-ui="${r.ui?1:0}" data-view="${r.view}" onclick="rdRootClick(event)" oncontextmenu="return false">
     <div class="rd-top">
       ${RD_RET?`<button type="button" class="rd-ib rd-back" aria-label="${esc(t('btn_back'))}" onclick="rdBack()">‹</button>`:''}
       ${ib('openReaderGoto()',t('rd_goto'),RD_ICO.goto,'rd-goto')}
-      <div class="rd-title"><b id="rdT1"></b><span id="rdT2"></span></div>
+      <button type="button" class="rd-title" onclick="openSurahInfo()" aria-label="${esc(t('si_title'))}"><b id="rdT1"></b><span id="rdT2"></span></button>
       ${ib("openReaderGoto('bm')",t('rv_bookmarks'),RD_ICO.bm)}${ib('openReaderTrPicker()',t('tp_title'),RD_ICO.globe)}${ib('openReaderMenu()',t('rv_menu'),RD_ICO.more)}
     </div>
     <div class="rd-hl" id="rdHl" aria-hidden="true"><span id="rdHl1"></span><span id="rdHl2"></span></div>
@@ -82,10 +84,13 @@ function rQuran(){
   $('rdRoot').innerHTML=rdShellHtml(r);
   rdApplyUi();
   rdHook();
+  if(typeof metaLoad==='function'&&!QMETA)metaLoad().then(()=>{if(TAB==='quran')rdUpdateTop()}).catch(()=>{});
+  if(typeof simLoad==='function'&&!QSIM)simLoad().then(()=>{if(TAB==='quran')rdMarkAll()}).catch(()=>{});
   if(typeof auRenderBar==='function')auRenderBar();
   rdPaint();
 }
 function rdLeave(){
+  if(rdState().coach&&typeof coPause==='function')coPause(true);
   RD_TOK++;RD_PANELS=null;RD_BUSY=false;clearTimeout(RD_LPT);RD_PT=null;
   document.body.classList.remove('rd-on','rd-nav-off','rd-night');
   const root=$('rdRoot');if(root)root.innerHTML='';
@@ -115,8 +120,10 @@ function rdUpdateTop(){
   const pg=RD_SPREAD&&p<604?`${p} · ${p+1}`:String(p);
   const sub=t('juz_n',{n:juzOf(p)})+' · '+t('rd_page_of',{p:pg});
   const set=(id,v)=>{const e=$(id);if(e)e.textContent=v};
-  set('rdT1',names);set('rdT2',sub);
-  set('rdHl1',names);set('rdHl2',t('juz_n',{n:juzOf(p)})+' · '+t('hizb_n',{n:hzLast(p)}));
+  const sj=(typeof sajOf==='function')?rdPagesOfUnit(rdUnitOf(p)).flatMap(pp=>ayahsOnPage(pp).map(([s,a])=>ayahIdx(s,a))).find(i=>sajOf(i)!=null):undefined;
+  const sjTxt=sj!=null?' · ۩ '+t('si_sajdah'):'';
+  set('rdT1',names);set('rdT2',sub+sjTxt);
+  set('rdHl1',names);set('rdHl2',t('juz_n',{n:juzOf(p)})+' · '+t('hizb_n',{n:hzLast(p)})+sjTxt);
   set('rdFoot',pg);
 }
 
@@ -344,12 +351,14 @@ function rdListHtml(r){
 function rdMarkAll(){
   const r=rdState(),st=$('rdStage');
   if(!st)return;
+  if(r.coach&&typeof coSyncShown==='function')coSyncShown();
   const bms=new Set(bmLoad().map(x=>x.i));
   const hidden=r.test?new Set(rdVisibleAyahIdx().filter(i=>!r.shown.has(i))):null;
-  const ws=r.wsel;
+  const ws=r.wsel,rg=r.test?null:rdSelRange();
   st.querySelectorAll('.w').forEach(el=>{
     const i=+el.dataset.i,mk=el.classList.contains('mk');
     el.classList.toggle('bm',bms.has(i)&&mk);
+    if(mk)el.classList.toggle('sim',Boolean(r.simMark&&typeof simCount==='function'&&simCount(i)>0));
     el.classList.toggle('wsel',Boolean(ws&&ws.i===i&&!mk&&String(ws.w)===el.dataset.w));
     const hid=Boolean(hidden&&hidden.has(i)&&!mk);
     el.classList.toggle('hid',hid);
@@ -357,7 +366,7 @@ function rdMarkAll(){
   });
   st.querySelectorAll('.q-row').forEach(el=>{
     const i=+el.dataset.i;
-    el.classList.toggle('sel',r.sel===i);
+    el.classList.toggle('sel',Boolean(rg&&i>=rg[0]&&i<=rg[1]));
     el.classList.toggle('play',typeof AU!=='undefined'&&AU.hl===i);
   });
   rdDrawHl();
@@ -372,9 +381,11 @@ function rdFocusSel(){
 /* One soft block per ayah that follows the ayah's own lines (selected ayah, and the ayah being recited) */
 function rdHlSet(){
   const r=rdState(),m=new Map();
-  if(r.sel!=null&&!r.test)m.set(r.sel,'sel');
+  const rg=r.test?null:rdSelRange();
+  if(rg){const ids=[];for(let k=rg[0];k<=rg[1]&&ids.length<400;k++)ids.push(k);m.set('sel',ids)}
   const pl=(typeof AU!=='undefined')?AU.hl:null;
-  if(pl!=null)m.set(pl,(m.get(pl)?m.get(pl)+' ':'')+'play');
+  if(pl!=null)m.set('play',[pl]);
+  if(r.coach&&typeof coCur==='function'){const ci=coCur(r.coach);if(ci!=null)m.set('coach',[ci])}
   return m;
 }
 function rdDrawHl(){
@@ -383,8 +394,8 @@ function rdDrawHl(){
   const set=rdHlSet();
   if(!set.size)return;
   st.querySelectorAll('.mp').forEach(mp=>{
-    set.forEach((cls,i)=>{
-      const ws=mp.querySelectorAll(`.w[data-i="${i}"]`);
+    set.forEach((ids,cls)=>{
+      const ws=mp.querySelectorAll(ids.map(i=>`.w[data-i="${i}"]`).join(','));
       if(!ws.length)return;
       const base=mp.getBoundingClientRect(),bl=mp.clientLeft||0,bt=mp.clientTop||0;
       const lines=new Map();
@@ -508,16 +519,25 @@ function rdTap(target){
   const r=rdState();
   if(target&&target.closest&&target.closest('button,a,input,select,textarea,.rd-bub'))return;
   const w=target&&target.closest?target.closest('.w, .q-row'):null;
+  if(r.test&&r.coach){if(w&&w.dataset.i!=null&&+w.dataset.i===coCur(r.coach))coReveal();return}
   if(r.test&&w&&w.dataset.i!=null){rdTestToggle(+w.dataset.i);return}
   if(r.sel!=null){
     const wd=w&&w.classList.contains('w')&&!w.classList.contains('mk')?w:null;
+    const ti=w&&w.dataset.i!=null?+w.dataset.i:null;
+    if(ti!=null&&(ti!==r.sel||r.selTo!=null)){      // tap another ayah: the selection stretches to it
+      r.selTo=ti===r.sel?null:ti;r.wsel=null;
+      rdMarkAll();rdBubble();return;
+    }
     if(wd&&+wd.dataset.i===r.sel&&wd.dataset.w){
       const k=+wd.dataset.w;
       r.wsel=(r.wsel&&r.wsel.i===r.sel&&r.wsel.w===k)?null:{i:r.sel,w:k};
-      rdMarkAll();return;
+      rdMarkAll();rdBubble();
+      if(r.wsel&&r.wordAudio!==false&&typeof wbwPlay==='function')wbwPlay(r.sel,k,wd);
+      return;
     }
-    rdSelect(null);return;
+    rdClearSel();return;
   }
+  if(r.tapWord&&w&&w.classList.contains('w')&&!w.classList.contains('mk')&&w.dataset.w&&typeof wbwPlay==='function'){wbwPlay(+w.dataset.i,+w.dataset.w,w);return}
   rdToggleUi();
 }
 
@@ -561,15 +581,28 @@ function rdCommit(dir){
 }
 
 /* ------------------------------ Ayah menu (floating bubble) ---------------- */
+/* Selected ayahs: one ayah, or a range (long-press one ayah, then tap another) */
+function rdSelRange(){
+  const r=rdState();if(r.sel==null)return null;
+  const b=r.selTo==null?r.sel:r.selTo;
+  return [Math.min(r.sel,b),Math.max(r.sel,b)];
+}
+function rdRangeRef(lo,hi){
+  const [s1,a1]=ayahRef(lo),[s2,a2]=ayahRef(hi);
+  if(lo===hi)return `${surahName(s1-1)} · ${s1}:${a1}`;
+  if(s1===s2)return `${surahName(s1-1)} · ${s1}:${a1}–${a2}`;
+  return `${surahName(s1-1)} ${s1}:${a1} – ${surahName(s2-1)} ${s2}:${a2}`;
+}
+function rdClearSel(){const r=rdState();r.sel=null;r.selTo=null;r.wsel=null;rdBubbleHide();rdMarkAll();rdUpdateAbar()}
 function rdSelect(i){
   const r=rdState();
-  r.sel=i;r.wsel=null;
+  r.sel=i;r.selTo=null;r.wsel=null;
   rdMarkAll();rdUpdateAbar();
 }
 function rdOpenAyahMenu(i,x,y){
   const r=rdState();
   if(r.test)return;
-  r.sel=i;r.wsel=null;
+  r.sel=i;r.selTo=null;r.wsel=null;
   rdMarkAll();
   rdBubble(x,y);
 }
@@ -577,15 +610,20 @@ function rdBubbleHide(){const b=$('rdBub');if(b){b.hidden=true;b.innerHTML=''}}
 function rdBubble(x,y){
   const r=rdState(),b=$('rdBub'),root=$('rd');
   if(!b||!root||r.sel==null)return;
-  const [s,a]=ayahRef(r.sel),bm=bmHas(r.sel);
+  const [lo,hi]=rdSelRange(),bm=bmHas(lo);
   const act=(fn,glyph,label,on)=>`<button type="button" role="menuitem" class="${on?'on':''}" onclick="${fn}">${glyph}<span>${esc(label)}</span></button>`;
-  b.innerHTML=`<div class="rd-bub-ref">${esc(surahName(s-1))} · ${s}:${a}</div>
+  const n=hi-lo+1;
+  const sjl=(n===1&&typeof sajLabel==='function')?sajLabel(lo):'';
+  b.innerHTML=`<div class="rd-bub-ref"><span>${esc(rdRangeRef(lo,hi))}${sjl?` <i class="rd-bub-sj">${esc(sjl)}</i>`:''}${n>1?` <i class="rd-bub-n">${esc(tn('rd_ayahs',n))}</i>`:''}</span><button type="button" class="rd-bub-x" aria-label="${esc(t('btn_close'))}" onclick="rdClearSel()">✕</button></div>
+    ${n===1?(r.wsel?wbwBubbleLine():`<div class="rd-bub-hint">${esc(t('rv_range_hint'))}</div>`):''}
     <div class="rd-bub-row">
       ${act('rdAyahBm()',bm?RD_ICO.bmOn:RD_ICO.bm,bm?t('rv_ab_bookmarked'):t('rv_ab_bookmark'),bm)}
       ${act('rdBubbleHide();rdAyahNote()',RD_ICO.note,t('rv_ab_note'))}
       ${act('rdAyahShare()',RD_ICO.share,t('rv_ab_share'))}
-      ${act('rdBubbleHide();openReaderSheet('+r.sel+')',RD_ICO.globe,t('rv_ab_tr'))}
-      ${act('rdBubbleHide();auPlayAyah('+r.sel+')',RD_ICO.play,t('au_play'))}
+      ${act('rdBubbleHide();'+(n>1?`openRangeSheet(${lo},${hi})`:`openReaderSheet(${lo})`),RD_ICO.globe,t('rv_ab_tr'))}
+      ${act(`rdBubbleHide();rdPlayRange(${lo},${hi})`,RD_ICO.play,t('au_play'))}
+      ${act(`rdBubbleHide();coStartRange(${lo},${hi})`,RD_ICO.coach,t('co_test_btn'))}
+      ${n===1&&typeof simCount==='function'&&simCount(lo)?act(`rdBubbleHide();openSimilarSheet(${lo})`,RD_ICO.sim,t('sim_btn',{n:simCount(lo)})):''}
     </div>`;
   b.hidden=false;
   const W=root.clientWidth,H=root.clientHeight,bw=b.offsetWidth,bh=b.offsetHeight;
@@ -598,40 +636,82 @@ function rdBubble(x,y){
   b.style.left=left+'px';b.style.top=ty+'px';
 }
 function rdUpdateAbar(){
+  if(typeof bkSync==='function')bkSync();
   const r=rdState(),bar=$('rdAbar');
   if(!bar)return;
   const el=$('rd');
+  if(r.test&&r.coach&&typeof coPanelHtml==='function'){
+    rdBubbleHide();bar.hidden=false;bar.classList.add('tst');bar.innerHTML=coPanelHtml();
+    if(el)el.classList.add('has-bar');document.body.classList.add('rd-bar-on');return;
+  }
   if(r.test){
     rdBubbleHide();
     const vis=rdVisibleAyahIdx(),hid=vis.filter(i=>!r.shown.has(i)).length;
-    bar.hidden=false;
-    bar.innerHTML=`<div class="rd-test"><div class="mu" style="font-size:.78rem">${esc(t('rd_test_on'))} · ${esc(t('rd_shown',{a:vis.length-hid,b:vis.length}))}</div>
+    bar.hidden=false;bar.classList.add('tst');
+    bar.innerHTML=`<div class="rd-test"><div class="rd-test-lbl">${esc(t('rd_test_on'))} · ${esc(t('rd_shown',{a:vis.length-hid,b:vis.length}))}</div>
       <div class="q-testbtns">
+        <button type="button" class="rd-tplay" id="rdTPlay" aria-label="${esc(t('au_play'))}" onclick="auToggle()"></button>
         <button class="g sm" onclick="rdHint()">💡 ${esc(t('rd_hint'))}</button>
         <button class="sm" onclick="rdRevealNext()">${esc(t('rd_reveal_next'))}</button>
         <button class="g sm" onclick="${hid?'rdRevealAll()':'rdHideAll()'}">${esc(hid?t('rd_reveal_all'):t('rd_hide_all'))}</button>
-        <button class="g sm" onclick="rdToggleTest()">✕</button>
+        <button class="g sm" aria-label="${esc(t('btn_close'))}" onclick="rdToggleTest()">✕</button>
       </div></div>`;
+    rdTestPlayUpd();
     if(el)el.classList.add('has-bar');
     document.body.classList.add('rd-bar-on');
     return;
   }
-  bar.hidden=true;bar.innerHTML='';
+  bar.hidden=true;bar.innerHTML='';bar.classList.remove('tst');
   if(el)el.classList.remove('has-bar');
   document.body.classList.remove('rd-bar-on');
   if(r.sel==null)rdBubbleHide();
 }
+/* Play the selected range (Repeat and speed from the player still apply) */
+function rdPlayRange(lo,hi){
+  if(lo===hi){auPlayAyah(lo);return}
+  AU.pf=lo;AU.pt=hi;
+  auPlayAyah(lo,{from:lo,to:hi,only:true,runSet:AU.setN});
+}
+/* Translations of a range: each ayah with its number, one after another */
+function openRangeSheet(lo,hi){
+  const r=rdState(),fs=flowScript(r);
+  const need=[fs,...r.trs].filter(id=>!QTXT[id]);
+  let body;
+  if(need.length){
+    body=`<div class="rd-sheet-load" aria-busy="true"><div class="q-spin" aria-hidden="true"></div><div class="mu">${esc(t('rd_tr_loading'))}</div></div>`;
+    Promise.all(need.map(id=>loadQText(id).catch(()=>{}))).then(()=>{if($('rdRangeBody'))openRangeSheet(lo,hi)});
+  }else{
+    let h='';
+    for(let i=lo;i<=hi&&i<lo+120;i++){
+      const [s,a]=ayahRef(i);let ar=QTXT[fs][i];
+      if(a===1)ar=splitBasmala(s,ar,fs).rest;
+      h+=`<div class="rd-rg-item"><div class="rd-rg-ref">${s}:${a}</div><div class="rd-sheet-ar${fs==='indopak'?' ip':''}" lang="ar" dir="rtl">${esc(ar)}${fs==='indopak'?'':' '+ayahNumHtml(a)}</div>`+
+        r.trs.filter(id=>QTXT[id]).map(id=>{const m=QFILES[id];return `<div class="rd-sheet-tr"><div class="q-tr" lang="${m.lang}" dir="${m.dir}">${esc(QTXT[id][i])}</div><div class="q-trn">${esc(m.name)}</div></div>`}).join('')+`</div>`;
+    }
+    body=h+(r.trs.length?`<div class="mu" style="font-size:.76rem;margin-top:8px">${esc(t('rv_tr_disclaimer'))}</div>`:`<div class="mu" style="margin:12px 0">${esc(t('rv_tr_none'))}</div>`)+
+      `<div style="margin-top:10px"><button class="g sm" onclick="openReaderTrPicker()">${RD_ICO.globe} ${esc(t('tp_title'))}</button></div>`;
+  }
+  rdSheet(`${rdSheetHead(rdRangeRef(lo,hi))}<div id="rdRangeBody" style="margin-top:12px">${body}</div>`,t('rv_ab_tr'));
+}
+/* Play/pause icon on the compact test panel follows the audio state */
+function rdTestPlayUpd(){
+  const b=$('rdTPlay');if(!b)return;
+  const on=AU.state==='playing'||AU.state==='loading';
+  b.innerHTML=on?RD_ICO.pause:RD_ICO.play;
+  b.setAttribute('aria-label',t(on?'au_pause':'au_play'));
+}
 function rdAyahBm(){
   const r=rdState();if(r.sel==null)return;
-  const on=bmToggle(r.sel);
+  const [lo,hi]=rdSelRange();
+  const on=bmToggle(lo,hi>lo?hi:undefined);
   toast(t(on?'rv_bm_added':'rv_bm_removed'));
   rdMarkAll();rdUpdateAbar();
   const b=$('rdBub');if(b&&!b.hidden)rdBubble();
 }
 function rdAyahNote(){
   const r=rdState();if(r.sel==null)return;
-  const [s,a]=ayahRef(r.sel);
-  NOTE_DRAFT=Object.assign(blankDraft(),{title:t('rv_note_title',{ref:`${surahName(s-1)} ${s}:${a}`}),html:''});
+  const [lo,hi]=rdSelRange();
+  NOTE_DRAFT=Object.assign(blankDraft(),{title:t('rv_note_title',{ref:rdRangeRef(lo,hi).replace(' · ',' ')}),html:''});
   sv('hifdh_note_draft',NOTE_DRAFT);
   EDIT_NOTE_ID=null;SHOW_COMPOSER=true;VIEW_NOTE_ID=null;
   ensureData();const st=loadState();st.libSubTab='notes';saveState(st);if(D)D.state=st;
@@ -649,9 +729,20 @@ function rdShareText(i){
 }
 async function rdAyahShare(){
   const r=rdState();if(r.sel==null)return;
-  const i=r.sel;rdBubbleHide();
+  const [lo,hi]=rdSelRange();rdBubbleHide();
   try{await Promise.all([loadQText(flowScript(r)),...r.trs.map(id=>loadQText(id))])}catch(e){}
-  const text=rdShareText(i);
+  let text;
+  if(lo===hi)text=rdShareText(lo);
+  else{
+    const fs=flowScript(r),arr=QTXT[fs]||QTXT.ar,ar=[],trs=r.trs.map(()=>[]);
+    for(let i=lo;i<=hi;i++){
+      const [s,a]=ayahRef(i);let x=arr?arr[i]:'';
+      if(arr&&a===1)x=splitBasmala(s,x,fs).rest;
+      ar.push(x+(fs==='indopak'?'':' ﴿'+arNum(a)+'﴾'));
+      r.trs.forEach((id,k)=>{if(QTXT[id])trs[k].push(`(${a}) ${QTXT[id][i]}`)});
+    }
+    text=[ar.join(' '),...trs.map(x=>x.join(' ')),'— '+rdRangeRef(lo,hi).replace(' · ',' ')].filter(Boolean).join('\n\n');
+  }
   try{
     if(navigator.share){await navigator.share({text});return}
   }catch(e){if(e&&e.name==='AbortError')return}
@@ -661,6 +752,7 @@ async function rdAyahShare(){
 /* ------------------------------ Self-test --------------------------------- */
 function rdToggleTest(){
   const r=rdState();
+  if(r.test&&r.coach&&typeof coPause==='function')coPause();
   r.test=!r.test;r.shown=new Set();r.hint=new Set();r.sel=null;
   const el=$('rd');if(el)el.classList.toggle('test',r.test);
   if(r.view==='list')rdPaint();else{rdUpdateAbar();rdRefit()}
@@ -720,6 +812,9 @@ function openReaderSources(){
       <li>${esc(t('rv_src_dk'))}</li>
       <li>${esc(t('rv_src_tanzil'))} <a href="https://tanzil.net" target="_blank" rel="noopener noreferrer">tanzil.net ↗</a></li>
       <li>${esc(t('rv_src_qul'))} <a href="https://qul.tarteel.ai" target="_blank" rel="noopener noreferrer">qul.tarteel.ai ↗</a></li>
+      <li>${esc(t('sim_src'))}</li>
+      <li>${esc(t('tf_credit_about'))} <a href="https://quranenc.com" target="_blank" rel="noopener noreferrer">QuranEnc.com ↗</a></li>
+      <li>${esc(t('wbw_src'))}</li>
     </ul>
     <div class="mu" style="margin-top:10px">${esc(t('rv_src_note'))}</div>`,t('rv_sources'));
 }
@@ -760,7 +855,7 @@ function rdSheetRender(){
     }).join('')+`<div class="mu" style="font-size:.76rem;margin-top:8px">${esc(t('rv_tr_disclaimer'))}</div>`
     :`<div class="mu" style="margin:12px 0">${esc(t('rv_tr_none'))}</div>`;
     const pick=`<div style="margin-top:10px"><button class="g sm" onclick="openReaderTrPicker(true)">${RD_ICO.globe} ${esc(t('tp_title'))}</button></div>`;
-    body=arHtml+(RD_SHEET_TAB==='tr'?trs+pick:`<div class="mu" style="margin:18px 0 8px;line-height:1.6">${esc(t('rs_soon'))}</div>`);
+    body=RD_SHEET_TAB==='tr'?arHtml+trs+pick:(RD_SHEET_TAB==='tafsir'?arHtml.replace('class="rd-sheet-ar','class="rd-sheet-ar sm')+tfTabHtml(i):wbwTabHtml(i));
   }
   const bm=bmHas(i);
   rdSheet(`<div class="row" style="gap:8px">
@@ -768,7 +863,7 @@ function rdSheetRender(){
       <h2 style="margin:0;flex:1;text-align:center;font-size:1rem">${esc(surahName(s-1))} · ${s}:${a}</h2>
       <button class="g sm" aria-label="${esc(t('rv_next_ayah'))}" ${i>=AYAH_TOTAL-1?'disabled':''} onclick="rdSheetStep(1)">›</button>
     </div>
-    <div class="seg3 rd-tabs3" role="tablist" style="margin-top:10px">${[['tr','rs_tab_tr'],['tafsir','rs_tab_tafsir'],['gram','rs_tab_gram']].map(([k,l])=>`<span role="tab" aria-selected="${RD_SHEET_TAB===k}" class="${RD_SHEET_TAB===k?'on':''}" onclick="rdSheetTab('${k}')">${esc(t(l))}</span>`).join('')}</div>
+    <div class="seg3 rd-tabs3" role="tablist" style="margin-top:10px">${[['tr','rs_tab_tr'],['tafsir','rs_tab_tafsir'],['wbw','rs_tab_wbw']].map(([k,l])=>`<span role="tab" aria-selected="${RD_SHEET_TAB===k}" class="${RD_SHEET_TAB===k?'on':''}" onclick="rdSheetTab('${k}')">${esc(t(l))}</span>`).join('')}</div>
     <div id="rdSheetBody" data-i="${i}" style="margin-top:12px">${body}</div>
     <div class="row" style="gap:8px;margin-top:14px;justify-content:flex-end">
       <button class="g sm" onclick="rdSheetBm()">${bm?'🔖 '+esc(t('rv_ab_bookmarked')):'🏷️ '+esc(t('rv_ab_bookmark'))}</button>
@@ -869,10 +964,15 @@ function openReaderSettings(){
       ${opt(r.turn==='mushaf',t('rv_turn_mushaf'),'',"rdSetTurn('mushaf')")}
       ${opt(r.turn==='book',t('rv_turn_book'),'',"rdSetTurn('book')")}
     </div>
+    <div class="sec-lbl">${esc(t('rv_set_fit'))}</div>
+    <div class="list-card" role="radiogroup">
+      ${opt(r.fit!=='fill',t('rv_fit_cmf'),t('rv_fit_cmf_sub'),"rdSetFit('cmf')")}
+      ${opt(r.fit==='fill',t('rv_fit_fill'),t('rv_fit_fill_sub'),"rdSetFit('fill')")}
+    </div>
     <div class="sec-lbl">${esc(t('rv_set_size'))}</div>
     <div class="card row" style="margin:0 0 10px"><div class="mu" style="font-size:.84rem;min-width:0">${esc(t('rv_size_note'))}</div>
       <span class="q-size-btns"><button class="g sm" aria-label="${esc(t('rd_smaller'))}" onclick="rdSize(-1)">A−</button><button class="g sm" aria-label="${esc(t('rd_bigger'))}" onclick="rdSize(1)">A+</button></span></div>
-    <div class="list-card">${opt(r.night,t('rv_night'),'',"rdToggleNightSet()",'checkbox')}</div>
+    <div class="list-card">${opt(r.night,t('rv_night'),'',"rdToggleNightSet()",'checkbox')}${opt(r.simMark,t('sim_mark_set'),t('sim_mark_sub'),"rdToggleSimMark()",'checkbox')}${opt(r.wordAudio!==false,t('wa_set'),t('wa_set_sub'),"rdToggleOpt('wordAudio')",'checkbox')}${opt(r.tapWord,t('wa_tap_set'),t('wa_tap_sub'),"rdToggleOpt('tapWord')",'checkbox')}</div>
     <div class="row" style="justify-content:flex-end;margin-top:6px"><button class="sm" onclick="closeModal()">${esc(t('rv_done'))}</button></div>`,t('rv_set_title'));
 }
 function rdAfterSetting(){rdSave();rdPaint();openReaderSettingsKeep()}
@@ -880,7 +980,14 @@ function openReaderSettingsKeep(){const m=document.querySelector('#modalRoot .mo
 function rdSetScript(id){const r=rdState();r.fbFrom=null;r.script=id;r.sel=null;rdAfterSetting()}
 function rdSetView(v){const r=rdState();r.view=v;r.sel=null;rdAfterSetting()}
 function rdToggleTr(id){const r=rdState();r.trs=r.trs.includes(id)?r.trs.filter(x=>x!==id):r.trs.concat([id]);rdAfterSetting()}
-function rdSetTurn(v){const r=rdState();r.turn=v;rdSave();rQuran();openReaderSettingsKeep()}
+function rdSetTurn(v){const r=rdState();r.turn=v;rdSave();if(TAB==='quran')rQuran();openReaderSettingsKeep()}
+function rdToggleOpt(k){const r=rdState();r[k]=k==='wordAudio'?(r[k]===false):!r[k];rdSave();openReaderSettingsKeep()}
+function rdToggleSimMark(){const r=rdState();r.simMark=!r.simMark;rdSave();rdMarkAll();openReaderSettingsKeep()}
+function rdSetFit(v){
+  const r=rdState();r.fit=v==='fill'?'fill':'cmf';rdSave();
+  const el=$('rd');if(el)el.classList.toggle('cmf',r.fit!=='fill');
+  rdRefit();openReaderSettingsKeep();
+}
 function rdSize(d){const r=rdState();r.size=Math.min(5,Math.max(1,r.size+d));rdSave();if(r.view==='list')rdBuildStage()}
 function rdToggleNightSet(){const r=rdState();r.night=!r.night;rdSave();const el=$('rd');if(el)el.classList.toggle('night',r.night);document.body.classList.toggle('rd-night',r.night);openReaderSettingsKeep()}
 

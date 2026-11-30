@@ -34,8 +34,29 @@ function applyTheme(s){
   document.documentElement.setAttribute('data-color',color);
   document.documentElement.style.setProperty('--ui-scale',scale.toFixed(2));
   const mt=$('metaTheme');
-  if(mt)mt.setAttribute('content',theme==='dark'?'#0f1513':'#f5f7f4');
+  if(mt)mt.setAttribute('content',theme==='dark'?'#0a1c23':'#eef6f3');
 }
+/* Tilawah (reading-only) mode: a separate switch, so the hifdh plan is kept safe if the user switches back */
+const isTilawah=s=>Boolean((s||loadState()).tilawah);
+function setTilawah(on){
+  ensureData();const s=loadState();s.tilawah=!!on;saveState(s);D.state=s;
+  closeModal();toast(t(on?'tw_on_toast':'tw_off_toast'));
+  if(!on&&!s.planCommittedAt){setTab('plan');return}
+  setTab('today');
+}
+function openModeSheet(){
+  const s=loadState(),on=isTilawah(s);
+  const opt=(sel,ico,title,sub,fn)=>`<button type="button" role="radio" aria-checked="${sel}" class="rv-opt${sel?' on':''}" onclick="${fn}"><span class="rv-ico" aria-hidden="true">${ico}</span><span class="list-body"><span class="list-title">${esc(title)}</span><span class="list-sub">${esc(sub)}</span></span><span class="rv-chk" aria-hidden="true">${sel?'✓':''}</span></button>`;
+  rdSheet(`${rdSheetHead(t('tw_mode'))}
+    <div class="list-card" role="radiogroup" style="margin-top:12px">
+      ${opt(!on,'📖',t('tw_hifdh'),t('tw_hifdh_sub'),'setTilawah(false)')}
+      ${opt(on,'🌙',t('tw_tilawah'),t('tw_tilawah_sub'),'setTilawah(true)')}
+    </div>
+    <div class="mu" style="font-size:.8rem;margin:4px 2px">${esc(t('tw_note'))}</div>`,t('tw_mode'));
+}
+/* Sun / moon pill on Today: switch light <-> night in one tap */
+function themeIsDark(){return document.documentElement.getAttribute('data-theme')==='dark'}
+function quickTheme(){setThemeMode(themeIsDark()?'light':'dark')}
 function setThemeMode(th){
   ensureData();
   const s=loadState();s.theme=['dark','light','system'].includes(th)?th:'system';
@@ -71,11 +92,18 @@ function commitUiScale(pct){
 }
 
 const navKey=t=>{
-  if(['tasbih','recite','library','quiz','community'].includes(t))return 'tools';
-  if(['plan','ai','backup','profile_edit','privacy','about','language','appearance'].includes(t))return 'settings';
+  if(['tasbih','recite','library','quiz','community','coach'].includes(t))return 'tools';
+  if(['plan','ai','backup','profile_edit','privacy','about','language','appearance','credits','methods','guide'].includes(t))return 'settings';
   return t;
 };
+/* Each bottom tab remembers the screen you left inside it (e.g. Tools stays on Tasbih) */
+const NAVMEM={tools:null,settings:null};
+function navTap(k){
+  if(navKey(TAB)===k)return setTab(k);            // tapping the tab you are on goes back to its list
+  setTab(NAVMEM[k]||k);
+}
 function setTab(t){
+  {const k=navKey(t);if(k in NAVMEM)NAVMEM[k]=(t===k?null:t)}
   if(t!==TAB&&TAB==='recite'&&isRecording&&typeof stopRecording==='function')stopRecording();
   if(t!==TAB&&(TAB==='recite'||TAB==='library')){ACTIVE_URLS.forEach(e=>URL.revokeObjectURL(e.url));ACTIVE_URLS.clear()}
   if(t==='quran'&&typeof RD_OPENING!=='undefined'&&!RD_OPENING)RD_RET=null;   // came from the tab bar
@@ -85,7 +113,56 @@ function setTab(t){
   NAV.forEach(n=>{const e=$('nav-'+n[0]);if(e)e.classList.toggle('active',n[0]===activeKey)});
   render();window.scrollTo(0,0);
   const a=$('app');if(a){a.classList.remove('enter');void a.offsetWidth;a.classList.add('enter')}
+  bkSync();
 }
+/* ---------------- System Back button: one step at a time ----------------
+   The browser history is kept exactly as deep as the number of "layers" on screen:
+   popup/sheet  >  full page (Go to, Audio downloads)  >  reader selection / test mode
+   >  sub-page (e.g. Tasbih inside Tools)  >  a tab other than Today.
+   Back closes only the top layer; at Today with nothing open, Back leaves the app. */
+let BK_DEPTH=0,BK_SKIP=0,BK_Q=false;
+function bkLayers(){
+  const L=[];
+  if(typeof TAB==='undefined')return L;
+  const mr=document.getElementById('modalRoot');
+  if(navKey(TAB)!=='today')L.push('tab');
+  if(TAB!==navKey(TAB))L.push('sub');
+  if(TAB==='quran'&&typeof rdState==='function'){const r=rdState();if(r.test||r.sel!=null||r.wsel!=null)L.push('rdx')}
+  if(document.body.classList.contains('fp-on'))L.push('fp');
+  if(mr&&mr.firstChild)L.push('modal');
+  return L;
+}
+function bkSync(){
+  if(BK_Q)return;BK_Q=true;
+  queueMicrotask(()=>{
+    BK_Q=false;
+    const want=bkLayers().length;
+    if(want>BK_DEPTH){for(let k=BK_DEPTH+1;k<=want;k++)history.pushState({d:k},'');BK_DEPTH=want}
+    else if(want<BK_DEPTH){const n=BK_DEPTH-want;BK_DEPTH=want;BK_SKIP++;history.go(-n)}
+  });
+}
+function bkCloseTop(){
+  const L=bkLayers(),top=L[L.length-1];
+  if(top==='modal')closeModal();
+  else if(top==='fp'){if(typeof fpBack==='function')fpBack();else if(typeof fpClose==='function')fpClose()}
+  else if(top==='rdx'){const r=rdState();if(r.test&&typeof rdToggleTest==='function')rdToggleTest();else if(typeof rdSelect==='function'){r.wsel=null;rdSelect(null)}}
+  else if(top==='sub')setTab(navKey(TAB));
+  else if(top==='tab'){if(TAB==='quran'&&typeof RD_RET!=='undefined'&&RD_RET&&typeof rdBack==='function')rdBack();else setTab('today')}
+}
+window.addEventListener('popstate',e=>{
+  if(BK_SKIP>0){BK_SKIP--;return}
+  BK_DEPTH=(e.state&&e.state.d)||0;       // the browser already stepped back
+  bkCloseTop();
+  bkSync();
+});
+(function(){
+  const init=()=>{
+    const mr=document.getElementById('modalRoot');
+    if(mr&&window.MutationObserver)new MutationObserver(bkSync).observe(mr,{childList:true});
+    bkSync();
+  };
+  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',init);else init();
+})();
 function setCommSubTab(st){
   COMM_SUBTAB=st;
   if(st==='lessons'&&typeof loadCommunityLessons==='function')loadCommunityLessons();
@@ -249,6 +326,12 @@ function setAiNoteStatus(ok,txt){
   el.textContent=txt;
   el.style.display='block';
 }
+/* Gemini keys: the old "AIza…" ones and the new "AQ.…" ones. The key travels in a header, not in the web address. */
+const aiKeyOk=k=>/^(AIza|AQ\.)/.test(k||'');
+const aiGemini=(key,text)=>fetch('https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent',{
+  method:'POST',headers:{'Content-Type':'application/json','x-goog-api-key':key},
+  body:JSON.stringify({contents:[{parts:[{text}]}]})
+});
 async function polishNoteAI(){
   const area=$('rtEditor');if(!area)return;
   const raw=area.innerText.trim();
@@ -256,17 +339,14 @@ async function polishNoteAI(){
   const s=loadState();
   const key=(s.aiKey||'').trim();
   if(key){
-    if(!key.startsWith('AIza')){
+    if(!aiKeyOk(key)){
       area.innerHTML=formatPlainNotes(raw);noteDraftInput();
       setAiNoteStatus(false,t('ai_bad_key_local'));
       return;
     }
     try{
       setAiNoteStatus(true,'✨ '+t('ai_polishing'));
-      const res=await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${encodeURIComponent(key)}`,{
-        method:'POST',headers:{'Content-Type':'application/json'},
-        body:JSON.stringify({contents:[{parts:[{text:`Organize and polish these Qur'an/Tajweed study notes into clean HTML using <h3>, <b>, <ul>, <li>, and <p> tags without markdown code fences:\n\n${raw}`}]}]})
-      });
+      const res=await aiGemini(key,`Organize and polish these Qur'an/Tajweed study notes into clean HTML using <h3>, <b>, <ul>, <li>, and <p> tags without markdown code fences:\n\n${raw}`);
       if(!res.ok){
         let errDetail='HTTP '+res.status;
         try{const j=await res.json();if(j&&j.error&&j.error.message)errDetail=j.error.message}catch(_){}
@@ -307,7 +387,7 @@ async function saveAndTestAiKey(runTest){
     render();
     return;
   }
-  if(!key.startsWith('AIza')){
+  if(!aiKeyOk(key)){
     AI_TEST_MSG={ok:false,txt:t('ai_bad_format')};
     render();
     return;
@@ -315,10 +395,7 @@ async function saveAndTestAiKey(runTest){
   AI_TEST_MSG={ok:true,txt:t('ai_testing')};
   render();
   try{
-    const res=await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${encodeURIComponent(key)}`,{
-      method:'POST',headers:{'Content-Type':'application/json'},
-      body:JSON.stringify({contents:[{parts:[{text:'Reply with OK'}]}]})
-    });
+    const res=await aiGemini(key,'Reply with OK');
     if(!res.ok){
       let detail='HTTP '+res.status;
       try{const j=await res.json();if(j&&j.error&&j.error.message)detail=j.error.message}catch(_){}
@@ -529,6 +606,7 @@ const ICO={
   tools:'<rect x="3" y="3" width="8" height="8" rx="2"/><rect x="13" y="3" width="8" height="8" rx="2"/><rect x="3" y="13" width="8" height="8" rx="2"/><rect x="13" y="13" width="8" height="8" rx="2"/>',
   user:'<path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/>',
   tasbih:'<circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="3"/>',
+  coach:'<path d="M4 19V9l8-5 8 5v10"/><path d="m8.5 13.5 2.5 2.5 4.5-5"/>',
   mic:'<rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/>',
   lib:'<path d="M3 5h7a2 2 0 0 1 2 2v13a2 2 0 0 0-2-2H3zM21 5h-7a2 2 0 0 0-2 2v13a2 2 0 0 1 2-2h7z"/>',
   loop:'<path d="M4 12a8 8 0 0 1 14-5l2 2M20 12a8 8 0 0 1-14 5l-2-2"/><path d="M20 4v5h-5M4 20v-5h5"/>',
@@ -560,7 +638,7 @@ const NAV=[
 ];
 function buildNav(){
   const activeKey=navKey(TAB);
-  $('bottomNav').innerHTML=NAV.map(n=>`<button id="nav-${n[0]}" class="${n[0]===activeKey?'active':''}" onclick="setTab('${n[0]}')">${ic(n[1])}<span>${esc(t(n[2]))}</span></button>`).join('');
+  $('bottomNav').innerHTML=NAV.map(n=>`<button id="nav-${n[0]}" class="${n[0]===activeKey?'active':''}" onclick="navTap('${n[0]}')">${ic(n[1])}<span>${esc(t(n[2]))}</span></button>`).join('');
   updateNavBadge();
 }
 /* A small dot on Tools when someone has nudged you (Community now lives inside Tools) */
@@ -933,7 +1011,8 @@ async function render(){
   updateNavBadge();
   if(TAB!=='quran')rdLeave();
 
-  if(TAB==='today'){rToday(s,st,day);const tip=qTabTipHtml();if(tip)$('app').insertAdjacentHTML('afterbegin',tip)}
+  if(TAB==='today'&&isTilawah(s)){rTilawahHome(s)}
+  else if(TAB==='today'){rToday(s,st,day);const tip=qTabTipHtml();if(tip)$('app').insertAdjacentHTML('afterbegin',tip)}
   else if(TAB==='community'){rCommunity(s)}
   else if(TAB==='tools'){rTools(s)}
   else if(TAB==='settings'){rSettings(s)}
@@ -943,11 +1022,15 @@ async function render(){
   else if(TAB==='backup'){rBackupPage(s)}
   else if(TAB==='privacy'){rPrivacyPage()}
   else if(TAB==='about'){rAboutPage()}
+  else if(TAB==='credits'){rCredits()}
+  else if(TAB==='methods'){rMethods()}
+  else if(TAB==='guide'){rGuide()}
   else if(TAB==='language'){rLanguagePage(s)}
   else if(TAB==='appearance'){rAppearancePage(s)}
   else if(TAB==='journey'){rStats(s,st)}
   else if(TAB==='quran'){rQuran()}
   else if(TAB==='quiz'){rQuiz()}
+  else if(TAB==='coach'){rCoach(s)}
   else if(TAB==='tasbih'){rTasbih(s)}
   else if(TAB==='recite'){await rRecite(s,seq)}
   else if(TAB==='library'){await rLibrary(s,seq)}
@@ -965,7 +1048,7 @@ if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(
 (function(){
   try{
     const want=new URLSearchParams(location.search).get('tab');
-    const ok=['today','journey','quran','quiz','tasbih','library','recite','tools','community','settings'];
+    const ok=['today','journey','quran','quiz','tasbih','library','recite','tools','community','settings','coach','credits','methods','guide'];
     if(want&&ok.includes(want)&&loadState().onboarded)TAB=want;
   }catch(e){}
 })();

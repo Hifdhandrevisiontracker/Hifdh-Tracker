@@ -1,7 +1,7 @@
 /* ==========================================================================
    My Companion — Community, Profile & settings screens (Step 8)
    ========================================================================== */
-const APP_VERSION='2.2';
+const APP_VERSION='3.0';
 
 function subHeader(title,tag,back='settings'){
   setHdr(`<div class="sub-hdr">
@@ -30,13 +30,13 @@ function rCommunity(s){
 
 /* --------------------------------- Profile -------------------------------- */
 function rSettings(s){
-  const cols=[['emerald','#1f6b52','col_emerald'],['blue','#1d4ed8','col_blue'],['gold','#9a6200','col_gold'],['plum','#6d28d9','col_plum']];
+  const cols=[['emerald','#138a76','col_emerald'],['blue','#1d4ed8','col_blue'],['gold','#9a6200','col_gold'],['plum','#6d28d9','col_plum']];
   const u=(typeof CLOUD_STATE!=='undefined'&&CLOUD_STATE.user)?CLOUD_STATE.user:null;
   const adminHere=(typeof isAdminUser==='function'&&isAdminUser());
   const modeLabel={both:t('pf_mode_both'),hifdh:t('pf_mode_hifdh'),revision:t('pf_mode_revision')}[s.mode]||t('pf_mode_both');
   const methodLabel={tikrar:t('m_tikrar'),ottoman:t('m_ottoman'),simple:t('m_simple'),custom:t('m_custom')}[s.method]||t('m_simple');
   const scalePct=Math.round((Number(s.uiScale)||1)*100);
-  const aiStatus=s.aiKey?(s.aiKey.startsWith('AIza')?t('ai_status_set'):t('ai_status_bad')):t('ai_status_off');
+  const aiStatus=s.aiKey?(aiKeyOk(s.aiKey)?t('ai_status_set'):t('ai_status_bad')):t('ai_status_off');
   const langMeta=LANGS.find(l=>l.code===LANG)||LANGS[0];
   const langNow=langMeta.native+(LANG==='uz'&&s.uzOld?' · '+t('set_uz_old_short'):'');
   const lookNow=[t(s.theme==='dark'?'set_theme_dark':(s.theme==='light'?'set_theme_light':'set_theme_auto')),t('sz_'+uiSizeKey(s.uiScale))].join(' · ');
@@ -64,14 +64,23 @@ function rSettings(s){
 
     <div class="sec">${esc(t('pr_sec_plan'))}</div>
     <div class="list-card">
-      ${listRow("setTab('plan')",'lib',t('pr_my_plan'),`${modeLabel} · ${methodLabel} · ${t('pr_days_wk',{n:s.studyDaysPerWeek||6})}`)}
+      ${listRow("openModeSheet()",'book',t('tw_mode'),isTilawah(s)?t('tw_tilawah'):t('tw_hifdh'))}
+      ${isTilawah(s)?'':listRow("setTab('plan')",'lib',t('pr_my_plan'),`${modeLabel} · ${methodLabel} · ${t('pr_days_wk',{n:s.studyDaysPerWeek||6})}`)}
     </div>
 
     <div class="sec">${esc(t('pr_sec_settings'))}</div>
     <div class="list-card">
       ${listRow("setTab('language')",'globe',t('set_language'),langNow)}
       ${listRow("setTab('appearance')",'palette',t('pr_sec_look'),lookNow)}
+      ${listRow("openReaderSettings()",'book',t('tw_reading_set'),t('rv_menu_set_sub'))}
       ${listRow("openAudioManager()",'download',t('ad_title'),t('ad_sub'))}
+    </div>
+
+    <div class="sec">${esc(t('hp_sec'))}</div>
+    <div class="list-card">
+      ${listRow("setTab('guide')",'book',H().guide_title,H().guide_tag)}
+      ${listRow("setTab('methods')",'lib',H().methods_title,H().methods_tag)}
+      ${listRow("setTab('credits')",'star',H().credits_title,H().credits_tag)}
     </div>
 
     <div class="sec">${esc(t('pr_sec_data'))}</div>
@@ -92,16 +101,7 @@ function rSettings(s){
 function rPlanPage(){
   subHeader(t('pp_title'),t('pp_tag'));
   $('app').innerHTML=planForm('settings')+`
-    <div class="card" style="margin-top:14px"><details>
-      <summary>📚 ${esc(t('pp_methods'))}</summary>
-      <div class="pp-methods">
-        <p><b>🕌 ${esc(t('m_tikrar'))}.</b> ${esc(t('pp_tikrar'))}</p>
-        <p><b>🌙 ${esc(t('m_ottoman'))}.</b> ${esc(t('pp_ottoman'))}</p>
-        <p><b>✨ ${esc(t('m_simple'))}.</b> ${esc(t('pp_simple'))}</p>
-        <p><b>✏️ ${esc(t('m_custom'))}.</b> ${esc(t('pp_custom'))}</p>
-        <p class="mu" style="border-top:1px solid var(--bd);padding-top:8px;margin-top:8px">${esc(t('pp_tikrar_credit'))} <a href="https://www.tikrar.net" target="_blank" rel="noopener noreferrer">Tikrar.net ↗</a></p>
-      </div>
-    </details></div>`;
+    <button type="button" class="list-row card" style="margin-top:14px;width:100%" onclick="setTab('methods')"><span class="rv-ico" aria-hidden="true">📚</span><span class="list-body"><span class="list-title">${esc(H().methods_title)}</span><span class="list-sub">${esc(H().methods_tag)}</span></span><span class="chev">›</span></button>`;
 }
 
 function rProfileEdit(s){
@@ -126,13 +126,13 @@ function rProfileEdit(s){
 
 function rAiPage(s){
   const curKey=(s.aiKey||'').trim();
-  const badPrefix=curKey&&!curKey.startsWith('AIza');
+  const badPrefix=curKey&&!aiKeyOk(curKey);
   subHeader(t('pr_ai'),t('ai_tag'));
   $('app').innerHTML=`<div class="card">
     <h2>${esc(t('ai_key_title'))}</h2>
     <div class="mu" style="margin:6px 0 10px">${esc(t('ai_key_desc'))}</div>
     <label class="f" for="aiKeyInp">${esc(t('ai_key_lbl'))} · <a href="https://aistudio.google.com/app/apikey" target="_blank" rel="noopener noreferrer">${esc(t('ai_get_key'))} ↗</a></label>
-    <input type="text" id="aiKeyInp" dir="ltr" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="AIzaSy..." value="${esc(curKey)}">
+    <input type="text" id="aiKeyInp" dir="ltr" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="AQ.… / AIzaSy…" value="${esc(curKey)}">
     ${badPrefix?`<div class="ai-status err">${esc(t('ai_bad_prefix',{p:curKey.slice(0,4)}))}</div>`:''}
     ${AI_TEST_MSG?`<div class="ai-status ${AI_TEST_MSG.ok?'ok':'err'}">${esc(AI_TEST_MSG.txt)}</div>`:''}
     <div class="two" style="margin-top:12px">
@@ -205,7 +205,7 @@ function rPrivacyPage(){
 function rAboutPage(){
   subHeader(t('ab_title'),t('ab_sub'));
   $('app').innerHTML=`<div class="card" style="text-align:center">
-    <div class="ob-logo" style="margin-top:6px">📖</div>
+    <img class="ob-logo-img" src="icon-192.png" alt="" width="96" height="96">
     <h2 style="font-family:var(--serif);font-size:1.4rem">My Companion</h2>
     <div class="mu">${esc(t('ab_version',{v:APP_VERSION}))}</div>
     <div class="mu" style="margin-top:8px">${esc(t('ob_welcome_sub'))}</div>
@@ -215,9 +215,14 @@ function rAboutPage(){
     <ul class="pv-list">
       <li><b>${esc(t('ab_quran_data'))}</b> — ${esc(t('ab_tanzil'))} <a href="https://tanzil.net" target="_blank" rel="noopener noreferrer">tanzil.net ↗</a></li>
       <li><b>${esc(t('ab_mushaf'))}</b> — ${esc(t('ab_mushaf_src'))} <a href="https://qul.tarteel.ai" target="_blank" rel="noopener noreferrer">qul.tarteel.ai ↗</a></li>
+      <li><b>${esc(t('rs_tab_tafsir'))}</b> — ${esc(t('tf_credit_about'))} <a href="https://quranenc.com" target="_blank" rel="noopener noreferrer">QuranEnc.com ↗</a></li>
+      <li><b>${esc(t('rs_tab_wbw'))}</b> — ${esc(t('wbw_src'))} ${esc(t('wa_src'))}</li>
+      <li><b>${esc(t('rt_title'))}</b> — ${esc(t('rt_src'))}</li>
+      <li><b>${esc(t('sim_title'))}</b> — ${esc(t('sim_src'))} <a href="https://qul.tarteel.ai" target="_blank" rel="noopener noreferrer">qul.tarteel.ai ↗</a></li>
       <li><b>${esc(t('ab_tikrar'))}</b> — <a href="https://www.tikrar.net" target="_blank" rel="noopener noreferrer">tikrar.net ↗</a></li>
     </ul>
     <div class="mu" style="margin-top:8px">${esc(t('ab_free'))}</div>
+    <button class="g sm" style="margin-top:10px" onclick="setTab('credits')">🤝 ${esc(H().credits_title)} ›</button>
   </div>
   <div class="tg-banner">
     <div style="font-size:1rem;font-weight:800">📢 ${esc(t('pv_support'))}</div>
@@ -245,7 +250,7 @@ function setUiSize(key){
   saveState(s);applyTheme(s);D.state=s;render();
 }
 function rAppearancePage(s){
-  const cols=[['emerald','#1f6b52','col_emerald'],['blue','#1d4ed8','col_blue'],['gold','#9a6200','col_gold'],['plum','#6d28d9','col_plum']];
+  const cols=[['emerald','#138a76','col_emerald'],['blue','#1d4ed8','col_blue'],['gold','#9a6200','col_gold'],['plum','#6d28d9','col_plum']];
   const cur=uiSizeKey(s.uiScale);
   subHeader(t('pr_sec_look'),t('ap_tag'));
   $('app').innerHTML=`<div class="list-card">

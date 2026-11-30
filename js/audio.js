@@ -111,7 +111,7 @@ async function auPlayAyah(i,opts){
   rdSelectNone();
   auStartCur();
 }
-function rdSelectNone(){const r=rdState();if(r.sel!=null||r.wsel){r.sel=null;r.wsel=null;rdBubbleHide();}}
+function rdSelectNone(){const r=rdState();if(r.sel!=null||r.wsel){r.sel=null;r.selTo=null;r.wsel=null;rdBubbleHide();}}
 function auStartCur(){
   const rec=auRec(),e=auEl(),i=AU.cur;
   if(!rec||i==null)return;
@@ -327,6 +327,7 @@ function auRenderBar(){
       <button type="button" class="spd${AU.speed===1?' dim':' on'}" aria-label="${esc(t('au_speed'))}" onclick="auCycleSpeed()">${AU.speed}×</button>
       ${b('auOpenPanel()',RD_ICO.gear,t('au_settings'))}
     </div>`;
+  if(typeof rdTestPlayUpd==='function')rdTestPlayUpd();
 }
 
 /* ---------------------------- Play settings panel ----------------------------- */
@@ -390,7 +391,13 @@ async function auOpenReciters(){
       <span class="au-radio${on?' on':''}" aria-hidden="true"></span>
       <span class="list-body"><span class="list-title">${esc(auRecName(r))}</span><span class="list-sub">${esc(sub)}</span></span></button>`;
   };
+  const [cs]=ayahRef(auFirstVisible()),sn=surahName(cs-1);
+  const here=(typeof adHas==='function')?auList().filter(r=>adHas(r.id,cs)):[];
+  const hereHtml=`<div class="sec-lbl" style="margin-top:12px">${esc(t('au_dl_here',{s:sn}))}</div>`+(here.length
+    ?`<div class="list-card" role="radiogroup">${here.map(row).join('')}</div>`
+    :`<div class="mu" style="font-size:.84rem;margin:2px 2px 4px">${esc(t('au_dl_none',{s:sn}))}</div>`);
   rdSheet(`${rdSheetHead(t('au_reciter'))}
+    ${hereHtml}
     ${groups.map(([ty,k,ks])=>`<div class="sec-lbl" style="margin-top:14px">${esc(t(k))}</div><div class="mu" style="font-size:.78rem;margin:-2px 2px 6px">${esc(t(ks))}</div>
       <div class="list-card" role="radiogroup">${auList().filter(r=>r.type===ty).map(row).join('')}</div>`).join('')}
     <button type="button" class="list-row" style="margin-top:14px" onclick="closeModal();openAudioManager()"><span class="rv-ico" aria-hidden="true">⬇️</span><span class="list-body"><span class="list-title">${esc(t('ad_title'))}</span><span class="list-sub">${esc(t('ad_menu_sub'))}</span></span><span class="chev">›</span></button>`,t('au_reciter'));

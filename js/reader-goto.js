@@ -17,12 +17,14 @@ function fpShow(html,cls){
   e.className='fp '+(cls||'');
   e.innerHTML=html;
   document.body.classList.add('fp-on');
+  if(typeof bkSync==='function')bkSync();
 }
 function fpClose(){
   const e=document.getElementById('fpRoot');
   if(e){e.innerHTML='';e.className=''}
   document.body.classList.remove('fp-on');
   GT_OPEN=false;AD_OPEN=false;
+  if(typeof bkSync==='function')bkSync();
 }
 const fpHead=(title,right)=>`<div class="fp-head"><button type="button" class="rd-ib" aria-label="${esc(t('btn_close'))}" onclick="fpBack()">${RD_ICO.close}</button><h1>${esc(title)}</h1><span class="fp-right">${right||''}</span></div>`;
 function fpBack(){
@@ -68,12 +70,12 @@ function gtSurahRows(filter){
     const key=(s+' '+SURAH_NAMES[s-1]+' '+surahName(s-1)+' '+QuranData.Sura[s][4]).toLowerCase();
     if(f&&!key.includes(f))continue;
     any=true;
-    if(!f&&j!==lastJ){h+=`<div class="gt-juzh">${esc(t('juz_n',{n:j}))}</div>`;lastJ=j}
+    if(!f&&j!==lastJ){h+=`<div class="gt-juzh"><span>${esc(t('juz_n',{n:j}))}</span><span>${JUZ_START[j]}</span></div>`;lastJ=j}
     const p=pageOfAyah(s,1);
-    h+=`<button type="button" class="list-row gt-srow" onclick="rdGo(${p})">
-      <span class="q-sno">${s}</span>
-      <span class="list-body"><span class="list-title">${esc(surahName(s-1))}</span><span class="list-sub">${esc(gtMeta(s))}</span></span>
-      <span class="gt-end"><span class="q-sar" lang="ar" dir="rtl">${esc(QuranData.Sura[s][4])}</span><span class="gt-pg">${esc(t('rd_page_n',{p}))}</span></span>
+    h+=`<button type="button" class="gt-srow" onclick="rdGo(${p})">
+      <span class="gt-no">${s}</span>
+      <span class="gt-nm"><b>${esc(surahName(s-1))}</b><small>${esc(gtMeta(s))}</small></span>
+      <span class="gt-pg">${p}</span>
     </button>`;
   }
   if(!any)h=`<div class="mu" style="margin:16px 4px">${esc(t('rv_search_none'))}</div>`;
@@ -83,12 +85,6 @@ function gtJuzCards(){
   const out=[];
   for(let j=1;j<=30;j++){
     const p1=JUZ_START[j],p2=juzEnd(j);
-    // surahs that are in this juz
-    const names=[];
-    for(let s=1;s<=114;s++){
-      const first=gtJuzOfAyah(s,1),last=gtJuzOfAyah(s,QuranData.Sura[s][1]);
-      if(first<=j&&last>=j)names.push(surahName(s-1));
-    }
     let rows='';
     for(let k=1;k<=8;k++){
       const q=(j-1)*8+k;
@@ -102,11 +98,10 @@ function gtJuzCards(){
         <span class="gt-pie" style="--p:${pct}" role="img" aria-label="${pct}%"></span>
         <span class="gt-qb"><span class="gt-qar" lang="ar" dir="rtl">${esc(gtQuarterText(s,a))}</span>
           <span class="gt-qm">${esc(surahName(s-1))} · ${s}:${a}</span></span>
-        <span class="gt-qr"><span class="gt-qlbl">${esc(lbl)}</span><span class="gt-pg">${esc(t('rd_page_n',{p:pg}))}</span></span>
+        <span class="gt-qr"><span class="gt-qlbl">${esc(lbl)}</span><span class="gt-pg">${pg}</span></span>
       </button>`;
     }
-    out.push(`<div class="gt-juz"><div class="gt-juz-h"><b>${esc(t('juz_n',{n:j}))}</b><span>${esc(t('rd_page_n',{p:p1}))}–${p2}</span></div>
-      <div class="gt-juz-s">${esc(names.join(' · '))}</div>${rows}</div>`);
+    out.push(`<div class="gt-juzh"><span>${esc(t('juz_n',{n:j}))}</span><span>${p1}–${p2}</span></div>${rows}`);
   }
   return out.join('');
 }
@@ -115,14 +110,15 @@ function gtBookmarkRows(){
   if(!list.length)return `<div class="mu" style="margin:18px 4px;line-height:1.6">${esc(t('rv_bm_empty'))}</div>`;
   return `<div class="list-card">${list.map(x=>{
     const [s,a]=ayahRef(x.i);
-    return `<div class="list-row static" style="gap:8px"><button type="button" class="linkbtn" style="flex:1;text-align:start;color:var(--tx);padding:0;min-height:48px" onclick="rdGoAyah(${x.i})"><b>${esc(surahName(s-1))} ${s}:${a}</b><div class="mu" style="font-size:.78rem;font-weight:500">${esc(t('rd_page_n',{p:pageOfAyah(s,a)}))}</div></button>
+    const ref=Number.isInteger(x.to)?rdRangeRef(x.i,x.to).replace(' · ',' '):`${surahName(s-1)} ${s}:${a}`;
+    return `<div class="list-row static" style="gap:8px"><button type="button" class="linkbtn" style="flex:1;text-align:start;color:var(--tx);padding:0;min-height:48px" onclick="rdGoAyah(${x.i})"><b>${esc(ref)}</b><div class="mu" style="font-size:.78rem;font-weight:500">${esc(t('rd_page_n',{p:pageOfAyah(s,a)}))}</div></button>
       <button class="g sm" aria-label="${esc(t('btn_delete'))}" onclick="rdBmDelete(${x.i})">${RD_ICO.close}</button></div>`}).join('')}</div>`;
 }
 function gtRender(keepScroll){
   if(!GT_OPEN)return;
   const r=rdState();
   const old=document.getElementById('gtBody');const y=(keepScroll&&old)?old.scrollTop:0;
-  const seg=(k,l)=>`<span role="tab" aria-selected="${GT_TAB===k}" class="${GT_TAB===k?'on':''}" onclick="gtTab('${k}')">${esc(l)}</span>`;
+  const seg=(k,l)=>`<button type="button" role="tab" aria-selected="${GT_TAB===k}" class="${GT_TAB===k?'on':''}" onclick="gtTab('${k}')">${esc(l)}</button>`;
   let body='';
   if(GT_TAB==='surah'){
     const jump=/^\s*(\d{1,3})\s*[:.\-]\s*(\d{1,3})\s*$/.exec(GT_Q);
@@ -133,15 +129,13 @@ function gtRender(keepScroll){
     }
     body=`<input type="search" id="gtQ" class="gt-search" placeholder="${esc(t('gt_search'))}" value="${esc(GT_Q)}" oninput="gtSearch(this.value)" autocomplete="off" autocapitalize="off" spellcheck="false">${jh}<div id="gtList">${gtSurahRows(jump?'':GT_Q)}</div>`;
   }else if(GT_TAB==='juz'){
-    body=`<div id="gtList">${gtJuzCards()}</div>`;
+    body=`${typeof manzilChipsHtml==='function'?manzilChipsHtml():''}<div id="gtList">${gtJuzCards()}</div>`;
   }else{
     body=gtBookmarkRows();
   }
-  fpShow(`${fpHead(t('rd_goto'))}
-    <div class="gt-top">
-      <button type="button" class="gt-last" onclick="rdGo(${r.page})"><span aria-hidden="true">↩</span> ${esc(t('gt_last',{p:r.page}))}</button>
-      <div class="seg3" role="tablist">${seg('surah',t('gt_tab_surahs'))}${seg('juz',t('gt_tab_juz'))}${seg('bm',t('gt_tab_bm'))}</div>
-    </div>
+  const last=`<button type="button" class="gt-last" aria-label="${esc(t('gt_last',{p:r.page}))}" onclick="rdGo(${r.page})"><span aria-hidden="true">↩</span> ${r.page}</button>`;
+  fpShow(`${fpHead(t('rd_goto'),last)}
+    <div class="gt-tabs" role="tablist">${seg('surah',t('gt_tab_surahs'))}${seg('juz',t('gt_tab_juz'))}${seg('bm',t('gt_tab_bm'))}</div>
     <div class="fp-body" id="gtBody">${body}</div>`,'gt');
   const nb=document.getElementById('gtBody');if(nb&&y)nb.scrollTop=y;
 }

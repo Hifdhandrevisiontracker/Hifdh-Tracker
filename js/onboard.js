@@ -27,6 +27,12 @@ function obGo(delta){
   const a=$('app');if(a){a.classList.remove('enter');void a.offsetWidth;a.classList.add('enter')}
 }
 function obPick(k,v){
+  if(k==='goal'&&v==='tilawah'){                   // just reading: skip the hifdh questions
+    const s=loadState();s.tilawah=true;s.seenIntro=true;s.onboarded=true;
+    const nm=String(OB.name||'').trim();if(nm)s.name=nm;
+    saveState(s);D=null;OB=null;DR=null;TAB='today';
+    buildNav();render();window.scrollTo(0,0);toast(t('tw_on_toast'));return;
+  }
   OB[k]=v;
   if(k==='memMode'&&v!=='none'){renderOnboarding();return}   // stays to fill the number
   obGo(1);
@@ -110,13 +116,13 @@ function renderOnboarding(){
   }
 
   if(cur==='lang'){
-    h=`<div class="ob-head"><div class="ob-emoji">🌍</div><h2>${esc(t('ob_lang_title'))}</h2><div class="mu">${esc(t('ob_lang_sub'))}</div></div>
+    h=`<div class="ob-head"><img class="ob-logo-img sm" src="icon-192.png" alt="" width="64" height="64"><h2>${esc(t('ob_lang_title'))}</h2><div class="mu">${esc(t('ob_lang_sub'))}</div></div>
       <div class="ob-list">${LANGS.map(l=>`<button type="button" class="ob-tile ${LANG===l.code?'on':''}" lang="${l.code}" dir="${l.dir}" onclick="obLang('${l.code}')"><span class="ob-txt"><b>${esc(l.native)}</b><span>${esc(l.name)}</span></span><span class="ob-tick">${LANG===l.code?'✓':''}</span></button>`).join('')}</div>`;
   }
   else if(cur==='welcome'){
     h=`<div class="ob-welcome">
         <div class="ob-bismillah" lang="ar" dir="rtl">${BISMILLAH_TXT}</div>
-        <div class="ob-logo">📖</div>
+        <img class="ob-logo-img" src="icon-192.png" alt="My Companion" width="96" height="96">
         <h1 class="ob-title">${esc(t('ob_welcome_title'))}</h1>
         <div class="mu ob-lead">${esc(t('ob_welcome_sub'))}</div>
         <ul class="ob-benefits">
@@ -134,6 +140,7 @@ function renderOnboarding(){
       ${obTile('goal','hifdh',t('ob_goal_hifdh'),t('ob_goal_hifdh_sub'),'✨')}
       ${obTile('goal','revision',t('ob_goal_revision'),t('ob_goal_revision_sub'),'🔄')}
       ${obTile('goal','both',t('ob_goal_both'),t('ob_goal_both_sub'),'📖')}
+      ${obTile('goal','tilawah',t('tw_tilawah'),t('tw_ob_sub'),'🌙')}
     </div>`;
   }
   else if(cur==='order'){

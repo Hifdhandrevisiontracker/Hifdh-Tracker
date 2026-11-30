@@ -160,12 +160,15 @@ function rdState(){
     size:Math.min(5,Math.max(1,Number(S.size)||Number(old.size)||3)),
     night:Boolean(S.night),
     turn:S.turn==='book'?'book':'mushaf',
+    fit:S.fit==='fill'?'fill':'cmf',
+    simMark:S.simMark!==false,
+    wordAudio:S.wordAudio!==false,tapWord:Boolean(S.tapWord),
     test:false, shown:new Set(), hint:new Set(),
-    sel:null, wsel:null, focus:null, ui:false, errs:{}
+    sel:null, selTo:null, wsel:null, focus:null, ui:false, errs:{}
   };
   return RD;
 }
-function rdSave(){const r=rdState();sv('hifdh_reader2',{page:r.page,script:r.fbFrom||r.script,view:r.view,trs:r.trs,size:r.size,night:r.night,turn:r.turn})}
+function rdSave(){const r=rdState();sv('hifdh_reader2',{page:r.page,script:r.fbFrom||r.script,view:r.view,trs:r.trs,size:r.size,night:r.night,turn:r.turn,fit:r.fit,simMark:r.simMark,wordAudio:r.wordAudio,tapWord:r.tapWord})}
 
 /* The script used for flowing text (everything except the exact Mushaf pages) */
 const flowScript=r=>r.script==='dk'?'ar':r.script;
@@ -176,10 +179,10 @@ function bmLoad(){
   return Array.isArray(a)?a.filter(x=>x&&Number.isInteger(x.i)&&x.i>=0&&x.i<AYAH_TOTAL):[];
 }
 const bmHas=i=>bmLoad().some(x=>x.i===i);
-function bmToggle(i){
+function bmToggle(i,to){
   let a=bmLoad();
   const had=a.some(x=>x.i===i);
-  a=had?a.filter(x=>x.i!==i):[{i,at:Date.now()}].concat(a);
+  a=had?a.filter(x=>x.i!==i):[Object.assign({i,at:Date.now()},(Number.isInteger(to)&&to>i)?{to}:{})].concat(a);
   sv('hifdh_bookmarks',a);
   return !had;
 }

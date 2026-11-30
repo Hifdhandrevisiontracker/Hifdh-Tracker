@@ -476,6 +476,7 @@ function rTools(s){
   </button>`;
   const nudges=(typeof CLOUD_STATE!=='undefined'&&CLOUD_STATE.nudges)?CLOUD_STATE.nudges.length:0;
   $('app').innerHTML=card('quiz','quiz',t('qz_title'),t('tl_quiz_sub'),qzToolPill())
+    +card('coach','coach',t('co_title'),t('co_tool_sub'),coToolPill())
     +card('community','users',t('nav_community'),t('tl_comm_sub'),nudges?t('tl_comm_pill_nudge',{n:nudges}):t('tl_comm_pill'))
     +card('tasbih','tasbih',t('tb_title'),t('tl_tasbih_sub'),t('tb_target',{n:s.tasbihTarget||40}))
     +card('recite','mic',t('rc_title'),t('tl_recite_sub'),t('tl_recite_pill'))

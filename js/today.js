@@ -73,6 +73,34 @@ function todayTasks(s,day){
   return out;
 }
 
+/* Today in Tilawah mode: a calm reading home */
+function rTilawahHome(s){
+  const r=rdState(),p=r.page||1,names=rdSurahsOn(p).map(x=>surahName(x-1)).join(' · ');
+  setHdr(`<div class="row">
+    <h1 class="brand">My <em>Companion</em></h1>
+    <span class="hdr-pills"><button class="th-pill" role="switch" aria-checked="${themeIsDark()}" aria-label="${esc(t('th_toggle'))}" onclick="quickTheme()"><span class="${themeIsDark()?'':'on'}" aria-hidden="true">☀️</span><span class="${themeIsDark()?'on':''}" aria-hidden="true">🌙</span></button></span>
+  </div>`);
+  const pct=Math.round(p/604*100);
+  const bms=bmLoad().slice(0,3);
+  const tile=(fn,ico,title,sub)=>`<button type="button" class="tl-tile" onclick="${fn}"><span class="tl-ico" aria-hidden="true">${ico}</span><b>${esc(title)}</b><span>${esc(sub)}</span></button>`;
+  $('app').innerHTML=`<div class="hero-em">
+      <div style="min-width:0">
+        <div class="hero-kicker">${esc(t('tw_continue'))}</div>
+        <div class="hero-title">${esc(names)}</div>
+        <div class="hero-sub">${esc(t('juz_n',{n:juzOf(p)}))} · ${esc(t('rd_page_n',{p}))}</div>
+      </div>
+      ${heroRing(p,604).replace(/aria-label="[^"]*"/,`aria-label="${esc(t('tw_ring',{p:pct}))}"`).replace(/>\s*\d+\/604\s*</,'>'+pct+'%<')}
+    </div>
+    <button class="bigbtn" onclick="openReader(${p})">📖 ${esc(t('tw_read_now'))}</button>
+    <div class="tl-grid">
+      ${tile("openReader("+p+");setTimeout(()=>openReaderGoto('surah'),60)",'🧭',t('tw_goto'),t('tw_goto_sub'))}
+      ${tile("openReader("+p+");setTimeout(()=>auOpenPanel(),60)",'🎧',t('tw_listen'),t('tw_listen_sub'))}
+      ${tile("openReader("+p+");setTimeout(()=>openReaderGoto('bm'),60)",'🔖',t('gt_tab_bm'),tn('tw_bm_n',bmLoad().length))}
+      ${tile("setTab('tasbih')",'📿',t('tw_tasbih'),t('tw_tasbih_sub'))}
+    </div>
+    ${bms.length?`<div class="sec-lbl">${esc(t('tw_recent_bm'))}</div><div class="list-card">${bms.map(x=>{const ref=Number.isInteger(x.to)?rdRangeRef(x.i,x.to).replace(' · ',' '):(()=>{const [a,b]=ayahRef(x.i);return surahName(a-1)+' '+a+':'+b})();const [a,b]=ayahRef(x.i);return `<button type="button" class="list-row" onclick="openReader(${pageOfAyah(a,b)},${x.i})"><span class="list-body"><span class="list-title">${esc(ref)}</span><span class="list-sub">${esc(t('rd_page_n',{p:pageOfAyah(a,b)}))}</span></span><span class="chev">›</span></button>`}).join('')}</div>`:''}
+    <div class="card tl-switch"><div class="mu">${esc(t('tw_want_hifdh'))}</div><button class="g sm" onclick="openModeSheet()">${esc(t('tw_mode'))}</button></div>`;
+}
 function rToday(s,st,day){
   const all=todayTasks(s,day);
   const tasks=all.filter(x=>!x.task.skip);
@@ -87,8 +115,11 @@ function rToday(s,st,day){
   const streakTxt=tn('td_streak',st.streak);
 
   setHdr(`<div class="row">
-    <h1 class="brand">My Companion</h1>
-    <button class="streak-pill" onclick="setTab('journey')" aria-label="${esc(streakTxt)}">🔥 ${esc(streakTxt)}</button>
+    <h1 class="brand">My <em>Companion</em></h1>
+    <span class="hdr-pills">
+      <button class="th-pill" role="switch" aria-checked="${themeIsDark()}" aria-label="${esc(t('th_toggle'))}" onclick="quickTheme()"><span class="${themeIsDark()?'':'on'}" aria-hidden="true">☀️</span><span class="${themeIsDark()?'on':''}" aria-hidden="true">🌙</span></button>
+      <button class="streak-pill" onclick="setTab('journey')" aria-label="${esc(streakTxt)}">🔥 ${esc(streakTxt)}</button>
+    </span>
   </div>`);
 
   let h=`<div class="hero-em">
