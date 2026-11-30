@@ -18,7 +18,7 @@ const FIREBASE_CFG={
 };
 
 const ADMIN_UID='bIv6XebWtLh6qXMKEIBppcSCsUZ2';
-const ADMIN_UIDS=[ADMIN_UID];          // add more admin account IDs here AND in firestore.rules
+const ADMIN_UIDS=[ADMIN_UID,'HFmc8v954oW1KyLItoljfcprHnA3'];          // add more admin account IDs here AND in firestore.rules
 const FB_VER='11.6.0';
 const NUDGE_TEXT='Assalamu Alaikum! Gentle reminder for today’s Qur’an session.';
 const CLOUD_DAYS_LIMIT=200;          // days of history kept in the cloud (local keeps 400)

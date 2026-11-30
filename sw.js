@@ -1,7 +1,7 @@
 /* My Companion — offline helper.
    Tries the internet first (so updates arrive quickly), but if the connection
    is slow or missing it shows the saved copy after 3 seconds. */
-const C='companion-v35-0';
+const C='companion-v36-0';
 const QC='companion-quran-v1';   // kept across app updates (text is fingerprint-checked)
 const AC='companion-audio-v1';
 const TC='companion-tafsir-v1';  // tafsir surahs saved from QuranEnc.com: kept across app updates   // downloaded recitations: never deleted by an app update

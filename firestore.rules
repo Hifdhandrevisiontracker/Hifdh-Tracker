@@ -82,7 +82,7 @@ service cloud.firestore {
     }
 
     // ---------- Community lessons: everyone reads, only the admin writes ----------
-    function isAdmin() { return signedIn() && me() in ['bIv6XebWtLh6qXMKEIBppcSCsUZ2']; }   // add more admin IDs here (same list as ADMIN_UIDS in sync.js)
+    function isAdmin() { return signedIn() && me() in ['bIv6XebWtLh6qXMKEIBppcSCsUZ2','HFmc8v954oW1KyLItoljfcprHnA3']; }   // add more admin IDs here (same list as ADMIN_UIDS in sync.js)
     match /community_lessons/{lessonId} {
       allow read: if true;
       allow create, update, delete: if isAdmin();
