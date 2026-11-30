@@ -18,6 +18,7 @@ const FIREBASE_CFG={
 };
 
 const ADMIN_UID='bIv6XebWtLh6qXMKEIBppcSCsUZ2';
+const ADMIN_UIDS=[ADMIN_UID];          // add more admin account IDs here AND in firestore.rules
 const FB_VER='11.6.0';
 const NUDGE_TEXT='Assalamu Alaikum! Gentle reminder for today’s Qur’an session.';
 const CLOUD_DAYS_LIMIT=200;          // days of history kept in the cloud (local keeps 400)
@@ -33,10 +34,10 @@ let SHOW_COMM_COMPOSER=false, COMMUNITY_EDIT_ID=null;
 
 const CLOUD_STATE={
   user:null,status:'offline',lastSync:'',busy:false,error:'',
-  circleCode:'',circle:null,nudges:[],communityLessons:[],leaderboard:[],socialMsg:''
+  circleCode:'',circle:null,nudges:[],communityLessons:[],lessonSuggestions:[],mySuggestions:[],leaderboard:[],socialMsg:''
 };
 
-const isAdminUser=()=>Boolean(CLOUD_STATE.user&&CLOUD_STATE.user.uid===ADMIN_UID);
+const isAdminUser=()=>Boolean(CLOUD_STATE.user&&ADMIN_UIDS.includes(CLOUD_STATE.user.uid));
 const isPermErr=e=>Boolean(e&&(e.code==='permission-denied'||/insufficient permissions/i.test(e.message||'')));
 const cleanErr=e=>String((e&&(e.message||e.code))||t('err_generic')).replace(/^Firebase:\s*/,'');
 
@@ -580,6 +581,18 @@ async function loadCommunityLessons(force=false){
       list.sort((a,b)=>(Number(b.updatedAt||b.id)||0)-(Number(a.updatedAt||a.id)||0));
       setCloudUi({communityLessons:list});
     }catch(e){}
+    // Suggestions waiting for approval: the admin sees all, a user sees their own
+    try{
+      const {auth,db,m}=await ensureFb();
+      const u=auth.currentUser;
+      if(u){
+        const q=isAdminUser()?m.collection(db,'lesson_suggestions'):m.query(m.collection(db,'lesson_suggestions'),m.where('authorUid','==',u.uid));
+        const snap=await m.getDocs(q);const sl=[];
+        snap.forEach(d=>sl.push(Object.assign({docId:d.id},d.data())));
+        sl.sort((a,b)=>(Number(b.createdAt)||0)-(Number(a.createdAt)||0));
+        setCloudUi(isAdminUser()?{lessonSuggestions:sl,mySuggestions:[]}:{mySuggestions:sl,lessonSuggestions:[]});
+      }
+    }catch(e){}
   }
   if(!force&&CLOUD_STATE.user&&Date.now()-lastSocialAt>=SOCIAL_REFRESH_MS){
     try{
@@ -698,7 +711,8 @@ async function toggleLeaderboardOptIn(checked){
 
 /* --------------------------- Community lessons --------------------------- */
 function openCommunityComposer(docId=null){
-  if(!isAdminUser()){toast(t('cl_admin_only'));return}
+  if(!CLOUD_STATE.user){toast(t('cl_signin_suggest'));return}
+  if(docId&&!isAdminUser()){toast(t('cl_admin_only'));return}
   COMMUNITY_EDIT_ID=docId?String(docId):null;
   SHOW_COMM_COMPOSER=true;
   if(typeof render==='function')render();
@@ -722,7 +736,7 @@ function closeCommunityComposer(){
 }
 
 async function publishCommunityLesson(){
-  if(!isAdminUser()){toast(t('cl_admin_only'));return}
+  if(!isAdminUser())return suggestCommunityLesson();
   const title=($('commTitle')?$('commTitle').value.trim():'');
   const cat=($('commCat')?$('commCat').value:'Tajweed Lessons');
   const link=($('commLink')?$('commLink').value.trim():'');
@@ -748,6 +762,58 @@ async function publishCommunityLesson(){
   }catch(e){toast(t('cl_error',{msg:cleanErr(e)}))}
 }
 
+/* Anyone signed in can suggest a lesson; it is shown to everyone only after an admin approves it. */
+async function suggestCommunityLesson(){
+  const title=($('commTitle')?$('commTitle').value.trim():'');
+  const cat=($('commCat')?$('commCat').value:'Tajweed Lessons');
+  const link=($('commLink')?$('commLink').value.trim():'');
+  const rawHtml=($('commEditor')?$('commEditor').innerHTML.trim():'');
+  if(!title||!rawHtml){toast(t('cl_need_both'));return}
+  try{
+    const {auth,db,m}=await ensureFb();
+    const user=auth.currentUser;if(!user){toast(t('cl_signin_suggest'));return}
+    const id=user.uid.slice(0,8)+'_'+Date.now();
+    await m.setDoc(m.doc(db,'lesson_suggestions',id),{
+      title:title.slice(0,140),cat:String(cat).slice(0,60),link:safeExternalUrl(link)||'',
+      html:stripInlineImages(sanitizeHtml(rawHtml)).slice(0,20000),
+      authorUid:user.uid,authorName:String(loadState().name||user.displayName||'').slice(0,40),
+      createdAt:Date.now()
+    });
+    SHOW_COMM_COMPOSER=false;
+    toast(t('cl_suggest_sent'),4000);
+    await loadCommunityLessons(true);
+    if(typeof render==='function')render();
+  }catch(e){toast(t('cl_error',{msg:cleanErr(e)}))}
+}
+async function approveSuggestion(docId){
+  if(!isAdminUser())return;
+  const sgg=(CLOUD_STATE.lessonSuggestions||[]).find(x=>x.docId===docId);if(!sgg)return;
+  try{
+    const {auth,db,m}=await ensureFb();
+    const id=String(Date.now());
+    await m.setDoc(m.doc(db,'community_lessons',id),{
+      id:Number(id),date:T(),cat:sgg.cat||'Lesson',title:sgg.title||'',link:safeExternalUrl(sgg.link)||'',
+      html:stripInlineImages(sanitizeHtml(sgg.html||'')),authorUid:auth.currentUser.uid,
+      suggestedBy:sgg.authorName||'',updatedAt:Date.now()
+    });
+    await m.deleteDoc(m.doc(db,'lesson_suggestions',docId));
+    toast(t('cl_approved'));
+    await loadCommunityLessons(true);if(typeof render==='function')render();
+  }catch(e){toast(t('cl_error',{msg:cleanErr(e)}))}
+}
+async function rejectSuggestion(docId){
+  if(!confirm(t('cl_reject_confirm')))return;
+  try{
+    const {db,m}=await ensureFb();
+    await m.deleteDoc(m.doc(db,'lesson_suggestions',docId));
+    setCloudUi({lessonSuggestions:(CLOUD_STATE.lessonSuggestions||[]).filter(x=>x.docId!==docId),mySuggestions:(CLOUD_STATE.mySuggestions||[]).filter(x=>x.docId!==docId)},true);
+    toast(t('cl_removed'));
+  }catch(e){toast(t('cl_error',{msg:cleanErr(e)}))}
+}
+function copyMyUid(){
+  const u=CLOUD_STATE.user;if(!u)return;
+  try{navigator.clipboard.writeText(u.uid);toast(t('rv_copied'))}catch(e){toast(u.uid,6000)}
+}
 async function deleteCommunityLesson(docId){
   if(!isAdminUser()){toast(t('cl_admin_only'));return}
   if(!confirm(t('cl_delete_confirm')))return;
@@ -893,6 +959,7 @@ function accountCardHtml(){
   return `<div class="card">
     <div class="row"><h2 style="margin:0">☁️ ${esc(t('ac_active'))}</h2><span class="pill">${esc(stLabel)}</span></div>
     <div class="mu" style="margin:6px 0 10px">${esc(t('pv_signed_as',{who:u.email||u.name||''}))}${isAdminUser()?` · <span class="pill">${esc(t('pr_admin'))}</span>`:''}</div>
+    <div class="mu" style="margin:-4px 0 10px;font-size:.78rem">${esc(t('pr_uid'))}: <code style="user-select:all">${esc(u.uid)}</code> <button class="linkbtn" style="min-height:0;padding:0 4px" onclick="copyMyUid()">${esc(t('pr_copy'))}</button></div>
     ${CLOUD_STATE.error?`<div class="ai-status err" role="alert" style="margin-bottom:10px">${esc(CLOUD_STATE.error)}</div>`:''}
     <div class="two">
       <button ${CLOUD_STATE.busy?'disabled':''} onclick="runCloudSync('manual')">🔄 ${esc(t('pr_sync_now'))}</button>
@@ -1003,13 +1070,8 @@ function communityLessonsHtml(s){
   const adminHere=isAdminUser();
   const fl=f=>(typeof folderLabel==='function')?folderLabel(f):f;
   let h='';
-  if(adminHere){
-    h+=`<div class="card">
-      <div class="row">
-        <div><b>📢 ${esc(t('cl_admin'))}</b><div class="mu">${esc(t('cl_admin_desc'))}</div></div>
-        <button class="sm" onclick="${SHOW_COMM_COMPOSER?'closeCommunityComposer()':'openCommunityComposer()'}">${SHOW_COMM_COMPOSER?esc(t('btn_close')):'+ '+esc(t('lib_new_lesson'))}</button>
-      </div>
-      ${SHOW_COMM_COMPOSER?`<div style="margin-top:12px">
+  const signed=Boolean(CLOUD_STATE.user);
+  const form=`<div style="margin-top:12px">
         <div class="two">
           <div><label class="f" for="commTitle">${esc(t('nt_title'))}</label><input type="text" id="commTitle" dir="auto" maxlength="140" placeholder="${esc(t('cl_title_ph'))}"></div>
           <div><label class="f" for="commCat">${esc(t('lib_topic'))}</label>
@@ -1019,9 +1081,26 @@ function communityLessonsHtml(s){
         <input type="text" id="commLink" inputmode="url" placeholder="https://youtube.com/...">
         <label class="f">${esc(t('cl_content'))}</label>
         <div id="commEditor" class="rt-area" dir="auto" style="border-radius:12px" contenteditable="true" role="textbox" aria-multiline="true" placeholder="${esc(t('cl_content_ph'))}"></div>
-        <button class="bigbtn" onclick="publishCommunityLesson()">${COMMUNITY_EDIT_ID?'💾 '+esc(t('cl_update')):'🚀 '+esc(t('cl_publish'))}</button>
-      </div>`:''}
+        <button class="bigbtn" onclick="publishCommunityLesson()">${adminHere?(COMMUNITY_EDIT_ID?'💾 '+esc(t('cl_update')):'🚀 '+esc(t('cl_publish'))):'📨 '+esc(t('cl_suggest_send'))}</button>
+      </div>`;
+  h+=`<div class="card">
+      <div class="row">
+        <div><b>${adminHere?'📢 '+esc(t('cl_admin')):'✍️ '+esc(t('cl_suggest'))}</b><div class="mu">${esc(adminHere?t('cl_admin_desc'):(signed?t('cl_suggest_desc'):t('cl_signin_suggest')))}</div></div>
+        ${signed?`<button class="sm" onclick="${SHOW_COMM_COMPOSER?'closeCommunityComposer()':'openCommunityComposer()'}">${SHOW_COMM_COMPOSER?esc(t('btn_close')):'+ '+esc(adminHere?t('lib_new_lesson'):t('cl_suggest_btn'))}</button>`:''}
+      </div>
+      ${SHOW_COMM_COMPOSER?form:''}
     </div>`;
+  const pend=adminHere?(CLOUD_STATE.lessonSuggestions||[]):(CLOUD_STATE.mySuggestions||[]);
+  if(pend.length){
+    h+=`<div class="sec">${esc(adminHere?t('cl_pending_admin',{n:pend.length}):t('cl_pending_mine'))}</div>`+pend.map(n=>`<div class="card cl-pending">
+      <div class="row"><span class="pill">${esc(fl(n.cat||'Lesson'))}</span><span class="mu">${esc(n.authorName||'')} · ${esc(fmtDate(tsDay(n.createdAt),{day:'numeric',month:'short'}))}</span></div>
+      <h2 style="margin:6px 0" dir="auto">${esc(n.title)}</h2>
+      ${safeExternalUrl(n.link)?`<div style="margin:4px 0"><a href="${esc(safeExternalUrl(n.link))}" target="_blank" rel="noopener noreferrer" style="font-size:.86rem">🔗 ${esc(t('lib_open_link'))}</a></div>`:''}
+      <div class="note-reader" dir="auto" style="font-size:.9rem;line-height:1.6;margin-top:6px;max-height:220px;overflow:auto">${sanitizeHtml(n.html||'')}</div>
+      <div class="row" style="margin-top:10px;justify-content:flex-end;gap:6px">
+        ${adminHere?`<button class="g sm" style="color:var(--danger)" onclick="rejectSuggestion('${esc(n.docId)}')">✕ ${esc(t('cl_reject'))}</button><button class="sm" onclick="approveSuggestion('${esc(n.docId)}')">✓ ${esc(t('cl_approve'))}</button>`
+          :`<span class="mu" style="flex:1">⏳ ${esc(t('cl_waiting'))}</span><button class="g sm" onclick="rejectSuggestion('${esc(n.docId)}')">${esc(t('btn_delete'))}</button>`}
+      </div></div>`).join('');
   }
   if(!list.length){
     h+=`<div class="card empty-card"><div class="rest-ico">📚</div><div class="mu">${esc(t('cl_empty'))}</div></div>`;
@@ -1033,6 +1112,7 @@ function communityLessonsHtml(s){
     return `<div class="card">
       <div class="row"><span class="pill">${esc(fl(n.cat||'Lesson'))}</span><span class="mu">${esc(n.date?fmt(n.date):'')}</span></div>
       <h2 style="margin:6px 0" dir="auto">${esc(n.title)}</h2>
+      ${n.suggestedBy?`<div class="mu" style="font-size:.78rem">${esc(t('cl_by',{name:n.suggestedBy}))}</div>`:''}
       ${yt?`<iframe src="${yt}" title="${esc(n.title)}" style="width:100%;aspect-ratio:16/9;border:0;border-radius:12px;margin:6px 0" allowfullscreen loading="lazy"></iframe>`:''}
       ${safeLink&&!yt?`<div style="margin:4px 0"><a href="${esc(safeLink)}" target="_blank" rel="noopener noreferrer" style="font-size:.86rem">🔗 ${esc(t('lib_open_link'))}</a></div>`:''}
       <div class="note-reader" dir="auto" style="font-size:.92rem;line-height:1.6;margin-top:8px;overflow-x:auto">${sanitizeHtml(n.html||'')}</div>
