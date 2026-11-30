@@ -1,11 +1,12 @@
 /* My Companion — offline helper.
    Tries the internet first (so updates arrive quickly), but if the connection
    is slow or missing it shows the saved copy after 3 seconds. */
-const C='companion-v22-0';
+const C='companion-v23-0';
 const QC='companion-quran-v1';   // kept across app updates (text is fingerprint-checked)
+const AC='companion-audio-v1';   // downloaded recitations: never deleted by an app update
 const ASSETS=[
   './','./index.html','./styles.css',
-  './data/quran-data.js','./data/quran-pages-1421.js','./js/util.js','./js/i18n.js','./lang/en.js','./lang/ar.js','./lang/uz.js','./lang/ms.js','./js/quran.js','./js/plan.js','./js/store.js','./js/today.js','./js/tools.js','./js/onboard.js','./js/reader.js','./js/reader-ui.js','./js/quiz.js','./js/profile.js','./js/app.js',
+  './data/quran-data.js','./data/quran-pages-1421.js','./js/util.js','./js/i18n.js','./lang/en.js','./lang/ar.js','./lang/uz.js','./lang/ms.js','./js/quran.js','./js/plan.js','./js/store.js','./js/today.js','./js/tools.js','./js/onboard.js','./js/reader.js','./js/reader-ui.js','./js/reader-goto.js','./js/audio.js','./js/audio-dl.js','./data/audio/reciters.json','./js/quiz.js','./js/profile.js','./js/app.js',
   './sync.js','./delete-account.html','./manifest.webmanifest','./icon-192.png','./icon-512.png'
 ];
 const NET_TIMEOUT_MS=3000;
@@ -21,19 +22,41 @@ self.addEventListener('install',e=>{
 self.addEventListener('activate',e=>{
   e.waitUntil(
     caches.keys()
-      .then(keys=>Promise.all(keys.filter(k=>k!==C&&k!==QC).map(k=>caches.delete(k))))
+      .then(keys=>Promise.all(keys.filter(k=>k!==C&&k!==QC&&k!==AC).map(k=>caches.delete(k))))
       .then(()=>self.clients.claim())
   );
 });
 
+/* Recitations: if the file was downloaded, play it from the phone (answering "Range" requests, which audio players use to
+   skip around inside a file); otherwise just pass the request on to the audio server. */
+const AUDIO_HOSTS=['audio.qurancdn.com','audio-cdn.tarteel.ai','download.quranicaudio.com'];
+async function audioResponse(req){
+  let hit=null;
+  try{const cache=await caches.open(AC);hit=await cache.match(req.url)}catch(_){}
+  if(!hit)return fetch(req);
+  const range=req.headers.get('range');
+  if(!range)return hit;
+  const blob=await hit.blob(),size=blob.size;
+  const m=/bytes=(\d*)-(\d*)/.exec(range);
+  if(!m)return hit;
+  let start,end;
+  if(m[1]===''&&m[2]!==''){start=Math.max(0,size-Number(m[2]));end=size-1}
+  else{start=Number(m[1]||0);end=m[2]===''?size-1:Math.min(Number(m[2]),size-1)}
+  if(start>=size||start>end)return new Response(null,{status:416,headers:{'Content-Range':'bytes */'+size}});
+  return new Response(blob.slice(start,end+1),{status:206,headers:{
+    'Content-Type':hit.headers.get('Content-Type')||'audio/mpeg','Content-Length':String(end-start+1),
+    'Content-Range':'bytes '+start+'-'+end+'/'+size,'Accept-Ranges':'bytes'}});
+}
+
 self.addEventListener('fetch',e=>{
   if(e.request.method!=='GET')return;
   const url=new URL(e.request.url);
+  if(AUDIO_HOSTS.includes(url.hostname)){e.respondWith(audioResponse(e.request));return}
   if(url.origin!==self.location.origin)return;
 
   // Qur'an text, translations and fonts never change: use the saved copy first,
   // so the large files download only once and then work offline.
-  if(/\/(data\/quran|fonts)\//.test(url.pathname)){
+  if(/\/(data\/quran|data\/audio|fonts)\//.test(url.pathname)){
     e.respondWith(caches.open(QC).then(async cache=>{
       const hit=await cache.match(e.request);
       if(hit)return hit;
