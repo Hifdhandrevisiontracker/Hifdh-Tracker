@@ -1,13 +1,14 @@
 /* My Companion — offline helper.
    Tries the internet first (so updates arrive quickly), but if the connection
    is slow or missing it shows the saved copy after 3 seconds. */
-const C='companion-v23-0';
+const C='companion-v33-0';
 const QC='companion-quran-v1';   // kept across app updates (text is fingerprint-checked)
-const AC='companion-audio-v1';   // downloaded recitations: never deleted by an app update
+const AC='companion-audio-v1';
+const TC='companion-tafsir-v1';  // tafsir surahs saved from QuranEnc.com: kept across app updates   // downloaded recitations: never deleted by an app update
 const ASSETS=[
   './','./index.html','./styles.css',
-  './data/quran-data.js','./data/quran-pages-1421.js','./js/util.js','./js/i18n.js','./lang/en.js','./lang/ar.js','./lang/uz.js','./lang/ms.js','./js/quran.js','./js/plan.js','./js/store.js','./js/today.js','./js/tools.js','./js/onboard.js','./js/reader.js','./js/reader-ui.js','./js/reader-goto.js','./js/audio.js','./js/audio-dl.js','./data/audio/reciters.json','./js/quiz.js','./js/profile.js','./js/app.js',
-  './sync.js','./delete-account.html','./manifest.webmanifest','./icon-192.png','./icon-512.png'
+  './data/quran-data.js','./data/quran-pages-1421.js','./js/util.js','./js/i18n.js','./lang/en.js','./lang/ar.js','./lang/uz.js','./lang/ms.js','./js/quran.js','./js/plan.js','./js/store.js','./js/today.js','./js/tools.js','./js/onboard.js','./js/reader.js','./js/reader-ui.js','./js/reader-goto.js','./js/coach.js','./js/similar.js','./js/tafsir.js','./js/extras.js','./js/help.js','./data/meta2.json','./data/similar.json','./js/audio.js','./js/audio-dl.js','./data/audio/reciters.json','./js/quiz.js','./js/profile.js','./js/app.js',
+  './sync.js','./delete-account.html','./manifest.webmanifest','./icon-192.png','./icon-512.png','./apple-touch-icon.png','./favicon-32.png','./logo.svg'
 ];
 const NET_TIMEOUT_MS=3000;
 
@@ -22,7 +23,7 @@ self.addEventListener('install',e=>{
 self.addEventListener('activate',e=>{
   e.waitUntil(
     caches.keys()
-      .then(keys=>Promise.all(keys.filter(k=>k!==C&&k!==QC&&k!==AC).map(k=>caches.delete(k))))
+      .then(keys=>Promise.all(keys.filter(k=>k!==C&&k!==QC&&k!==AC&&k!==TC).map(k=>caches.delete(k))))
       .then(()=>self.clients.claim())
   );
 });
