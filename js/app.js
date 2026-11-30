@@ -34,7 +34,7 @@ function applyTheme(s){
   document.documentElement.setAttribute('data-color',color);
   document.documentElement.style.setProperty('--ui-scale',scale.toFixed(2));
   const mt=$('metaTheme');
-  if(mt)mt.setAttribute('content',theme==='dark'?'#0a1c23':'#eef6f3');
+  if(mt){const tc={emerald:['#eef6f3','#0a1c23'],gold:['#f6f0e4','#1a150e'],blue:['#eef4fb','#0b1526'],plum:['#f4f1fa','#15111f']}[color]||['#eef6f3','#0a1c23'];mt.setAttribute('content',theme==='dark'?tc[1]:tc[0])}
 }
 /* Tilawah (reading-only) mode: a separate switch, so the hifdh plan is kept safe if the user switches back */
 const isTilawah=s=>Boolean((s||loadState()).tilawah);
@@ -328,10 +328,27 @@ function setAiNoteStatus(ok,txt){
 }
 /* Gemini keys: the old "AIza…" ones and the new "AQ.…" ones. The key travels in a header, not in the web address. */
 const aiKeyOk=k=>/^(AIza|AQ\.)/.test(k||'');
-const aiGemini=(key,text)=>fetch('https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent',{
-  method:'POST',headers:{'Content-Type':'application/json','x-goog-api-key':key},
-  body:JSON.stringify({contents:[{parts:[{text}]}]})
-});
+/* Google retires model names over time, so the app tries a short list (newest first) and remembers the one that works. */
+const AI_MODELS=['gemini-3.8-flash','gemini-flash-latest','gemini-2.5-flash'];
+async function aiGemini(key,text){
+  const saved=ld('hifdh_ai_model',null);
+  const list=[...new Set([saved,...AI_MODELS].filter(Boolean))];
+  let res=null;
+  for(let k=0;k<list.length&&k<6;k++){
+    const m=list[k];
+    res=await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${m}:generateContent`,{
+      method:'POST',headers:{'Content-Type':'application/json','x-goog-api-key':key},
+      body:JSON.stringify({contents:[{parts:[{text}]}]})
+    });
+    if(res.ok){sv('hifdh_ai_model',m);return res}
+    let msg='';try{msg=(await res.clone().json()).error.message||''}catch(_){}
+    const retired=res.status===404||/no longer available|not found|not supported|deprecated/i.test(msg);
+    const hint=/models\/(gemini-[a-z0-9.\-]+)/i.exec(msg.replace('models/'+m,''));   // Google often names the model to use instead
+    if(retired&&hint&&!list.includes(hint[1]))list.splice(k+1,0,hint[1]);
+    if(!retired)return res;                  // a key problem: no point trying other models
+  }
+  return res;
+}
 async function polishNoteAI(){
   const area=$('rtEditor');if(!area)return;
   const raw=area.innerText.trim();

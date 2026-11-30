@@ -207,7 +207,7 @@ function rCoach(s){
   h+=`<div class="sec">${esc(t('co_history'))}</div>`;
   if(!hist.length)h+=`<div class="card mu">${esc(t('co_hist_empty'))}</div>`;
   else h+=`<div class="list-card">${hist.map(x=>{const n=coCounts(x);return `<button type="button" class="list-row" onclick="${x.end?`coSummary('${x.id}')`:`coResume('${x.id}')`}">
-      <span class="list-body"><span class="list-title">${esc(x.title)}</span><span class="list-sub">${esc(fmtDate(new Date(x.start),{day:'numeric',month:'short'}))} · ${esc(coMins(x.used))} · ${x.end?esc(t('co_done_short')):esc(t('co_paused_short',{a:x.pos,b:x.list.length}))}</span></span>
+      <span class="list-body"><span class="list-title">${esc(x.title)}</span><span class="list-sub">${esc(fmtDate(tsDay(x.start),{day:'numeric',month:'short'}))} · ${esc(coMins(x.used))} · ${x.end?esc(t('co_done_short')):esc(t('co_paused_short',{a:x.pos,b:x.list.length}))}</span></span>
       <span class="co-cnt"><span class="co-c">✓${n.c}</span><span class="co-h">~${n.h}</span><span class="co-m">✗${n.m}</span></span></button>`}).join('')}</div>
     <div style="text-align:center;margin-top:6px"><button class="linkbtn" onclick="coClearAsk()">${esc(t('co_clear'))}</button></div>`;
   $('app').innerHTML=h;

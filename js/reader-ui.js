@@ -78,6 +78,7 @@ function rdShellHtml(r){
 
 function rQuran(){
   const r=rdState();
+  rdApplySize();
   setHdr('');$('app').innerHTML='';
   document.body.classList.add('rd-on');
   document.body.classList.toggle('rd-night',!!r.night);
@@ -466,11 +467,12 @@ function rdPtrDown(e){
   const w=e.target&&e.target.closest?e.target.closest('.w, .q-row'):null;
   if(w&&w.dataset.i!=null){
     const i=+w.dataset.i,x=e.clientX,y=e.clientY,pt=RD_PT;
+    const wn=(w.classList.contains('w')&&!w.classList.contains('mk')&&w.dataset.w)?+w.dataset.w:0;
     RD_LPT=setTimeout(()=>{                       // press and hold ≈ 0.5 s: the ayah menu
       if(RD_PT!==pt||pt.drag||pt.moved)return;
       pt.lp=true;
       try{if(navigator.vibrate)navigator.vibrate(12)}catch(_){}
-      rdOpenAyahMenu(i,x,y);
+      rdOpenAyahMenu(i,x,y,wn);
     },500);
   }
 }
@@ -532,7 +534,7 @@ function rdTap(target){
       const k=+wd.dataset.w;
       r.wsel=(r.wsel&&r.wsel.i===r.sel&&r.wsel.w===k)?null:{i:r.sel,w:k};
       rdMarkAll();rdBubble();
-      if(r.wsel&&r.wordAudio!==false&&typeof wbwPlay==='function')wbwPlay(r.sel,k,wd);
+      if(r.wsel&&r.wordAudio===true&&typeof wbwPlay==='function')wbwPlay(r.sel,k,wd);
       return;
     }
     rdClearSel();return;
@@ -599,10 +601,11 @@ function rdSelect(i){
   r.sel=i;r.selTo=null;r.wsel=null;
   rdMarkAll();rdUpdateAbar();
 }
-function rdOpenAyahMenu(i,x,y){
+function rdOpenAyahMenu(i,x,y,wn){
   const r=rdState();
   if(r.test)return;
-  r.sel=i;r.selTo=null;r.wsel=null;
+  r.sel=i;r.selTo=null;r.wsel=wn?{i,w:wn}:null;
+  if(wn&&r.wordAudio===true&&typeof wbwPlay==='function')wbwPlay(i,wn,document.querySelector(`.rd-sp .w[data-i="${i}"][data-w="${wn}"]`));
   rdMarkAll();
   rdBubble(x,y);
 }
@@ -848,14 +851,17 @@ function rdSheetRender(){
     let ar=QTXT[fs][i];
     if(a===1)ar=splitBasmala(s,ar,fs).rest;
     const arHtml=`<div class="rd-sheet-ar${fs==='indopak'?' ip':''}" lang="ar" dir="rtl">${esc(ar)}${fs==='indopak'?'':' '+ayahNumHtml(a)}</div>`;
-    const trs=r.trs.length?r.trs.map(id=>{
+    const trSel=ld('hifdh_sheet_tr','first');
+    const shownTrs=r.trs.length<=1||trSel==='all'?r.trs:[r.trs.includes(trSel)?trSel:r.trs[0]];
+    const trPick=r.trs.length>1?`<select class="sh-pick" aria-label="${esc(t('tp_title'))}" onchange="sv('hifdh_sheet_tr',this.value);rdSheetRender()">${r.trs.map(id=>`<option value="${id}"${shownTrs.length===1&&shownTrs[0]===id?' selected':''}>${esc(QFILES[id].name)}</option>`).join('')}<option value="all"${trSel==='all'?' selected':''}>${esc(t('sh_all_tr',{n:r.trs.length}))}</option></select>`:'';
+    const trs=r.trs.length?trPick+shownTrs.map(id=>{
       const m=QFILES[id];
       if(!QTXT[id])return `<div class="rd-sheet-tr"><div class="q-trn">${esc(m.name)}</div><div class="ai-status err">${esc(t('rd_tr_failed'))} <button class="linkbtn" onclick="rdRetry();rdSheetRender()">${esc(t('rd_retry'))}</button></div></div>`;
       return `<div class="rd-sheet-tr"><div class="q-tr" lang="${m.lang}" dir="${m.dir}">${esc(QTXT[id][i])}</div><div class="q-trn">${esc(m.name)}</div></div>`;
     }).join('')+`<div class="mu" style="font-size:.76rem;margin-top:8px">${esc(t('rv_tr_disclaimer'))}</div>`
     :`<div class="mu" style="margin:12px 0">${esc(t('rv_tr_none'))}</div>`;
     const pick=`<div style="margin-top:10px"><button class="g sm" onclick="openReaderTrPicker(true)">${RD_ICO.globe} ${esc(t('tp_title'))}</button></div>`;
-    body=RD_SHEET_TAB==='tr'?arHtml+trs+pick:(RD_SHEET_TAB==='tafsir'?arHtml.replace('class="rd-sheet-ar','class="rd-sheet-ar sm')+tfTabHtml(i):wbwTabHtml(i));
+    body=RD_SHEET_TAB==='tr'?arHtml+trs+pick:(RD_SHEET_TAB==='tafsir'?arHtml.replace('class="rd-sheet-ar','class="rd-sheet-ar sm')+tfTabHtml(i):(RD_SHEET_TAB==='roots'?rootsTabHtml(i):wbwTabHtml(i)));
   }
   const bm=bmHas(i);
   rdSheet(`<div class="row" style="gap:8px">
@@ -863,7 +869,7 @@ function rdSheetRender(){
       <h2 style="margin:0;flex:1;text-align:center;font-size:1rem">${esc(surahName(s-1))} · ${s}:${a}</h2>
       <button class="g sm" aria-label="${esc(t('rv_next_ayah'))}" ${i>=AYAH_TOTAL-1?'disabled':''} onclick="rdSheetStep(1)">›</button>
     </div>
-    <div class="seg3 rd-tabs3" role="tablist" style="margin-top:10px">${[['tr','rs_tab_tr'],['tafsir','rs_tab_tafsir'],['wbw','rs_tab_wbw']].map(([k,l])=>`<span role="tab" aria-selected="${RD_SHEET_TAB===k}" class="${RD_SHEET_TAB===k?'on':''}" onclick="rdSheetTab('${k}')">${esc(t(l))}</span>`).join('')}</div>
+    <div class="seg3 rd-tabs3 rd-tabs4" role="tablist" style="margin-top:10px">${[['tr','rs_tab_tr'],['tafsir','rs_tab_tafsir'],['wbw','rs_tab_words'],['roots','rs_tab_roots']].map(([k,l])=>`<span role="tab" aria-selected="${RD_SHEET_TAB===k}" class="${RD_SHEET_TAB===k?'on':''}" onclick="rdSheetTab('${k}')">${esc(t(l))}</span>`).join('')}</div>
     <div id="rdSheetBody" data-i="${i}" style="margin-top:12px">${body}</div>
     <div class="row" style="gap:8px;margin-top:14px;justify-content:flex-end">
       <button class="g sm" onclick="rdSheetBm()">${bm?'🔖 '+esc(t('rv_ab_bookmarked')):'🏷️ '+esc(t('rv_ab_bookmark'))}</button>
@@ -947,7 +953,7 @@ function rdBmDelete(i){bmToggle(i);rdMarkAll();if(typeof gtRender==='function')g
 /* ---- Reading settings (grouped) ---- */
 function openReaderSettings(){
   const r=rdState();
-  const opt=(on,label,sub,fn,role)=>`<button type="button" role="${role||'radio'}" aria-checked="${on}" class="rv-opt${on?' on':''}" onclick="${fn}"><span class="list-body"><span class="list-title">${esc(label)}</span>${sub?`<span class="list-sub">${esc(sub)}</span>`:''}</span><span class="rv-chk" aria-hidden="true">${on?'✓':''}</span></button>`;
+  const opt=(on,label,sub,fn,role)=>`<button type="button" role="${role||'radio'}" aria-checked="${on}" class="rv-opt${on?' on':''}" onclick="${fn}"><span class="list-body"><span class="list-title">${esc(label)}</span>${sub?`<span class="list-sub">${esc(sub)}</span>`:''}</span>${role==='switch'?`<span class="sw${on?' on':''}" aria-hidden="true"><i></i></span>`:`<span class="rv-chk" aria-hidden="true">${on?'✓':''}</span>`}</button>`;
   const scripts=[['dk','rds_dk'],['ar','rds_ar'],['min','rds_min'],['simple','rds_simple'],['indopak','rds_indopak']];
   rdSheet(`${rdSheetHead(t('rv_set_title'))}
     <div class="sec-lbl" style="margin-top:12px">${esc(t('rv_set_script'))}</div>
@@ -970,9 +976,9 @@ function openReaderSettings(){
       ${opt(r.fit==='fill',t('rv_fit_fill'),t('rv_fit_fill_sub'),"rdSetFit('fill')")}
     </div>
     <div class="sec-lbl">${esc(t('rv_set_size'))}</div>
-    <div class="card row" style="margin:0 0 10px"><div class="mu" style="font-size:.84rem;min-width:0">${esc(t('rv_size_note'))}</div>
+    <div class="card row" style="margin:0 0 10px"><div class="mu" style="font-size:.84rem;min-width:0">${esc(t('rv_size_note2'))} <b class="sz-dots">${'●'.repeat(r.size)}${'○'.repeat(5-r.size)}</b></div>
       <span class="q-size-btns"><button class="g sm" aria-label="${esc(t('rd_smaller'))}" onclick="rdSize(-1)">A−</button><button class="g sm" aria-label="${esc(t('rd_bigger'))}" onclick="rdSize(1)">A+</button></span></div>
-    <div class="list-card">${opt(r.night,t('rv_night'),'',"rdToggleNightSet()",'checkbox')}${opt(r.simMark,t('sim_mark_set'),t('sim_mark_sub'),"rdToggleSimMark()",'checkbox')}${opt(r.wordAudio!==false,t('wa_set'),t('wa_set_sub'),"rdToggleOpt('wordAudio')",'checkbox')}${opt(r.tapWord,t('wa_tap_set'),t('wa_tap_sub'),"rdToggleOpt('tapWord')",'checkbox')}</div>
+    <div class="list-card">${opt(r.night,t('rv_night'),'',"rdToggleNightSet()",'switch')}${opt(r.simMark,t('sim_mark_set'),t('sim_mark_sub'),"rdToggleSimMark()",'switch')}${opt(r.wordAudio===true,t('wa_set'),t('wa_set_sub'),"rdToggleOpt('wordAudio')",'switch')}${opt(r.tapWord,t('wa_tap_set'),t('wa_tap_sub'),"rdToggleOpt('tapWord')",'switch')}</div>
     <div class="row" style="justify-content:flex-end;margin-top:6px"><button class="sm" onclick="closeModal()">${esc(t('rv_done'))}</button></div>`,t('rv_set_title'));
 }
 function rdAfterSetting(){rdSave();rdPaint();openReaderSettingsKeep()}
@@ -981,14 +987,19 @@ function rdSetScript(id){const r=rdState();r.fbFrom=null;r.script=id;r.sel=null;
 function rdSetView(v){const r=rdState();r.view=v;r.sel=null;rdAfterSetting()}
 function rdToggleTr(id){const r=rdState();r.trs=r.trs.includes(id)?r.trs.filter(x=>x!==id):r.trs.concat([id]);rdAfterSetting()}
 function rdSetTurn(v){const r=rdState();r.turn=v;rdSave();if(TAB==='quran')rQuran();openReaderSettingsKeep()}
-function rdToggleOpt(k){const r=rdState();r[k]=k==='wordAudio'?(r[k]===false):!r[k];rdSave();openReaderSettingsKeep()}
+function rdToggleOpt(k){const r=rdState();r[k]=!(r[k]===true);rdSave();openReaderSettingsKeep()}
 function rdToggleSimMark(){const r=rdState();r.simMark=!r.simMark;rdSave();rdMarkAll();openReaderSettingsKeep()}
 function rdSetFit(v){
   const r=rdState();r.fit=v==='fill'?'fill':'cmf';rdSave();
   const el=$('rd');if(el)el.classList.toggle('cmf',r.fit!=='fill');
   rdRefit();openReaderSettingsKeep();
 }
-function rdSize(d){const r=rdState();r.size=Math.min(5,Math.max(1,r.size+d));rdSave();if(r.view==='list')rdBuildStage()}
+function rdApplySize(){const r=rdState();document.documentElement.style.setProperty('--rd-ts',[0.85,0.93,1,1.12,1.25][r.size-1]||1)}
+function rdSize(d){
+  const r=rdState();r.size=Math.min(5,Math.max(1,r.size+d));rdSave();rdApplySize();
+  if(r.view==='list')rdBuildStage();
+  openReaderSettingsKeep();toast(t('rv_size_now',{n:r.size}),1200);
+}
 function rdToggleNightSet(){const r=rdState();r.night=!r.night;rdSave();const el=$('rd');if(el)el.classList.toggle('night',r.night);document.body.classList.toggle('rd-night',r.night);openReaderSettingsKeep()}
 
 /* ------------------------------ Audio follows along ------------------------ */

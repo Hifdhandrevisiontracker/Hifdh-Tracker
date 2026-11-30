@@ -81,3 +81,16 @@ function manzilChipsHtml(){
   if(!QMETA){metaLoad().then(()=>{if(typeof GT_OPEN!=='undefined'&&GT_OPEN&&GT_TAB==='juz')gtRender(true)}).catch(()=>{});return ''}
   return `<div class="gt-man"><span class="mu">${esc(t('si_manzil'))}</span>${QMETA.man.map((i,k)=>{const [s,a]=ayahRef(i);return `<button type="button" class="chip" onclick="rdGo(${pageOfAyah(s,a)},${i})">${k+1}</button>`}).join('')}</div>`;
 }
+
+/* Roots tab in the ayah sheet: every word with its root; tap a root to see all its ayahs */
+function rootsTabHtml(i){
+  if(!QMETA||!MUSHAF||(typeof WBW!=='undefined'&&!WBW)){
+    Promise.all([metaLoad(),loadMushaf(),typeof wbwLoad==='function'?wbwLoad().catch(()=>{}):0]).then(()=>{if(RD_SHEET_I===i&&RD_SHEET_TAB==='roots')rdSheetRender()}).catch(()=>{});
+    return `<div class="rd-sheet-load" aria-busy="true"><div class="q-spin" aria-hidden="true"></div><div class="mu">${esc(t('rd_loading'))}</div></div>`;
+  }
+  const W=dkWordsAll()[i]||[];
+  const cnt={};QMETA.W.forEach(ws=>ws.forEach(r=>{if(r)cnt[r]=(cnt[r]||0)+1}));
+  return `<div class="mu" style="font-size:.78rem;margin:0 2px 8px">${esc(t('rt_tab_hint'))}</div><div class="rt-list">${W.map((w,k)=>{const rid=rootOf(i,k+1);
+    return `<button type="button" class="rt-row" ${rid?`onclick="openRootSheet(${rid})"`:'disabled'}><span class="rt-w" lang="ar" dir="rtl">${esc(w)}</span><span class="rt-m">${esc(typeof wbwOf==='function'?wbwOf(i,k+1):'')}</span>${rid?`<span class="rt-r"><b lang="ar" dir="rtl">${esc(QMETA.R[rid-1][0])}</b><small>${esc(tn('rt_times',cnt[rid]||0))}</small></span>`:`<span class="rt-r mu">—</span>`}</button>`}).join('')}</div>
+    <div class="tf-src mu">${esc(t('rt_src'))}</div>`;
+}

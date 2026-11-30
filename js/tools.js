@@ -88,6 +88,13 @@ function resetTasbihLifetime(){
   ensureData();const s=loadState();s.tasbihTotal=0;saveState(s);D.state=s;render();
 }
 function setTasbihTarget(v){ensureData();const s=loadState();s.tasbihTarget=Math.max(1,Math.min(9999,parseInt(v,10)||33));saveState(s);D.state=s;render()}
+/* Save the typed target (if any) and close the options */
+function applyTasbihOptions(){
+  const el=$('tbTarget');const v=el?parseInt(el.value,10):NaN;
+  ensureData();const s=loadState();
+  if(v>0)s.tasbihTarget=Math.min(9999,v);
+  saveState(s);D.state=s;T_MENU=false;render();toast(t('tb_saved',{n:s.tasbihTarget}));
+}
 async function customTasbihTarget(){
   const v=await formModal({title:t('tb_custom_target'),fields:[{label:t('tb_target_lbl'),value:String(loadState().tasbihTarget||33),max:4}]});
   if(v&&parseInt(v[0],10)>0)setTasbihTarget(v[0]);
@@ -130,14 +137,15 @@ function rTasbih(s){
       <label class="f">${esc(t('tb_target_lbl'))}</label>
       <div class="cyc">
         ${[7,20,33,40,100].map(p=>`<span class="cy ${target===p?'on':''}" onclick="setTasbihTarget(${p})">${p}×</span>`).join('')}
-        <span class="cy ${[7,20,33,40,100].includes(target)?'':'on'}" onclick="customTasbihTarget()">${[7,20,33,40,100].includes(target)?esc(t('tb_other')):target+'×'}</span>
       </div>
+      <div class="tb-custom"><input type="number" id="tbTarget" min="1" max="9999" inputmode="numeric" value="${target}" aria-label="${esc(t('tb_custom_target'))}" onkeydown="if(event.key==='Enter')applyTasbihOptions()"><button class="sm" onclick="applyTasbihOptions()">✓ ${esc(t('tb_apply'))}</button></div>
       <label class="f">${esc(t('tb_theme'))}</label>
       <div class="cyc">${themes.map(th=>`<span class="cy ${s.tasbihTheme===th[0]?'on':''}" onclick="setTasbihTheme('${th[0]}')">${esc(t(th[1]))}</span>`).join('')}</div>
       <div style="margin-top:12px;padding-top:10px;border-top:1px solid var(--bd)" class="row">
         <span class="mu">${esc(t('tb_lifetime'))}: <b id="tasbihLife">${s.tasbihTotal||0}</b></span>
         <button class="g sm" onclick="resetTasbihLifetime()">${esc(t('tb_reset'))}</button>
       </div>
+      <button class="bigbtn" style="margin-top:10px" onclick="applyTasbihOptions()">✓ ${esc(t('tb_apply_close'))}</button>
     </div>`:''}
 
     <div class="tasbih-center">

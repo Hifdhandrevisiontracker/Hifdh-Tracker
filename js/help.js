@@ -242,7 +242,7 @@ const HELP={
 [
 "Press and hold an ayah to open its menu: Bookmark, Note, Share, Translation, Play, Test, Similar.",
 "While an ayah is selected, tap another ayah to select a whole range — the menu then works on all of them.",
-"Tap a word inside the selected ayah to hear it, see its meaning and its root. Tap the root to see every ayah that uses it.",
+"Press and hold a word: the ayah menu opens with that word picked and its meaning. Tap 🔊 to hear it. Its root is in Translation → Roots; tap a root to see every ayah that uses it.",
 "Want Quran.com style? Turn on Settings → “Tap any word to hear it”.",
 "Tap ✕, tap an empty spot, or press Back to clear the selection."
 ]
@@ -272,7 +272,7 @@ const HELP={
 "Understanding",
 [
 "Translation (globe 🌐 at the top): choose one or more translations.",
-"In an ayah’s Translation sheet: Translation, Tafsir and Word by word tabs.",
+"In an ayah’s Translation sheet: Translation, Tafsir, Words and Roots tabs. Use the drop-down list at the top to choose which translation or tafsir to show.",
 "Tafsir is downloaded per surah the first time and then works offline. “Save this tafsir for offline” saves all 114 surahs.",
 "Word by word: tap any word to hear it. “Save word audio” keeps a whole surah for offline."
 ]
@@ -291,7 +291,7 @@ const HELP={
 "Settings and your data",
 [
 "Language: English, العربية, Özbekça (new or old spelling) and Bahasa Melayu.",
-"Appearance: light or night, accent colour and text size. Qur’an reading: all reader settings.",
+"Appearance: light or night, four looks (Teal, Sand & gold, Ocean, Lavender) and text size. Qur’an reading: all reader settings.",
 "Backup: save a file of your progress. Sign in to keep it safe in the cloud and use it on another phone.",
 "The Back button closes one thing at a time: popup → full page → selection → sub-page → Today. At Today it leaves the app.",
 "Offline: the Mushaf, your plan, saved recitations, saved tafsir and saved word audio all work without internet."
@@ -547,7 +547,7 @@ const HELP={
 [
 "اضغط مطولًا على آية لفتح قائمتها: علامة، ملاحظة، مشاركة، ترجمة، تشغيل، اختبار، متشابهات.",
 "وأثناء تحديد آية، اضغط آية أخرى لتحديد مجموعة آيات — وتعمل القائمة عليها كلها.",
-"اضغط كلمة داخل الآية المحددة لتسمعها وترى معناها وجذرها. واضغط الجذر لترى كل الآيات التي ورد فيها.",
+"اضغط مطولًا على كلمة: تُفتح قائمة الآية مع تحديد الكلمة ومعناها. اضغط 🔊 لسماعها. وجذرها في الترجمة ← الجذور، واضغط الجذر لترى كل الآيات التي ورد فيها.",
 "تريد طريقة Quran.com؟ فعّل الإعدادات ← «اضغط أي كلمة لسماعها».",
 "اضغط ✕ أو مكانًا فارغًا أو زر الرجوع لإلغاء التحديد."
 ]
@@ -577,7 +577,7 @@ const HELP={
 "الفهم",
 [
 "الترجمة (الكرة 🌐 في الأعلى): اختر ترجمة أو أكثر.",
-"في نافذة ترجمة الآية: تبويبات الترجمة والتفسير وكلمة كلمة.",
+"في نافذة ترجمة الآية: تبويبات الترجمة والتفسير والكلمات والجذور. اختر من القائمة في الأعلى الترجمة أو التفسير الذي تريد عرضه.",
 "يُحمَّل التفسير لكل سورة أول مرة ثم يعمل دون اتصال، و«حفظ هذا التفسير» يحفظ السور الـ114 كلها.",
 "كلمة كلمة: اضغط أي كلمة لسماعها، و«حفظ صوت الكلمات» يحفظ سورة كاملة للاستماع دون اتصال."
 ]
@@ -596,7 +596,7 @@ const HELP={
 "الإعدادات وبياناتك",
 [
 "اللغة: English، العربية، Özbekça (بالإملاء الجديد أو القديم)، Bahasa Melayu.",
-"المظهر: فاتح أو ليلي، لون التطبيق وحجم الخط. قراءة القرآن: كل إعدادات القارئ.",
+"المظهر: فاتح أو ليلي، وأربعة مظاهر (فيروزي، رملي وذهبي، محيطي، خزامي) وحجم الخط. قراءة القرآن: كل إعدادات القارئ.",
 "النسخ الاحتياطي: احفظ ملفًا بتقدمك، أو سجّل الدخول لحفظه في السحابة واستخدامه على هاتف آخر.",
 "زر الرجوع يغلق شيئًا واحدًا كل مرة: النافذة ← الصفحة الكاملة ← التحديد ← الصفحة الفرعية ← اليوم. ومن «اليوم» يخرج من التطبيق.",
 "دون اتصال: المصحف وخطتك والتلاوات والتفسير وأصوات الكلمات المحفوظة كلها تعمل بلا إنترنت."
@@ -852,7 +852,7 @@ const HELP={
 [
 "Tekan lama satu ayat untuk buka menunya: Penanda, Nota, Kongsi, Terjemahan, Main, Uji, Serupa.",
 "Semasa ayat dipilih, ketik ayat lain untuk pilih satu julat — menu berfungsi untuk semuanya.",
-"Ketik perkataan dalam ayat yang dipilih untuk dengar, lihat makna dan akarnya. Ketik akar untuk lihat semua ayat yang menggunakannya.",
+"Tekan lama perkataan: menu ayat dibuka dengan perkataan itu dipilih bersama maknanya. Ketik 🔊 untuk dengar. Akarnya ada di Terjemahan → Akar; ketik akar untuk lihat semua ayatnya.",
 "Mahu gaya Quran.com? Hidupkan Tetapan → “Ketik mana-mana perkataan untuk dengar”.",
 "Ketik ✕, ruang kosong, atau butang Kembali untuk batal pilihan."
 ]
@@ -882,7 +882,7 @@ const HELP={
 "Memahami",
 [
 "Terjemahan (glob 🌐 di atas): pilih satu atau lebih terjemahan.",
-"Dalam helaian Terjemahan ayat: tab Terjemahan, Tafsir dan Kata demi kata.",
+"Dalam helaian Terjemahan ayat: tab Terjemahan, Tafsir, Perkataan dan Akar. Pilih terjemahan atau tafsir yang mahu dipaparkan dari senarai di atas.",
 "Tafsir dimuat turun setiap surah kali pertama dan kemudian berfungsi tanpa internet. “Simpan tafsir ini” menyimpan kesemua 114 surah.",
 "Kata demi kata: ketik perkataan untuk dengar. “Simpan audio perkataan” menyimpan satu surah penuh."
 ]
@@ -901,7 +901,7 @@ const HELP={
 "Tetapan dan data anda",
 [
 "Bahasa: English, العربية, Özbekça (ejaan baharu atau lama) dan Bahasa Melayu.",
-"Penampilan: cerah atau malam, warna dan saiz teks. Bacaan Al-Quran: semua tetapan pembaca.",
+"Penampilan: cerah atau malam, empat rupa (Teal, Pasir & emas, Lautan, Lavender) dan saiz teks. Bacaan Al-Quran: semua tetapan pembaca.",
 "Sandaran: simpan fail kemajuan anda. Log masuk untuk menyimpannya di awan dan gunakan di telefon lain.",
 "Butang Kembali menutup satu perkara pada satu masa: tetingkap → halaman penuh → pilihan → sub-halaman → Hari Ini. Dari Hari Ini ia keluar dari aplikasi.",
 "Tanpa internet: mushaf, pelan anda, bacaan, tafsir dan audio perkataan yang disimpan semuanya berfungsi."
@@ -1157,7 +1157,7 @@ const HELP={
 [
 "Oyat menyusini oçiş uçun uni bosib turing: Xatçöp, Qayd, Ulaşiş, Tarjima, Ijro, Sinaş, Öxşaş.",
 "Oyat tanlangan paytda boşqa oyatni bossangiz, butun oraliq tanlanadi — menyu hammasi uçun işlaydi.",
-"Tanlangan oyatdagi sözni bossangiz, uni eşitasiz, ma’nosi va ildizini körasiz. Ildizni bossangiz, u kelgan barça oyatlar çiqadi.",
+"Sözni bosib turing: oyat menyusi şu söz va uning ma’nosi bilan oçiladi. Eşitiş uçun 🔊 ni bosing. Ildizi Tarjima → Ildizlar bölimida; ildizni bossangiz, u kelgan barça oyatlar çiqadi.",
 "Quran.com dagidek bölişini xohlaysizmi? Sozlamalar → «Istalgan sözni bosib eşitiş»ni yoqing.",
 "Tanlovni bekor qiliş uçun ✕ ni, böş joyni yoki Orqaga tugmasini bosing."
 ]
@@ -1187,7 +1187,7 @@ const HELP={
 "Tuşuniş",
 [
 "Tarjima (tepadagi 🌐): bitta yoki bir neçta tarjimani tanlang.",
-"Oyat tarjimasi oynasida: Tarjima, Tafsir va Sözma-söz bölimlari.",
+"Oyat tarjimasi oynasida: Tarjima, Tafsir, Sözlar va Ildizlar bölimlari. Qaysi tarjima yoki tafsir körsatilişini tepadagi röyxatdan tanlang.",
 "Tafsir har bir sura uçun birinçi marta yuklanadi, keyin internetsiz işlaydi. «Bu tafsirni saqlaş» 114 suraning hammasini saqlaydi.",
 "Sözma-söz: eşitiş uçun istalgan sözni bosing. «Söz ovozlarini saqlaş» butun surani internetsiz uçun saqlaydi."
 ]
@@ -1206,7 +1206,7 @@ const HELP={
 "Sozlamalar va ma’lumotlaringiz",
 [
 "Til: English, العربية, Özbekça (yangi yoki eski imlo) va Bahasa Melayu.",
-"Köriniş: yorug yoki tungi, rang va matn ölçami. Qur’on öqiş: öqiş oynasining barça sozlamalari.",
+"Köriniş: yorug yoki tungi, tört xil körinişi (Firuza, Qum va tilla, Okean, Lavanda) va matn ölçami. Qur’on öqiş: öqiş oynasining barça sozlamalari.",
 "Zaxira nusxa: yutuqlaringizni faylga saqlang. Bulutda saqlaş va boşqa telefonda işlatiş uçun tizimga kiring.",
 "Orqaga tugmasi har safar bitta narsani yopadi: oyna → töliq sahifa → tanlov → içki sahifa → Bugun. Bugundan esa ilovadan çiqadi.",
 "Internetsiz: Mushaf, rejangiz, saqlangan tilovatlar, tafsir va söz ovozlari internetsiz işlaydi."

@@ -1,7 +1,7 @@
 /* ==========================================================================
    My Companion — Community, Profile & settings screens (Step 8)
    ========================================================================== */
-const APP_VERSION='3.0';
+const APP_VERSION='3.1';
 
 function subHeader(title,tag,back='settings'){
   setHdr(`<div class="sub-hdr">
@@ -106,7 +106,8 @@ function rPlanPage(){
 
 function rProfileEdit(s){
   subHeader(t('pr_edit'),t('pr_edit_tag'));
-  $('app').innerHTML=`<div class="card">
+  const acct=(typeof CLOUD_STATE!=='undefined'&&CLOUD_STATE.user&&typeof accountCardHtml==='function')?accountCardHtml():'';
+  $('app').innerHTML=acct+`<div class="card">
     <div class="row" style="justify-content:flex-start;gap:14px;margin-bottom:14px">
       <div class="avatar avatar-lg">${safeImageData(s.avatar)?`<img src="${safeImageData(s.avatar)}" alt="">`:esc(initials(s.name))}</div>
       <div>
@@ -249,8 +250,9 @@ function setUiSize(key){
   ensureData();const s=loadState();s.uiScale=o[1];s.uiText=key==='xl'?'l':key;
   saveState(s);applyTheme(s);D.state=s;render();
 }
+/* Each look has a light and a night version: [key, light bg, light accent, night bg, night accent, name] */
+const THEMES=[['emerald','#eef6f3','#138a76','#0a1c23','#2fc4ad','pl_teal'],['gold','#f6f0e4','#8a5a06','#1a150e','#e2c27a','pl_sand'],['blue','#eef4fb','#1f5fb8','#0b1526','#7aa7ff','pl_ocean'],['plum','#f4f1fa','#6a3db5','#15111f','#c4a1ff','pl_lavender']];
 function rAppearancePage(s){
-  const cols=[['emerald','#138a76','col_emerald'],['blue','#1d4ed8','col_blue'],['gold','#9a6200','col_gold'],['plum','#6d28d9','col_plum']];
   const cur=uiSizeKey(s.uiScale);
   subHeader(t('pr_sec_look'),t('ap_tag'));
   $('app').innerHTML=`<div class="list-card">
@@ -264,10 +266,9 @@ function rAppearancePage(s){
       </div>
     </div>
     <div class="list-card">
-      <div class="list-row static">
-        <div class="list-body"><div class="list-title">${esc(t('pr_color'))}</div></div>
-        <div class="swatches" role="radiogroup" aria-label="${esc(t('pr_color'))}">${cols.map(c=>`<button type="button" class="swatch ${s.color===c[0]?'on':''}" role="radio" aria-checked="${s.color===c[0]}" aria-label="${esc(t(c[2]))}" style="background:${c[1]}" onclick="setColor('${c[0]}')"></button>`).join('')}</div>
-      </div>
+      <div class="list-row static"><div class="list-body"><div class="list-title">${esc(t('pl_title'))}</div><div class="list-sub">${esc(t('pl_sub'))}</div></div></div>
+      <div class="th-tiles" role="radiogroup" aria-label="${esc(t('pl_title'))}">${THEMES.map(([k,l1,a1,d1,a2,lab])=>`<button type="button" role="radio" aria-checked="${s.color===k}" class="th-tile${s.color===k?' on':''}" onclick="setColor('${k}')">
+        <span class="th-prev"><i style="background:${l1}"><b style="background:${a1}"></b></i><i style="background:${d1}"><b style="background:${a2}"></b></i></span>${esc(t(lab))}</button>`).join('')}</div>
     </div>
     <div class="list-card">
       <div class="list-row static" style="display:block">

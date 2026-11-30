@@ -139,6 +139,8 @@ function fmtDate(d,opts){
   try{return dt.toLocaleDateString(curLocale(),opts)}catch(e){return dt.toLocaleDateString(undefined,opts)}
 }
 const fmt=d=>fmtDate(d,{day:'numeric',month:'short',year:'numeric'});
+/* a time stamp (ms) → 'YYYY-MM-DD' in local time, for fmtDate */
+const tsDay=ts=>{const d=new Date(Number(ts)||Date.now());return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
 const fmtMonthYear=d=>fmtDate(d,{month:'long',year:'numeric'});
 function fmtDuration(days){
   if(days<=13)return tn('dur_days',days);

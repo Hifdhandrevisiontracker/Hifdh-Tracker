@@ -162,7 +162,7 @@ function rdState(){
     turn:S.turn==='book'?'book':'mushaf',
     fit:S.fit==='fill'?'fill':'cmf',
     simMark:S.simMark!==false,
-    wordAudio:S.wordAudio!==false,tapWord:Boolean(S.tapWord),
+    wordAudio:S.wordAudio===true,tapWord:Boolean(S.tapWord),
     test:false, shown:new Set(), hint:new Set(),
     sel:null, selTo:null, wsel:null, focus:null, ui:false, errs:{}
   };

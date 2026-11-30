@@ -12,7 +12,7 @@ const TF_API='https://quranenc.com/api/v1/';
 /* kind: 'translation' API for Al-Mukhtasar, 'tafsir' API for As-Sa'di. ver = version shown on QuranEnc.com */
 const TF_SOURCES=[
   {id:'mukh_ar',key:'arabic_mokhtasar',kind:'translation',lang:'ar',dir:'rtl',name:'tf_mukh_ar',ver:'1.0.0'},
-  {id:'mukh_en',key:'english_mokhtasar',kind:'translation',lang:'en',dir:'ltr',name:'tf_mukh_en',ver:''},
+  {id:'mukh_en',key:'english_mokhtasar',kind:'local',file:'data/quran/tafsir-en-v1.json',lang:'en',dir:'ltr',name:'tf_mukh_en',ver:''},   // built in (QuranEnc no longer serves the English edition)
   {id:'mukh_uz',key:'uzbek_mokhtasar',kind:'translation',lang:'uz',dir:'ltr',name:'tf_mukh_uz',ver:'1.0.0',cyr:true},
   {id:'mukh_id',key:'indonesian_mokhtasar',kind:'translation',lang:'id',dir:'ltr',name:'tf_mukh_id',ver:'1.0.0'},
   {id:'saadi_ar',key:'arabic_saadi',kind:'tafsir',lang:'ar',dir:'rtl',name:'tf_saadi_ar',ver:'1.0.0'},
@@ -23,9 +23,19 @@ function tfSet(id){sv('hifdh_tafsir',id);if(typeof rdSheetRender==='function'&&$
 
 const TF_MEM={};                                   // "key/surah" → list of entries
 const tfUrl=(src,s)=>`${TF_API}${src.kind}/sura/${src.key}/${s}`;
+let TF_LOCAL=null;
 async function tfSurah(src,s){
   const k=src.key+'/'+s;
   if(TF_MEM[k])return TF_MEM[k];
+  if(src.kind==='local'){                         // whole tafsir in one file shipped with the app (works offline once loaded)
+    if(!TF_LOCAL){const r=await fetch(src.file);if(!r.ok)throw new Error(r.status);TF_LOCAL=await r.json();if(!TF_LOCAL||!Array.isArray(TF_LOCAL.t))throw new Error('shape')}
+    const out=[];const n=QuranData.Sura[s][1];
+    for(let a=1;a<=n;a++){const i=ayahIdx(s,a);let v=TF_LOCAL.t[i];let note='';
+      if(typeof v==='number'){const [s2,a2]=ayahRef(v);note=t('tf_with',{ref:s2+':'+a2});v=TF_LOCAL.t[v]}
+      else if(TF_LOCAL.g&&TF_LOCAL.g[i]){const g=TF_LOCAL.g[i];const [,b]=ayahRef(g[g.length-1]);note=t('tf_explains',{a:s+':'+a,b:s+':'+b})}
+      out.push({aya:String(a),translation:v,footnotes:null,note})}
+    TF_MEM[k]=out;return out;
+  }
   let cache=null,hit=null;
   try{cache=await caches.open(TF_CACHE);hit=await cache.match(tfUrl(src,s))}catch(_){}
   const old=hit&&(Date.now()-(+hit.headers.get('x-saved')||0)>30*864e5);
@@ -44,9 +54,9 @@ async function tfSurah(src,s){
 }
 /* The parts of a surah's tafsir that belong to one ayah */
 function tfForAyah(src,list,a){
-  if(src.kind==='translation'){
+  if(src.kind!=='tafsir'){
     const x=list.find(r=>+r.aya===a);
-    return x?[{text:x.translation,foot:x.footnotes}]:[];
+    return x?[{text:x.translation,foot:x.footnotes,label:x.note||''}]:[];
   }
   // As-Sa'di: intro notes (range 0) belong to the next explained ayah; "المقطع" is Qur'an text (shown by the app already)
   const out=[];let pending=[];
@@ -62,12 +72,12 @@ function tfForAyah(src,list,a){
 }
 const tfEsc=s=>esc(String(s||'')).replace(/\n/g,'<br>');
 function tfCredit(src){
-  return `${t(src.name)} · ${t('tf_publisher')} · QuranEnc.com${src.ver?' · V'+src.ver:''}`;
+  return src.kind==='local'?`${t(src.name)} · ${t('tf_publisher')} · ${t('tf_via_qul')}`:`${t(src.name)} · ${t('tf_publisher')} · QuranEnc.com${src.ver?' · V'+src.ver:''}`;
 }
 /* Body of the Tafsir tab in the ayah sheet */
 function tfTabHtml(i){
   const src=tfCur(),[s,a]=ayahRef(i);
-  const chips=`<div class="chips tf-chips">${TF_SOURCES.map(x=>`<button type="button" class="chip${x.id===src.id?' on':''}" aria-pressed="${x.id===src.id}" onclick="tfSet('${x.id}')">${esc(t(x.name+'_short'))}</button>`).join('')}</div>`;
+  const chips=`<select class="sh-pick" aria-label="${esc(t('rs_tab_tafsir'))}" onchange="tfSet(this.value)">${TF_SOURCES.map(x=>`<option value="${x.id}"${x.id===src.id?' selected':''}>${esc(t(x.name))}</option>`).join('')}</select>`;
   const key=src.key+'/'+s;
   if(!TF_MEM[key]){
     tfSurah(src,s).then(()=>{if(RD_SHEET_I===i&&RD_SHEET_TAB==='tafsir')rdSheetRender()})
@@ -79,7 +89,7 @@ function tfTabHtml(i){
     :`<div class="mu" style="margin:12px 0">${esc(t('tf_none'))}</div>`;
   return chips+(src.cyr?`<div class="mu tf-note">${esc(t('tf_cyr_note'))}</div>`:'')+`<div id="tfBody">${body}</div>
     <div class="tf-src mu">${esc(tfCredit(src))}</div>
-    <button class="g sm" style="margin-top:8px" onclick="tfSaveAll()">⬇️ ${esc(t('tf_save_all'))}</button>`;
+    ${src.kind==='local'?'':`<button class="g sm" style="margin-top:8px" onclick="tfSaveAll()">⬇️ ${esc(t('tf_save_all'))}</button>`}`;
 }
 /* Save the whole tafsir (all 114 surahs) for offline reading */
 let TF_SAVING=false;
@@ -124,7 +134,7 @@ function wbwBubbleLine(){
   const W=(typeof dkWordsAll==='function'&&dkWordsAll())||[];
   const ar=(W[r.wsel.i]||[])[r.wsel.w-1]||'';
   const m=wbwOf(r.wsel.i,r.wsel.w);
-  return `<div class="rd-bub-word"><button type="button" class="wa-btn" aria-label="${esc(t('wa_listen'))}" onclick="wbwPlay(${r.wsel.i},${r.wsel.w},document.querySelector('.rd-sp .w.wsel'))">🔊</button><b lang="ar" dir="rtl">${esc(ar)}</b>${m?`<span lang="en" dir="ltr">${esc(m)}</span>`:''}</div>${typeof rootLine==='function'?rootLine(r.wsel.i,r.wsel.w):''}`;
+  return `<div class="rd-bub-word"><button type="button" class="wa-btn" aria-label="${esc(t('wa_listen'))}" onclick="wbwPlay(${r.wsel.i},${r.wsel.w},document.querySelector('.rd-sp .w.wsel'))">🔊</button><b lang="ar" dir="rtl">${esc(ar)}</b>${m?`<span lang="en" dir="ltr">${esc(m)}</span>`:''}</div>`;
 }
 
 /* ---------------- Hear a word (Quran.com word-by-word audio) ---------------- */
@@ -138,13 +148,13 @@ function wbwAudioNo(i,w){                 // the Mushaf splits a few words that 
 function wbwPlay(i,w,el){
   const [s,a]=ayahRef(i);
   if(typeof AU!=='undefined'&&AU.state==='playing'&&typeof auToggle==='function')auToggle();   // pause the recitation
-  if(!WA){WA=new Audio();WA.preload='auto';WA.addEventListener('ended',wbwFlashOff);WA.addEventListener('error',()=>{wbwFlashOff();toast(t('wbw_audio_err'))})}
+  if(!WA){WA=new Audio();WA.preload='auto';WA.addEventListener('ended',wbwFlashOff);WA.addEventListener('error',()=>{wbwFlashOff();toast(t(navigator.onLine===false?'wa_offline_tip':'wbw_audio_err'),4500)})}
   wbwFlashOff();
   const go=()=>{
     WA.src=WA_HOST+`${p3(s)}_${p3(a)}_${p3(wbwAudioNo(i,w))}.mp3`;
     waKeep(WA.src);
     if(el){el.classList.add('wplay');WA_EL=el}
-    WA.play().catch(e=>{if(e&&e.name!=='AbortError'){wbwFlashOff();toast(t('wbw_audio_err'))}});
+    WA.play().catch(e=>{if(e&&e.name!=='AbortError'&&e.name!=='NotSupportedError'){wbwFlashOff();toast(t(navigator.onLine===false?'wa_offline_tip':'wbw_audio_err'),4500)}});
   };
   if(!WBW)wbwLoad().then(go,go);else go();
 }
