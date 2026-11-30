@@ -71,6 +71,7 @@ function rSettings(s){
     <div class="list-card">
       ${listRow("setTab('language')",'globe',t('set_language'),langNow)}
       ${listRow("setTab('appearance')",'palette',t('pr_sec_look'),lookNow)}
+      ${listRow("openAudioManager()",'download',t('ad_title'),t('ad_sub'))}
     </div>
 
     <div class="sec">${esc(t('pr_sec_data'))}</div>

@@ -1,14 +1,38 @@
 /* ==========================================================================
-   My Companion — Qur'an tab: the reading screen (Step 13)
-   • Exact 15-line Madinah (1421H) Mushaf pages that fit the screen, or other scripts that flow to fit
-   • Swipe to turn pages · tap the page to show/hide the controls · tap an ayah for its bar
-   • Sheets: translation, search, bookmarks, go-to, reading settings, text sources
+   My Companion — Qur'an tab: the reading screen (Steps 13 + 14)
+   • Exact 15-line Madinah (1421H) Mushaf pages, fitted between the bars (or the whole screen when they are hidden)
+   • Swipe to turn pages · tap anywhere to show/hide the bars · press and hold an ayah for its menu
+   • Sheets: translation, search, bookmarks, reading settings, text sources · Go-to page: reader-goto.js · Audio: audio.js
    ========================================================================== */
 
 const ayahNumHtml=a=>`<span class="q-num" aria-hidden="true">${arNum(a)}</span>`;
 const RD_FONT={dk:'DigitalKhatt',indopak:'DigitalKhatt IndoPak'};
 
-let RD_TOK=0, RD_PANELS=null, RD_UNIT=1, RD_SPREAD=false, RD_BUSY=false, RD_PT=null, RD_SUPPRESS=0, RD_HOOKED=false;
+let RD_TOK=0, RD_PANELS=null, RD_UNIT=1, RD_SPREAD=false, RD_BUSY=false, RD_PT=null, RD_SUPPRESS=0, RD_HOOKED=false, RD_LPT=null, RD_TAPT=0;
+
+/* Small line icons (same style as the rest of the app) */
+const RDI=(d,w)=>`<svg viewBox="0 0 24 24" width="${w||22}" height="${w||22}" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${d}</svg>`;
+const RD_ICO={
+  goto:RDI('<path d="M4 6h16M4 12h16M4 18h10"/>'),
+  bm:RDI('<path d="M6 3h12v18l-6-4-6 4z"/>'),
+  bmOn:RDI('<path d="M6 3h12v18l-6-4-6 4z" fill="currentColor"/>'),
+  globe:RDI('<circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18"/>'),
+  more:RDI('<circle cx="12" cy="5" r="1.2" fill="currentColor"/><circle cx="12" cy="12" r="1.2" fill="currentColor"/><circle cx="12" cy="19" r="1.2" fill="currentColor"/>'),
+  note:RDI('<path d="M5 3h10l4 4v14H5z"/><path d="M14 3v5h5M8 13h8M8 17h6"/>'),
+  share:RDI('<path d="M12 15V3M7 8l5-5 5 5M5 13v7h14v-7"/>'),
+  play:RDI('<path d="M7 4.5v15l12-7.5z" fill="currentColor"/>'),
+  pause:RDI('<path d="M8 5v14M16 5v14" stroke-width="3"/>'),
+  stop:RDI('<rect x="6" y="6" width="12" height="12" rx="1.5" fill="currentColor"/>'),
+  prev:RDI('<path d="M7 5v14M19 5v14L9 12z" fill="currentColor"/>'),
+  next:RDI('<path d="M17 5v14M5 5v14l10-7z" fill="currentColor"/>'),
+  repeat:RDI('<path d="M17 2l4 4-4 4M3 11V9a3 3 0 0 1 3-3h15M7 22l-4-4 4-4M21 13v2a3 3 0 0 1-3 3H3"/>'),
+  gear:RDI('<circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.9l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.9-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.9.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.9 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.9l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.9.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.9-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.9V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/>',20),
+  down:RDI('<path d="M12 3v12M7 10l5 5 5-5M5 20h14"/>',20),
+  check:RDI('<path d="M5 12.5l4.5 4.5L19 7.5"/>',20),
+  trash:RDI('<path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13M10 11v6M14 11v6"/>',20),
+  close:RDI('<path d="M6 6l12 12M18 6L6 18"/>',20),
+  chev:RDI('<path d="M9 6l6 6-6 6"/>',18)
+};
 
 /* ------------------------------ Small helpers ----------------------------- */
 const rdStep=()=>RD_SPREAD?2:1;
@@ -33,19 +57,20 @@ function rdSurahsOn(p){return [...new Set(ayahsOnPage(p).map(x=>x[0]))]}
 
 /* ------------------------------ Shell ------------------------------------- */
 function rdShellHtml(r){
-  const ib=(fn,label,glyph)=>`<button type="button" class="rd-ib" aria-label="${esc(label)}" onclick="${fn}">${glyph}</button>`;
-  return `<div class="rd${r.night?' night':''}${r.test?' test':''}" id="rd" data-ui="${r.ui?1:0}" data-view="${r.view}" onclick="if(event.target===this)rdTap(null)">
+  const ib=(fn,label,glyph,cls)=>`<button type="button" class="rd-ib${cls?' '+cls:''}" aria-label="${esc(label)}" onclick="${fn}">${glyph}</button>`;
+  return `<div class="rd${r.night?' night':''}${r.test?' test':''}" id="rd" data-ui="${r.ui?1:0}" data-view="${r.view}" onclick="rdRootClick(event)" oncontextmenu="return false">
     <div class="rd-top">
       ${RD_RET?`<button type="button" class="rd-ib rd-back" aria-label="${esc(t('btn_back'))}" onclick="rdBack()">‹</button>`:''}
+      ${ib('openReaderGoto()',t('rd_goto'),RD_ICO.goto,'rd-goto')}
       <div class="rd-title"><b id="rdT1"></b><span id="rdT2"></span></div>
-      ${ib('openReaderSearch()',t('rv_search'),'🔍')}${ib('openReaderBookmarks()',t('rv_bookmarks'),'🔖')}${ib('openReaderMenu()',t('rv_menu'),'⋮')}
+      ${ib("openReaderGoto('bm')",t('rv_bookmarks'),RD_ICO.bm)}${ib('openReaderTrPicker()',t('tp_title'),RD_ICO.globe)}${ib('openReaderMenu()',t('rv_menu'),RD_ICO.more)}
     </div>
     <div class="rd-hl" id="rdHl" aria-hidden="true"><span id="rdHl1"></span><span id="rdHl2"></span></div>
     <div class="rd-stage" id="rdStage"></div>
     <div class="rd-foot" id="rdFoot" aria-hidden="true"></div>
-    <button type="button" class="rd-arr l" aria-label="${esc(t(r.turn==='mushaf'?'rd_next':'rd_prev'))}" onclick="rdNav(${r.turn==='mushaf'?1:-1})">‹</button>
-    <button type="button" class="rd-arr r" aria-label="${esc(t(r.turn==='mushaf'?'rd_prev':'rd_next'))}" onclick="rdNav(${r.turn==='mushaf'?-1:1})">›</button>
+    <div class="rd-player" id="rdPlayer"></div>
     <div class="rd-abar" id="rdAbar" hidden></div>
+    <div class="rd-bub" id="rdBub" hidden role="menu"></div>
   </div>`;
 }
 
@@ -57,10 +82,11 @@ function rQuran(){
   $('rdRoot').innerHTML=rdShellHtml(r);
   rdApplyUi();
   rdHook();
+  if(typeof auRenderBar==='function')auRenderBar();
   rdPaint();
 }
 function rdLeave(){
-  RD_TOK++;RD_PANELS=null;RD_BUSY=false;
+  RD_TOK++;RD_PANELS=null;RD_BUSY=false;clearTimeout(RD_LPT);RD_PT=null;
   document.body.classList.remove('rd-on','rd-nav-off','rd-night');
   const root=$('rdRoot');if(root)root.innerHTML='';
 }
@@ -69,7 +95,19 @@ function rdApplyUi(){
   el.dataset.ui=r.ui?'1':'0';
   document.body.classList.toggle('rd-nav-off',!r.ui);
 }
-function rdToggleUi(){const r=rdState();r.ui=!r.ui;rdApplyUi()}
+function rdToggleUi(){
+  const r=rdState();r.ui=!r.ui;rdApplyUi();
+  rdRefit();                                    // the page is re-fitted: between the bars, or the whole screen
+}
+/* Re-fit the three pages after the space around them changed */
+function rdRefit(){
+  const r=rdState();
+  if(r.view==='page'&&RD_PANELS&&$('rdStage')){
+    const step=rdStep();
+    rdPaintPanel(RD_PANELS[1],RD_UNIT);rdPaintPanel(RD_PANELS[0],RD_UNIT-step);rdPaintPanel(RD_PANELS[2],RD_UNIT+step);
+    rdMarkAll();rdDrawHl();
+  }
+}
 
 function rdUpdateTop(){
   const r=rdState(),p=r.page;
@@ -78,7 +116,7 @@ function rdUpdateTop(){
   const sub=t('juz_n',{n:juzOf(p)})+' · '+t('rd_page_of',{p:pg});
   const set=(id,v)=>{const e=$(id);if(e)e.textContent=v};
   set('rdT1',names);set('rdT2',sub);
-  set('rdHl1',names);set('rdHl2',t('juz_n',{n:juzOf(p)}));
+  set('rdHl1',names);set('rdHl2',t('juz_n',{n:juzOf(p)})+' · '+t('hizb_n',{n:hzLast(p)}));
   set('rdFoot',pg);
 }
 
@@ -164,11 +202,21 @@ function rdPaintPanel(panel,unit){
   const flowId=flowScript(r);
   panel.innerHTML=pages.map(p=>r.script==='dk'?mpDkHtml(p):mpFlowHtml(p,QTXT[flowId],flowId)).join('');
   const mps=[...panel.querySelectorAll('.mp')];
-  const H=panel.clientHeight;
-  const sizes=mps.map(mp=>r.script==='dk'?mpFitDk(mp,mp.clientWidth,H):mpFitFlow(mp,mp.clientWidth,H));
+  const sizes=mps.map(mp=>{
+    const [W,H]=mpInner(mp);
+    return r.script==='dk'?mpFitDk(mp,W,H):mpFitFlow(mp,W,H);
+  });
   if(r.script==='dk'&&mps.length>1){                 // facing pages use the same letter size
     const m=Math.min(...sizes);mps.forEach(mp=>mp.style.setProperty('--fs',m+'px'));
   }
+}
+
+/* Space inside a page card (without its border and side padding) */
+function mpInner(mp){
+  const cs=getComputedStyle(mp);
+  const W=mp.clientWidth-(parseFloat(cs.paddingLeft)||0)-(parseFloat(cs.paddingRight)||0);
+  const H=mp.clientHeight-(parseFloat(cs.paddingTop)||0)-(parseFloat(cs.paddingBottom)||0);
+  return [W,H];
 }
 
 /* Exact Mushaf page (Digital Khatt, 15 lines) */
@@ -189,7 +237,7 @@ function mpDkHtml(p){
     }).join(' ');
     h+=`<div class="mp-ln mp-a${cen?' c':''}" lang="ar" dir="rtl"><span class="mp-t">${ws}</span></div>`;
   }
-  return `<div class="mp dk" data-p="${p}">${h}</div>`;
+  return `<div class="mp dk" data-p="${p}" data-odd="${p%2}">${h}</div>`;
 }
 function mpFitDk(mp,W,H){
   const full=mp.children.length>8;
@@ -232,7 +280,7 @@ function mpFlowHtml(p,q,scriptId){
     flow+=words+(scriptId==='indopak'?'':` <span class="w mk q-num" data-i="${i}">${arNum(a)}</span>`)+' ';
   }
   flush();
-  return `<div class="mp flow${scriptId==='indopak'?' ip':''}" data-p="${p}"><div class="mp-in">${h}</div></div>`;
+  return `<div class="mp flow${scriptId==='indopak'?' ip':''}" data-p="${p}" data-odd="${p%2}"><div class="mp-in">${h}</div></div>`;
 }
 function mpFitFlow(mp,W,H){
   const inn=mp.firstChild;
@@ -298,15 +346,21 @@ function rdMarkAll(){
   if(!st)return;
   const bms=new Set(bmLoad().map(x=>x.i));
   const hidden=r.test?new Set(rdVisibleAyahIdx().filter(i=>!r.shown.has(i))):null;
+  const ws=r.wsel;
   st.querySelectorAll('.w').forEach(el=>{
     const i=+el.dataset.i,mk=el.classList.contains('mk');
-    el.classList.toggle('sel',r.sel===i);
     el.classList.toggle('bm',bms.has(i)&&mk);
+    el.classList.toggle('wsel',Boolean(ws&&ws.i===i&&!mk&&String(ws.w)===el.dataset.w));
     const hid=Boolean(hidden&&hidden.has(i)&&!mk);
     el.classList.toggle('hid',hid);
     el.classList.toggle('hint',hid&&r.hint.has(i)&&el.dataset.w==='1');
   });
-  st.querySelectorAll('.q-row').forEach(el=>el.classList.toggle('sel',r.sel===+el.dataset.i));
+  st.querySelectorAll('.q-row').forEach(el=>{
+    const i=+el.dataset.i;
+    el.classList.toggle('sel',r.sel===i);
+    el.classList.toggle('play',typeof AU!=='undefined'&&AU.hl===i);
+  });
+  rdDrawHl();
 }
 function rdFocusSel(){
   const r=rdState();
@@ -315,11 +369,64 @@ function rdFocusSel(){
   if(el&&el.scrollIntoView)el.scrollIntoView({block:'center'});
 }
 
+/* One soft block per ayah that follows the ayah's own lines (selected ayah, and the ayah being recited) */
+function rdHlSet(){
+  const r=rdState(),m=new Map();
+  if(r.sel!=null&&!r.test)m.set(r.sel,'sel');
+  const pl=(typeof AU!=='undefined')?AU.hl:null;
+  if(pl!=null)m.set(pl,(m.get(pl)?m.get(pl)+' ':'')+'play');
+  return m;
+}
+function rdDrawHl(){
+  const st=$('rdStage');if(!st)return;
+  st.querySelectorAll('.hl-blk').forEach(e=>e.remove());
+  const set=rdHlSet();
+  if(!set.size)return;
+  st.querySelectorAll('.mp').forEach(mp=>{
+    set.forEach((cls,i)=>{
+      const ws=mp.querySelectorAll(`.w[data-i="${i}"]`);
+      if(!ws.length)return;
+      const base=mp.getBoundingClientRect(),bl=mp.clientLeft||0,bt=mp.clientTop||0;
+      const lines=new Map();
+      ws.forEach(w=>{
+        const ln=w.closest('.mp-ln');
+        let lh=0;
+        if(!ln){const fl=w.closest('.mp-flow');lh=fl?parseFloat(getComputedStyle(fl).lineHeight)||0:0}
+        for(const rc of w.getClientRects()){
+          if(!rc.width)continue;
+          const cy=(rc.top+rc.bottom)/2,key=Math.round(cy/6);
+          let top=rc.top,bot=rc.bottom;
+          if(ln){const lr=ln.getBoundingClientRect();top=lr.top;bot=lr.bottom}
+          else if(lh){top=cy-lh/2;bot=cy+lh/2}
+          const o=lines.get(key);
+          if(o){o.l=Math.min(o.l,rc.left);o.r=Math.max(o.r,rc.right);o.t=Math.min(o.t,top);o.b=Math.max(o.b,bot)}
+          else lines.set(key,{l:rc.left,r:rc.right,t:top,b:bot});
+        }
+      });
+      [...lines.values()].sort((a,b)=>a.t-b.t).forEach((o,k,arr)=>{
+        const d=document.createElement('div');
+        d.className='hl-blk '+cls+(k===0?' first':'')+(k===arr.length-1?' last':'');
+        d.style.left=(o.l-base.left-bl-3)+'px';d.style.width=(o.r-o.l+6)+'px';
+        d.style.top=(o.t-base.top-bt)+'px';d.style.height=(o.b-o.t)+'px';
+        mp.appendChild(d);
+      });
+    });
+  });
+}
+/* Screen position of an ayah's first line (for the floating menu) */
+function rdAyahAnchor(i){
+  const st=$('rdStage');if(!st)return null;
+  const b=st.querySelector(`.mp .hl-blk.sel`)||st.querySelector(`.q-row[data-i="${i}"]`);
+  if(!b)return null;
+  const rc=b.getBoundingClientRect();
+  return {x:rc.left+rc.width/2,top:rc.top,bottom:rc.bottom};
+}
+
 /* ------------------------------ Gestures ---------------------------------- */
 function rdHook(){
   const st=$('rdStage');
   if(st){
-    st.onpointerdown=rdPtrDown;st.onpointermove=rdPtrMove;st.onpointerup=rdPtrUp;st.onpointercancel=()=>{if(RD_PT&&RD_PT.drag)rdSnapBack();RD_PT=null};
+    st.onpointerdown=rdPtrDown;st.onpointermove=rdPtrMove;st.onpointerup=rdPtrUp;st.onpointercancel=()=>{clearTimeout(RD_LPT);if(RD_PT&&RD_PT.drag)rdSnapBack();RD_PT=null};
   }
   if(!RD_HOOKED){
     RD_HOOKED=true;
@@ -332,6 +439,7 @@ function rdHook(){
       if(e.key==='ArrowLeft')rdNav(r.turn==='mushaf'?1:-1);
       else if(e.key==='ArrowRight')rdNav(r.turn==='mushaf'?-1:1);
       else if(e.key==='Escape'&&r.sel!=null)rdSelect(null);
+      else if(e.key===' '&&typeof auToggle==='function'){e.preventDefault();auToggle()}
     });
   }
 }
@@ -342,11 +450,24 @@ function rdNextPageUnit(dir){
 }
 function rdPtrDown(e){
   if(RD_BUSY||(e.pointerType==='mouse'&&e.button!==0))return;
-  RD_PT={x:e.clientX,y:e.clientY,t:Date.now(),id:e.pointerId,drag:false,dx:0,tgt:e.target};
+  RD_PT={x:e.clientX,y:e.clientY,t:Date.now(),id:e.pointerId,drag:false,dx:0,tgt:e.target,lp:false,moved:false};
+  clearTimeout(RD_LPT);
+  const w=e.target&&e.target.closest?e.target.closest('.w, .q-row'):null;
+  if(w&&w.dataset.i!=null){
+    const i=+w.dataset.i,x=e.clientX,y=e.clientY,pt=RD_PT;
+    RD_LPT=setTimeout(()=>{                       // press and hold ≈ 0.5 s: the ayah menu
+      if(RD_PT!==pt||pt.drag||pt.moved)return;
+      pt.lp=true;
+      try{if(navigator.vibrate)navigator.vibrate(12)}catch(_){}
+      rdOpenAyahMenu(i,x,y);
+    },500);
+  }
 }
 function rdPtrMove(e){
   if(!RD_PT||e.pointerId!==RD_PT.id)return;
   const r=rdState(),dx=e.clientX-RD_PT.x,dy=e.clientY-RD_PT.y;
+  if(!RD_PT.moved&&(Math.abs(dx)>10||Math.abs(dy)>10)){RD_PT.moved=true;clearTimeout(RD_LPT)}
+  if(RD_PT.lp)return;
   if(!RD_PT.drag&&r.view==='page'&&Math.abs(dx)>10&&Math.abs(dx)>Math.abs(dy)*1.3){
     RD_PT.drag=true;
     try{$('rdStage').setPointerCapture(e.pointerId)}catch(_){}
@@ -366,7 +487,9 @@ function rdSnapBack(){
 }
 function rdPtrUp(e){
   if(!RD_PT||e.pointerId!==RD_PT.id)return;
+  clearTimeout(RD_LPT);
   const p=RD_PT;RD_PT=null;
+  if(p.lp)return;                                  // the long press already opened the menu
   const r=rdState(),dt=Date.now()-p.t;
   if(p.drag){
     const W=$('rdStage').clientWidth,dx=p.dx,v=Math.abs(dx)/Math.max(dt,1);
@@ -376,25 +499,32 @@ function rdPtrUp(e){
     if(go&&rdNextPageUnit(dir)!=null)rdSlide(dir);else rdSnapBack();
     return;
   }
-  if(Math.abs(e.clientX-p.x)<10&&Math.abs(e.clientY-p.y)<10&&dt<700)rdTap(p.tgt);
+  if(Math.abs(e.clientX-p.x)<10&&Math.abs(e.clientY-p.y)<10&&dt<700){RD_TAPT=Date.now();rdTap(p.tgt)}
 }
+/* A plain tap shows/hides the bars. Tapping a word of the selected ayah marks just that word. Tapping elsewhere closes the menu. */
+/* The page is repainted when the bars toggle, so the click that follows a tap can land on the outer box: ignore it */
+function rdRootClick(e){if(e.target!==e.currentTarget||Date.now()-RD_TAPT<600)return;rdTap(null)}
 function rdTap(target){
   const r=rdState();
-  if(target&&target.closest&&target.closest('button,a,input,select,textarea'))return;
+  if(target&&target.closest&&target.closest('button,a,input,select,textarea,.rd-bub'))return;
   const w=target&&target.closest?target.closest('.w, .q-row'):null;
-  if(w&&w.dataset.i!=null){
-    const i=+w.dataset.i;
-    if(r.test)rdTestToggle(i);else rdSelect(r.sel===i?null:i);
-    return;
+  if(r.test&&w&&w.dataset.i!=null){rdTestToggle(+w.dataset.i);return}
+  if(r.sel!=null){
+    const wd=w&&w.classList.contains('w')&&!w.classList.contains('mk')?w:null;
+    if(wd&&+wd.dataset.i===r.sel&&wd.dataset.w){
+      const k=+wd.dataset.w;
+      r.wsel=(r.wsel&&r.wsel.i===r.sel&&r.wsel.w===k)?null:{i:r.sel,w:k};
+      rdMarkAll();return;
+    }
+    rdSelect(null);return;
   }
-  if(r.sel!=null){rdSelect(null);return}
   rdToggleUi();
 }
 
 /* Turn pages */
 function rdSetPage(p){
   const r=rdState();
-  r.page=Math.min(604,Math.max(1,p));r.sel=null;r.focus=null;r.shown=new Set();r.hint=new Set();
+  r.page=Math.min(604,Math.max(1,p));r.sel=null;r.wsel=null;r.focus=null;r.shown=new Set();r.hint=new Set();
   rdSave();
 }
 function rdNav(dir){
@@ -430,17 +560,49 @@ function rdCommit(dir){
   RD_BUSY=false;
 }
 
-/* ------------------------------ Ayah bar ---------------------------------- */
+/* ------------------------------ Ayah menu (floating bubble) ---------------- */
 function rdSelect(i){
   const r=rdState();
-  r.sel=i;
+  r.sel=i;r.wsel=null;
   rdMarkAll();rdUpdateAbar();
+}
+function rdOpenAyahMenu(i,x,y){
+  const r=rdState();
+  if(r.test)return;
+  r.sel=i;r.wsel=null;
+  rdMarkAll();
+  rdBubble(x,y);
+}
+function rdBubbleHide(){const b=$('rdBub');if(b){b.hidden=true;b.innerHTML=''}}
+function rdBubble(x,y){
+  const r=rdState(),b=$('rdBub'),root=$('rd');
+  if(!b||!root||r.sel==null)return;
+  const [s,a]=ayahRef(r.sel),bm=bmHas(r.sel);
+  const act=(fn,glyph,label,on)=>`<button type="button" role="menuitem" class="${on?'on':''}" onclick="${fn}">${glyph}<span>${esc(label)}</span></button>`;
+  b.innerHTML=`<div class="rd-bub-ref">${esc(surahName(s-1))} · ${s}:${a}</div>
+    <div class="rd-bub-row">
+      ${act('rdAyahBm()',bm?RD_ICO.bmOn:RD_ICO.bm,bm?t('rv_ab_bookmarked'):t('rv_ab_bookmark'),bm)}
+      ${act('rdBubbleHide();rdAyahNote()',RD_ICO.note,t('rv_ab_note'))}
+      ${act('rdAyahShare()',RD_ICO.share,t('rv_ab_share'))}
+      ${act('rdBubbleHide();openReaderSheet('+r.sel+')',RD_ICO.globe,t('rv_ab_tr'))}
+      ${act('rdBubbleHide();auPlayAyah('+r.sel+')',RD_ICO.play,t('au_play'))}
+    </div>`;
+  b.hidden=false;
+  const W=root.clientWidth,H=root.clientHeight,bw=b.offsetWidth,bh=b.offsetHeight;
+  const an=rdAyahAnchor(r.sel);
+  let cx=(typeof x==='number')?x:(an?an.x:W/2);
+  let left=Math.min(W-bw-8,Math.max(8,cx-bw/2));
+  const topLimit=(parseFloat(getComputedStyle(root).getPropertyValue('--sat'))||0)+64;
+  let ty=(an?an.top:(y||H/2))-bh-12;
+  if(ty<topLimit)ty=Math.min(H-bh-90,(an?an.bottom:(y||H/2))+14);
+  b.style.left=left+'px';b.style.top=ty+'px';
 }
 function rdUpdateAbar(){
   const r=rdState(),bar=$('rdAbar');
   if(!bar)return;
   const el=$('rd');
   if(r.test){
+    rdBubbleHide();
     const vis=rdVisibleAyahIdx(),hid=vis.filter(i=>!r.shown.has(i)).length;
     bar.hidden=false;
     bar.innerHTML=`<div class="rd-test"><div class="mu" style="font-size:.78rem">${esc(t('rd_test_on'))} · ${esc(t('rd_shown',{a:vis.length-hid,b:vis.length}))}</div>
@@ -454,31 +616,17 @@ function rdUpdateAbar(){
     document.body.classList.add('rd-bar-on');
     return;
   }
-  if(r.sel==null){
-    bar.hidden=true;bar.innerHTML='';
-    if(el)el.classList.remove('has-bar');
-    document.body.classList.remove('rd-bar-on');
-    return;
-  }
-  const [s,a]=ayahRef(r.sel),bm=bmHas(r.sel);
-  const act=(fn,glyph,label,on)=>`<button type="button" class="${on?'on':''}" onclick="${fn}"><span class="g1" aria-hidden="true">${glyph}</span><span>${esc(label)}</span></button>`;
-  bar.hidden=false;
-  bar.innerHTML=`<div class="rd-aref"><b>${esc(surahName(s-1))} ${s}:${a}</b></div>
-    <div class="rd-aacts">
-      ${act('rdAyahBm()',bm?'🔖':'🏷️',bm?t('rv_ab_bookmarked'):t('rv_ab_bookmark'),bm)}
-      ${act('rdAyahNote()','📝',t('rv_ab_note'))}
-      ${act('rdAyahShare()','📤',t('rv_ab_share'))}
-      ${act('openReaderSheet('+r.sel+')','📖',t('rv_ab_tr'))}
-      <button type="button" class="x" aria-label="${esc(t('btn_close'))}" onclick="rdSelect(null)">✕</button>
-    </div>`;
-  if(el)el.classList.add('has-bar');
-  document.body.classList.add('rd-bar-on');
+  bar.hidden=true;bar.innerHTML='';
+  if(el)el.classList.remove('has-bar');
+  document.body.classList.remove('rd-bar-on');
+  if(r.sel==null)rdBubbleHide();
 }
 function rdAyahBm(){
   const r=rdState();if(r.sel==null)return;
   const on=bmToggle(r.sel);
   toast(t(on?'rv_bm_added':'rv_bm_removed'));
   rdMarkAll();rdUpdateAbar();
+  const b=$('rdBub');if(b&&!b.hidden)rdBubble();
 }
 function rdAyahNote(){
   const r=rdState();if(r.sel==null)return;
@@ -501,7 +649,7 @@ function rdShareText(i){
 }
 async function rdAyahShare(){
   const r=rdState();if(r.sel==null)return;
-  const i=r.sel;
+  const i=r.sel;rdBubbleHide();
   try{await Promise.all([loadQText(flowScript(r)),...r.trs.map(id=>loadQText(id))])}catch(e){}
   const text=rdShareText(i);
   try{
@@ -515,7 +663,7 @@ function rdToggleTest(){
   const r=rdState();
   r.test=!r.test;r.shown=new Set();r.hint=new Set();r.sel=null;
   const el=$('rd');if(el)el.classList.toggle('test',r.test);
-  if(r.view==='list')rdPaint();else{rdMarkAll();rdUpdateAbar()}
+  if(r.view==='list')rdPaint();else{rdUpdateAbar();rdRefit()}
 }
 function rdTestToggle(i){
   const r=rdState();
@@ -550,7 +698,9 @@ function openReaderMenu(){
   const row=(fn,ico,label,sub)=>`<button type="button" class="list-row" onclick="${fn}"><span class="rv-ico" aria-hidden="true">${ico}</span><span class="list-body"><span class="list-title">${esc(label)}</span>${sub?`<span class="list-sub">${esc(sub)}</span>`:''}</span><span class="chev" aria-hidden="true">›</span></button>`;
   rdSheet(`${rdSheetHead(t('rv_menu'))}
     <div class="list-card" style="margin-top:12px">
-      ${row('closeModal();openReaderGoto()','🧭',t('rd_goto'),t('rv_menu_goto_sub'))}
+      ${row('closeModal();openReaderSearch()','🔍',t('rv_search'),t('rv_menu_search_sub'))}
+      ${row('closeModal();auOpenReciters()','🎧',t('au_reciter'),auReciterName())}
+      ${row('closeModal();openAudioManager()','⬇️',t('ad_title'),t('ad_menu_sub'))}
       ${row('openReaderSettings()','⚙️',t('rv_set_title'),t('rv_menu_set_sub'))}
       ${row('closeModal();rdToggleTest()','🙈',t('rd_test'),r.test?t('rv_on'):t('rv_off'))}
       ${row('rdToggleNight()','🌙',t('rv_night'),r.night?t('rv_on'):t('rv_off'))}
@@ -575,11 +725,11 @@ function openReaderSources(){
 }
 
 /* ---- Translation sheet for one ayah ---- */
-let RD_SHEET_I=null;
+let RD_SHEET_I=null, RD_SHEET_TAB='tr';
 function openReaderSheet(i){
   if(i==null||isNaN(i))i=rdState().sel;
   if(i==null||isNaN(i))return;
-  RD_SHEET_I=+i;
+  RD_SHEET_I=+i;RD_SHEET_TAB='tr';
   rdSheetRender();
 }
 function rdSheetStep(d){
@@ -608,8 +758,9 @@ function rdSheetRender(){
       if(!QTXT[id])return `<div class="rd-sheet-tr"><div class="q-trn">${esc(m.name)}</div><div class="ai-status err">${esc(t('rd_tr_failed'))} <button class="linkbtn" onclick="rdRetry();rdSheetRender()">${esc(t('rd_retry'))}</button></div></div>`;
       return `<div class="rd-sheet-tr"><div class="q-tr" lang="${m.lang}" dir="${m.dir}">${esc(QTXT[id][i])}</div><div class="q-trn">${esc(m.name)}</div></div>`;
     }).join('')+`<div class="mu" style="font-size:.76rem;margin-top:8px">${esc(t('rv_tr_disclaimer'))}</div>`
-    :`<div class="mu" style="margin:12px 0">${esc(t('rv_tr_none'))}</div><button class="sm" onclick="openReaderSettings()">${esc(t('rv_tr_choose'))}</button>`;
-    body=arHtml+trs;
+    :`<div class="mu" style="margin:12px 0">${esc(t('rv_tr_none'))}</div>`;
+    const pick=`<div style="margin-top:10px"><button class="g sm" onclick="openReaderTrPicker(true)">${RD_ICO.globe} ${esc(t('tp_title'))}</button></div>`;
+    body=arHtml+(RD_SHEET_TAB==='tr'?trs+pick:`<div class="mu" style="margin:18px 0 8px;line-height:1.6">${esc(t('rs_soon'))}</div>`);
   }
   const bm=bmHas(i);
   rdSheet(`<div class="row" style="gap:8px">
@@ -617,6 +768,7 @@ function rdSheetRender(){
       <h2 style="margin:0;flex:1;text-align:center;font-size:1rem">${esc(surahName(s-1))} · ${s}:${a}</h2>
       <button class="g sm" aria-label="${esc(t('rv_next_ayah'))}" ${i>=AYAH_TOTAL-1?'disabled':''} onclick="rdSheetStep(1)">›</button>
     </div>
+    <div class="seg3 rd-tabs3" role="tablist" style="margin-top:10px">${[['tr','rs_tab_tr'],['tafsir','rs_tab_tafsir'],['gram','rs_tab_gram']].map(([k,l])=>`<span role="tab" aria-selected="${RD_SHEET_TAB===k}" class="${RD_SHEET_TAB===k?'on':''}" onclick="rdSheetTab('${k}')">${esc(t(l))}</span>`).join('')}</div>
     <div id="rdSheetBody" data-i="${i}" style="margin-top:12px">${body}</div>
     <div class="row" style="gap:8px;margin-top:14px;justify-content:flex-end">
       <button class="g sm" onclick="rdSheetBm()">${bm?'🔖 '+esc(t('rv_ab_bookmarked')):'🏷️ '+esc(t('rv_ab_bookmark'))}</button>
@@ -624,8 +776,30 @@ function rdSheetRender(){
       <button class="sm" onclick="closeModal()">${esc(t('btn_close'))}</button>
     </div>`,t('rv_ab_tr'));
 }
+function rdSheetTab(k){RD_SHEET_TAB=k;rdSheetRender()}
 function rdSheetBm(){const on=bmToggle(RD_SHEET_I);toast(t(on?'rv_bm_added':'rv_bm_removed'));rdMarkAll();rdUpdateAbar();rdSheetRender()}
 function rdSheetShare(){const r=rdState();r.sel=RD_SHEET_I;rdAyahShare()}
+
+/* ---- Translations picker (globe): one or several, plus "More translations" ---- */
+let RD_TRP_BACK=false;
+function openReaderTrPicker(back){
+  RD_TRP_BACK=!!back;
+  const r=rdState();
+  const row=id=>{const on=r.trs.includes(id);return `<button type="button" role="checkbox" aria-checked="${on}" class="rv-opt${on?' on':''}" onclick="rdTrPick('${id}')"><span class="list-body"><span class="list-title">${esc(QFILES[id].name)}</span></span><span class="rv-chk" aria-hidden="true">${on?'✓':''}</span></button>`};
+  rdSheet(`${rdSheetHead(t('tp_title'))}
+    <div class="mu" style="margin:8px 0 10px;font-size:.84rem">${esc(t('tp_sub'))}</div>
+    <div class="list-card">${TR_LIST.map(row).join('')}</div>
+    <div class="list-card" style="margin-top:10px"><div class="list-row static" style="opacity:.75"><span class="list-body"><span class="list-title">${esc(t('tp_more'))}</span><span class="list-sub">${esc(t('tp_more_sub'))}</span></span></div></div>
+    <div class="row" style="justify-content:flex-end;margin-top:12px"><button class="sm" onclick="${RD_TRP_BACK&&RD_SHEET_I!=null?'rdSheetRender()':'closeModal()'}">${esc(t('rv_done'))}</button></div>`,t('tp_title'));
+}
+function rdTrPick(id){
+  const r=rdState();
+  r.trs=r.trs.includes(id)?r.trs.filter(x=>x!==id):r.trs.concat([id]);
+  rdSave();
+  if(r.view==='list')rdPaint();
+  r.trs.forEach(x=>{if(!QTXT[x])loadQText(x).catch(()=>{})});
+  openReaderTrPicker(RD_TRP_BACK);
+}
 
 /* ---- Search ---- */
 let RD_SQ='',RD_ST=null;
@@ -670,20 +844,10 @@ function rdHitRow(i){
     <span class="list-body"><span class="list-sub" style="font-weight:700">${esc(surahName(s-1))} ${s}:${a} · ${esc(t('rd_page_n',{p:pageOfAyah(s,a)}))}</span>
     <span class="rd-hit-ar" lang="ar" dir="rtl">${esc(ar)}</span></span></button>`;
 }
-function rdGoAyah(i){const [s,a]=ayahRef(i);closeModal();openReader(pageOfAyah(s,a),i)}
 
-/* ---- Bookmarks ---- */
-function openReaderBookmarks(){
-  const list=bmLoad();
-  const rows=list.map(x=>{
-    const [s,a]=ayahRef(x.i);
-    return `<div class="list-row static" style="gap:8px"><button type="button" class="linkbtn" style="flex:1;text-align:start;color:var(--tx);padding:0;min-height:44px" onclick="rdGoAyah(${x.i})"><b>${esc(surahName(s-1))} ${s}:${a}</b><div class="mu" style="font-size:.78rem;font-weight:500">${esc(t('rd_page_n',{p:pageOfAyah(s,a)}))}</div></button>
-      <button class="g sm" aria-label="${esc(t('btn_delete'))}" onclick="rdBmDelete(${x.i})">✕</button></div>`;
-  }).join('');
-  rdSheet(`${rdSheetHead(t('rv_bookmarks'))}
-    ${list.length?`<div class="list-card" style="margin-top:12px;max-height:56vh;overflow:auto">${rows}</div>`:`<div class="mu" style="margin:14px 0">${esc(t('rv_bm_empty'))}</div>`}`,t('rv_bookmarks'));
-}
-function rdBmDelete(i){bmToggle(i);rdMarkAll();openReaderBookmarks()}
+/* ---- Bookmarks live in the Go-to page ---- */
+function openReaderBookmarks(){openReaderGoto('bm')}
+function rdBmDelete(i){bmToggle(i);rdMarkAll();if(typeof gtRender==='function')gtRender()}
 
 /* ---- Reading settings (grouped) ---- */
 function openReaderSettings(){
@@ -720,49 +884,28 @@ function rdSetTurn(v){const r=rdState();r.turn=v;rdSave();rQuran();openReaderSet
 function rdSize(d){const r=rdState();r.size=Math.min(5,Math.max(1,r.size+d));rdSave();if(r.view==='list')rdBuildStage()}
 function rdToggleNightSet(){const r=rdState();r.night=!r.night;rdSave();const el=$('rd');if(el)el.classList.toggle('night',r.night);document.body.classList.toggle('rd-night',r.night);openReaderSettingsKeep()}
 
-/* ---- Go to (surah · juz · page) ---- */
-let RD_GOTO='surah';
-function readerTodayPages(){
-  try{
-    ensureData();
-    return todayTasks(D.state,D.day)
-      .filter(x=>!x.task.skip&&x.key!=='x'&&!/^x\d/.test(x.key))
-      .map(x=>[x.title,Number((Array.isArray(x.task.pages)&&x.task.pages[0])||x.task.a)])
-      .filter(x=>x[1]>=1&&x[1]<=604).slice(0,4);
-  }catch(e){return []}
-}
-function openReaderGoto(tab){
-  if(tab)RD_GOTO=tab;
-  const today=readerTodayPages();
-  const seg=(k,l)=>`<span role="tab" aria-selected="${RD_GOTO===k}" class="${RD_GOTO===k?'on':''}" onclick="openReaderGoto('${k}')">${esc(l)}</span>`;
-  let list='';
-  if(RD_GOTO==='surah'){
-    list=`<input type="search" id="rdSurahQ" placeholder="${esc(t('rd_search_ph'))}" oninput="filterSurahList(this.value)" autocomplete="off">
-      <div class="q-surah-list" id="rdSurahList">${SURAH_NAMES.map((_,i)=>{
-        const s=i+1;return `<button type="button" class="list-row" data-q="${esc((s+' '+SURAH_NAMES[i]+' '+surahName(i)+' '+QuranData.Sura[s][4]).toLowerCase())}" onclick="rdGo(${pageOfAyah(s,1)})">
-          <span class="q-sno">${s}</span>
-          <span class="list-body"><span class="list-title">${esc(surahName(i))}</span><span class="list-sub">${esc(tn('rd_ayahs',QuranData.Sura[s][1]))} · ${esc(t('rd_page_n',{p:pageOfAyah(s,1)}))}</span></span>
-          <span class="q-sar" lang="ar" dir="rtl">${esc(QuranData.Sura[s][4])}</span>
-        </button>`}).join('')}</div>`;
-  }else if(RD_GOTO==='juz'){
-    list=`<div class="q-juz-grid">${Array.from({length:30},(_,i)=>`<button type="button" class="g" onclick="rdGo(${JUZ_START[i+1]})">${i+1}</button>`).join('')}</div>`;
-  }else{
-    list=`<label class="f" for="rdPageInp">${esc(t('rd_page'))} (1–604)</label>
-      <div class="row" style="gap:8px"><input type="number" id="rdPageInp" inputmode="numeric" min="1" max="604" value="${rdState().page}" onkeydown="if(event.key==='Enter')rdGoPage()"><button class="sm" onclick="rdGoPage()">${esc(t('rd_go'))}</button></div>`;
+/* ------------------------------ Audio follows along ------------------------ */
+/* Called by the audio engine when the ayah being recited (or the player state) changes */
+function rdOnAudio(){
+  if(typeof auRenderBar==='function')auRenderBar();
+  const r=rdState();
+  if(!$('rdStage')||TAB!=='quran')return;
+  const i=AU.hl;
+  if(i==null){rdMarkAll();return}
+  const [s,a]=ayahRef(i),p=pageOfAyah(s,a);
+  if(RD_BUSY){setTimeout(rdOnAudio,300);return}
+  if(r.view==='list'){
+    const row=document.querySelector(`.q-row[data-i="${i}"]`);
+    if(!row){r.page=p;r.sel=null;rdSave();rdPaint();return}
+    rdMarkAll();
+    if(row.scrollIntoView)row.scrollIntoView({block:'center',behavior:'smooth'});
+    return;
   }
-  rdSheet(`${rdSheetHead(t('rd_goto'))}
-      ${today.length?`<div class="sec-lbl" style="margin-top:12px">${esc(t('rd_today'))}</div>
-        <div class="q-today">${today.map(([l,p])=>`<button class="g sm" onclick="rdGo(${p})">${esc(l)} · ${esc(t('rd_page_n',{p}))}</button>`).join('')}</div>`:''}
-      <div class="seg3" role="tablist" style="margin:12px 0">${seg('surah',t('rd_surah'))}${seg('juz',t('rd_juz'))}${seg('page',t('rd_page'))}</div>
-      ${list}`,t('rd_goto'));
-  if(RD_GOTO==='page'){const el=$('rdPageInp');if(el)el.focus()}
-}
-function filterSurahList(v){
-  const q=String(v||'').trim().toLowerCase();
-  document.querySelectorAll('#rdSurahList .list-row').forEach(b=>{b.style.display=!q||b.dataset.q.includes(q)?'':'none'});
-}
-function rdGoPage(){
-  const n=Math.round(Number($('rdPageInp').value));
-  if(!(n>=1&&n<=604)){toast(t('rd_page_bad'));return}
-  rdGo(n);
+  if(!rdPagesOfUnit(RD_UNIT).includes(p)){
+    const u=rdUnitOf(p);
+    if(RD_PANELS&&Math.abs(u-RD_UNIT)===rdStep())rdSlide(u>RD_UNIT?1:-1);
+    else{r.page=p;r.sel=null;rdSave();rdPaint()}
+    return;
+  }
+  rdMarkAll();
 }

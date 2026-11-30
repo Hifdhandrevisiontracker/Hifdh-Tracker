@@ -161,7 +161,7 @@ function rdState(){
     night:Boolean(S.night),
     turn:S.turn==='book'?'book':'mushaf',
     test:false, shown:new Set(), hint:new Set(),
-    sel:null, focus:null, ui:true, errs:{}
+    sel:null, wsel:null, focus:null, ui:false, errs:{}
   };
   return RD;
 }
@@ -249,11 +249,11 @@ function openReader(p,focus){
   const r=rdState();
   if(p)r.page=Math.min(604,Math.max(1,Number(p)||1));
   r.focus=(typeof focus==='number')?focus:null;
-  r.sel=r.focus;r.shown=new Set();r.hint=new Set();
+  r.sel=r.focus;r.wsel=null;r.shown=new Set();r.hint=new Set();
   rdSave();
   RD_RET=(TAB!=='quran')?TAB:null;      // remember where to go back to (quiz, Today …)
   RD_OPENING=true;
   try{if(TAB==='quran')rQuran();else setTab('quran')}finally{RD_OPENING=false}
 }
 function rdBack(){const t=RD_RET||'today';RD_RET=null;setTab(t)}
-function rdGo(p,focus){closeModal();openReader(p,focus)}
+function rdGo(p,focus){closeModal();if(typeof fpClose==='function')fpClose();openReader(p,focus)}
