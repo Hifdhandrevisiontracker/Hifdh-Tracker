@@ -9,9 +9,9 @@ function subHeader(title,tag,back='settings'){
     <div><h1 class="brand" style="font-size:1.45rem">${esc(title)}</h1>${tag?`<div class="tagline">${esc(tag)}</div>`:''}</div>
   </div>`);
 }
-function listRow(onclick,ico,title,sub,subCls){
+function listRow(onclick,ico,title,sub,subCls,tone){
   return `<button type="button" class="list-row" onclick="${onclick}">
-    ${ico?`<div class="list-ico">${ic(ico)}</div>`:''}
+    ${ico?`<div class="list-ico ${tone||''}">${ic(ico)}</div>`:''}
     <div class="list-body"><div class="list-title">${esc(title)}</div>${sub?`<div class="list-sub ${subCls||''}">${esc(sub)}</div>`:''}</div>
     <span class="chev" aria-hidden="true">›</span>
   </button>`;
@@ -30,7 +30,6 @@ function rCommunity(s){
 
 /* --------------------------------- Profile -------------------------------- */
 function rSettings(s){
-  const cols=[['emerald','#138a76','col_emerald'],['blue','#1d4ed8','col_blue'],['gold','#9a6200','col_gold'],['plum','#6d28d9','col_plum']];
   const u=(typeof CLOUD_STATE!=='undefined'&&CLOUD_STATE.user)?CLOUD_STATE.user:null;
   const adminHere=(typeof isAdminUser==='function'&&isAdminUser());
   const modeLabel={both:t('pf_mode_both'),hifdh:t('pf_mode_hifdh'),revision:t('pf_mode_revision')}[s.mode]||t('pf_mode_both');
@@ -42,30 +41,25 @@ function rSettings(s){
   const lookNow=[t(s.theme==='dark'?'set_theme_dark':(s.theme==='light'?'set_theme_light':'set_theme_auto')),t('sz_'+uiSizeKey(s.uiScale))].join(' · ');
   const syncLabel=u?(CLOUD_STATE.status==='synced'?t('pr_synced',{time:CLOUD_STATE.lastSync}):(CLOUD_STATE.status==='syncing'?t('pr_syncing'):(CLOUD_STATE.status==='error'?t('pr_sync_error'):t('pr_connected')))):t('pr_offline');
 
-  setHdr(`<div class="row">
-    <h1 class="brand">${esc(t('nav_profile'))}</h1>
-    <button class="back-btn" aria-label="${esc(t('pr_edit'))}" onclick="setTab('profile_edit')">${ic('edit')}</button>
-  </div>`);
+  setHdr(`<div class="top-bar"><div class="mark-row"><h1>${esc(t('nav_profile'))}</h1></div></div>`);
 
   $('app').innerHTML=`
-    <button type="button" class="profile-hero" onclick="setTab('profile_edit')">
+    <section class="me">
       <div class="avatar avatar-lg">${safeImageData(s.avatar)?`<img src="${safeImageData(s.avatar)}" alt="">`:esc(initials(s.name||(u?u.email:'M')))}</div>
-      <div style="flex:1;min-width:0;text-align:start">
+      <div style="flex:1;min-width:0">
         <div class="pr-name">${esc(s.name||(u&&u.name)||t('pr_student'))}</div>
-        <div class="mu pr-sub">${esc((u&&u.email)||s.email||(s.name?t('pr_edit'):t('pr_add_details')))}</div>
-        <div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:6px">
-          <span class="pill">${esc(syncLabel)}</span>${adminHere?`<span class="pill">${esc(t('pr_admin'))}</span>`:''}
-        </div>
+        <div class="mu pr-sub">${esc((u&&u.email)||s.email||(s.name?'':t('pr_add_details')))}</div>
+        <div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:6px"><span class="pill">${esc(syncLabel)}</span>${adminHere?`<span class="pill tone-gold">${esc(t('pr_admin'))}</span>`:''}</div>
       </div>
-      <span class="chev" aria-hidden="true">›</span>
-    </button>
+      <button class="g me-edit" aria-label="${esc(t('pr_edit'))}" onclick="setTab('profile_edit')">${ic('edit').replace('<svg','<svg class="gi"')}</button>
+    </section>
 
     ${!u&&typeof accountCardHtml==='function'?accountCardHtml():''}
 
     <div class="sec">${esc(t('pr_sec_plan'))}</div>
     <div class="list-card">
       ${listRow("openModeSheet()",'book',t('tw_mode'),isTilawah(s)?t('tw_tilawah'):t('tw_hifdh'))}
-      ${isTilawah(s)?'':listRow("setTab('plan')",'lib',t('pr_my_plan'),`${modeLabel} · ${methodLabel} · ${t('pr_days_wk',{n:s.studyDaysPerWeek||6})}`)}
+      ${isTilawah(s)?'':listRow("setTab('plan')",'lib',t('pr_my_plan'),`${modeLabel} · ${methodLabel} · ${t('pr_days_wk',{n:s.studyDaysPerWeek||6})}`,'','tone-gold')}
     </div>
 
     <div class="sec">${esc(t('pr_sec_settings'))}</div>
@@ -95,7 +89,8 @@ function rSettings(s){
       ${listRow("setTab('about')",'star',t('ab_title'),t('ab_sub'))}
     </div>
 
-    ${u?`<button class="signout-card" onclick="signOutCloud()">${esc(t('pr_sign_out'))}</button>`:''}`;
+    ${u?`<button class="signout-card" onclick="signOutCloud()">${esc(t('pr_sign_out'))}</button>`:''}
+    <p class="mu ver" dir="ltr">My Companion ${APP_VERSION}</p>`;
 }
 
 function rPlanPage(){
@@ -197,7 +192,7 @@ function rPrivacyPage(){
     </div>
   </div>`:''}
   <div class="tg-banner">
-    <div style="font-size:1rem;font-weight:800">${gi('bell')} ${esc(t('pv_support'))}</div>
+    <div style="font-size:1rem;font-weight:600">${gi('bell')} ${esc(t('pv_support'))}</div>
     <div style="font-size:.84rem;opacity:.92;margin-top:4px">${esc(t('pv_support_desc'))}</div>
     <div><a href="https://t.me/MyCompanionApp" target="_blank" rel="noopener noreferrer">${gi('send')} ${esc(t('pv_channel'))}</a></div>
   </div>`;
@@ -226,7 +221,7 @@ function rAboutPage(){
     <button class="g sm" style="margin-top:10px" onclick="setTab('credits')">${gi('users')} ${esc(H().credits_title)} ›</button>
   </div>
   <div class="tg-banner">
-    <div style="font-size:1rem;font-weight:800">${gi('bell')} ${esc(t('pv_support'))}</div>
+    <div style="font-size:1rem;font-weight:600">${gi('bell')} ${esc(t('pv_support'))}</div>
     <div style="font-size:.84rem;opacity:.92;margin-top:4px">${esc(t('pv_support_desc'))}</div>
     <div><a href="https://t.me/MyCompanionApp" target="_blank" rel="noopener noreferrer">${gi('send')} ${esc(t('pv_channel'))}</a></div>
   </div>`;
@@ -251,7 +246,7 @@ function setUiSize(key){
   saveState(s);applyTheme(s);D.state=s;render();
 }
 /* Each look has a light and a night version: [key, light bg, light accent, night bg, night accent, name] */
-const THEMES=[['emerald','#eef6f3','#138a76','#0a1c23','#2fc4ad','pl_teal'],['gold','#f6f0e4','#8a5a06','#1a150e','#e2c27a','pl_sand'],['blue','#eef4fb','#1f5fb8','#0b1526','#7aa7ff','pl_ocean'],['plum','#f4f1fa','#6a3db5','#15111f','#c4a1ff','pl_lavender']];
+const THEMES=[['emerald','#f6f1e7','#0e6e56','#12241e','#5dcaa5','pl_teal'],['gold','#f6f1e7','#7e5312','#12241e','#f8ba6b','pl_sand'],['blue','#f6f1e7','#1e63a1','#12241e','#8bbff6','pl_ocean'],['plum','#f6f1e7','#58519e','#12241e','#b4b3f3','pl_lavender']];
 function rAppearancePage(s){
   const cur=uiSizeKey(s.uiScale);
   subHeader(t('pr_sec_look'),t('ap_tag'));

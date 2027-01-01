@@ -942,7 +942,7 @@ function rdHitRow(i){
   let ar=QTXT.ar[i];
   if(a===1)ar=splitBasmala(s,ar,'ar').rest;
   return `<button type="button" class="list-row rd-hit" onclick="rdGoAyah(${i})">
-    <span class="list-body"><span class="list-sub" style="font-weight:700">${esc(surahName(s-1))} ${s}:${a} · ${esc(t('rd_page_n',{p:pageOfAyah(s,a)}))}</span>
+    <span class="list-body"><span class="list-sub" style="font-weight:600">${esc(surahName(s-1))} ${s}:${a} · ${esc(t('rd_page_n',{p:pageOfAyah(s,a)}))}</span>
     <span class="rd-hit-ar" lang="ar" dir="rtl">${esc(ar)}</span></span></button>`;
 }
 

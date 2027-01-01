@@ -375,7 +375,7 @@ function askFirstSyncChoice(){
     root.innerHTML=`<div class="modal-bg" style="z-index:110">
       <div class="modal-card" onclick="event.stopPropagation()">
         <div style="font-size:38px;margin-bottom:6px">${gi('cloud')}</div>
-        <div style="font-size:18px;font-weight:800;color:var(--ac);margin-bottom:6px">${esc(t('sc_title'))}</div>
+        <div style="font-size:18px;font-weight:600;color:var(--ac);margin-bottom:6px">${esc(t('sc_title'))}</div>
         <div class="mu" style="margin-bottom:14px">${esc(t('sc_desc'))}</div>
         <button style="width:100%" onclick="window._syncChoice('merge')">${gi('spark')} ${esc(t('sc_merge'))}</button>
         <button class="g" style="width:100%;margin-top:8px" onclick="window._syncChoice('local')">${gi('phone')} ${esc(t('sc_local'))}</button>
@@ -1049,7 +1049,7 @@ function leaderboardCardHtml(s){
     <div class="mu" style="margin:6px 0 10px">${esc(t('lb_desc'))}</div>
     <label class="row" style="justify-content:flex-start;gap:10px;margin-bottom:12px;cursor:pointer">
       <input type="checkbox" ${optedIn?'checked':''} ${signedIn?'':'disabled'} onchange="toggleLeaderboardOptIn(this.checked)">
-      <span style="font-size:.88rem;font-weight:650">${esc(t('lb_opt_in'))}</span>
+      <span style="font-size:.88rem;font-weight:500">${esc(t('lb_opt_in'))}</span>
     </label>
     ${!signedIn?`<div class="mu">${esc(t('lb_signin'))}</div>`:(
       rows.length?rows.map((r,i)=>{

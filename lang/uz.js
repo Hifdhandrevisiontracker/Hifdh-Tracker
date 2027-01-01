@@ -120,6 +120,7 @@ I18N.uz={
   td_kicker_new:'Yangi: {range}', td_kicker_rev:'Takror · {j}/30 juz', td_kicker_prog:'{p}/604 sahifa · {j}/30 juz',
   td_streak_other:'{n} kun',
   st_hero_lbl:'604 sahifadan', st_say_none:'Har bir nur — bir pora. Bilganlaringizni quyida belgilang va nurlar yonişini köring.', st_say_weak:'Zaif sahifalar: {n}. Şu hafta ularni takrorlang.', st_say_next:'Keyingi yonadigan pora: {j}. Qolgan sahifalar: {p}.', st_say_all:'30 nurning barçasi yondi, alhamdulillah. Endi ularni takror bilan asrang.', win_t:'Bugungi uluş bajarildi', win_b:'Alhamdulillah. Ertaga körişguniça, in şaa Alloh.',
+  hi:'Assalomu alaykum', hi_name:'Assalomu alaykum, {name}', wk_t:'Şu hafta', wk_n:'7 kundan {n} kun', pg_t:'Hifz jarayoni', pg_n:'604 sahifadan {n} tasi', fg_weak:'Zaif sahifalar', wk_today:'bugun',
   td_keep_streak:'Ketma-ket kunlaringiz: {n}. Bugungi sahifalar bilan {m} böladi.',
   td_plan:'Bugungi reja', td_edit:'Bugunni özgartiriş',
   td_rest_body_manual:'Bugunni dam oliş kuni qildingiz. Ketma-ketligingiz saqlanadi.', td_rest_undo:'Bugungi vazifalarga qaytiş',

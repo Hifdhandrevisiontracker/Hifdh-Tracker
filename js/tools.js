@@ -461,7 +461,7 @@ async function rLibrary(s,seq){
         :`<audio controls preload="none" src="${url}"></audio>`;
       return `<div class="media-box">
         <span class="pill">${esc(folderLabel(v.folder||'Media'))}</span>
-        <div style="font-weight:700;font-size:.84rem;margin:4px 0;overflow-wrap:anywhere" dir="auto">${esc(v.title)}</div>
+        <div style="font-weight:600;font-size:.84rem;margin:4px 0;overflow-wrap:anywhere" dir="auto">${esc(v.title)}</div>
         ${mediaEl}
         <div class="row" style="margin-top:6px"><span class="mu">${mb(v.size||0)} MB</span>
           <button class="g sm" aria-label="${esc(t('btn_delete'))}" onclick="deleteVaultItem(${v.id})">${gi('trash')}</button></div>
@@ -477,16 +477,17 @@ function rTools(s){
   const notesCount=loadNotes().length;
   const commCount=(typeof CLOUD_STATE!=='undefined'&&CLOUD_STATE.communityLessons)?CLOUD_STATE.communityLessons.length:0;
   setHdr(`<h1 class="brand">${esc(t('tl_title'))}</h1><div class="tagline">${esc(t('tl_tag'))}</div>`);
+  const gold=['quiz','recite'];
   const card=(tab,ico,title,sub,pill)=>`<button type="button" class="tool-card" onclick="setTab('${tab}')">
-    <div class="tool-card-ico">${ic(ico)}</div>
+    <div class="tool-card-ico ${gold.includes(tab)?'tone-gold':''}">${ic(ico)}</div>
     <div class="tool-card-body"><b>${esc(title)}</b><div class="mu">${esc(sub)}</div><div style="margin-top:6px"><span class="pill">${esc(pill)}</span></div></div>
     <span class="chev" aria-hidden="true">›</span>
   </button>`;
   const nudges=(typeof CLOUD_STATE!=='undefined'&&CLOUD_STATE.nudges)?CLOUD_STATE.nudges.length:0;
-  $('app').innerHTML=card('quiz','quiz',t('qz_title'),t('tl_quiz_sub'),qzToolPill())
+  $('app').innerHTML='<div class="list-card">'+card('quiz','quiz',t('qz_title'),t('tl_quiz_sub'),qzToolPill())
     +card('coach','coach',t('co_title'),t('co_tool_sub'),coToolPill())
     +card('community','users',t('nav_community'),t('tl_comm_sub'),nudges?t('tl_comm_pill_nudge',{n:nudges}):t('tl_comm_pill'))
     +card('tasbih','tasbih',t('tb_title'),t('tl_tasbih_sub'),t('tb_target',{n:s.tasbihTarget||40}))
     +card('recite','mic',t('rc_title'),t('tl_recite_sub'),t('tl_recite_pill'))
-    +card('library','lib',t('lib_title'),t('tl_lib_sub'),t('tl_lib_pill',{n:notesCount,c:commCount}));
+    +card('library','lib',t('lib_title'),t('tl_lib_sub'),t('tl_lib_pill',{n:notesCount,c:commCount}))+'</div>';
 }

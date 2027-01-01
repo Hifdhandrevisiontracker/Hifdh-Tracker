@@ -1,6 +1,6 @@
 # My Companion: design language
 
-Read this before building or changing any screen. Based on The Premium App Playbook (Builder Cult).
+Read this before building or changing any screen. The look is shared with StudyHub, our other app, so the two feel like one family. The rules behind it come from The Premium App Playbook (Builder Cult).
 
 ## Genre: Quiet
 People open the app to finish today's portion, so it is calm, clear and fast.
@@ -14,18 +14,30 @@ An eight-pointed star with 30 rays. One ray = one juz, filling as it is memorise
 
 Do not use it as wallpaper or decoration. It always shows real progress.
 
-## Colour
-- One tinted background, one accent (`--ac`, `--ac-btn`). The user picks the accent.
-- Accent = done, strong or the main action. Amber (`--warn-*`) = weak pages. Red = delete or error.
-- Flat surfaces. No decorative gradients. (Exceptions: the page fold in the reader and the Tasbih looks the user picks.)
+## Colour (StudyHub's palette)
+- Paper: ivory `#f6f1e7` by day, green-black `#12241e` by night. The paper never changes.
+- One accent (`--ac`, `--ac-btn`): emerald by default. The user can pick Sand & gold, Ocean or Lavender; only the accent and its glow change.
+- Text on the accent is always `--ac-btn-tx`, never plain white: at night the accent is light and its text is dark.
+- Gold (`--gold`, `--gold-bg`, `--gold-tx`) = highlights: the streak flame, the hifdh bar, goal tiles. Gold text uses `--gold-tx`.
+- Amber (`--warn-*`) = weak pages. Red = delete or error.
+- A faint warm glow sits behind Today, Stats, Tools and Profile. Never behind the Qur'an, a quiz or a form.
 
 ## Type
-- One interface family: the phone's own font (`--sans`). Qur'an scripts keep their own fonts.
-- Hero 1.9rem/800 · star number 2.9rem/800 · title 1.06rem/750 · body 1rem · label .76rem.
+- Titles and big numbers: Fraunces, light (`--serif`, `--hw`). Everything else: Inter (`--sans`).
+- Arabic uses the phone's own Arabic font, a little bolder. Qur'an scripts keep their own fonts.
+- Page title 2.1rem, hero title 1.6rem, card title 1.25rem, row title 1rem/500, details .84rem.
+- Both fonts live in `fonts/` (open licence), so the app needs no outside font server.
 
 ## Space and shape
 - Spacing 4 / 8 / 16 / 24 / 32.
-- Corners: surfaces 20px, controls 12px, pills fully round. Use the `--r-*` tokens.
+- Cards 24px, the hero 28px, icon tiles and inputs 14px, buttons fully round. Use the `--r-*` tokens.
+
+## The shared pieces
+- Hero card (`.hero`): one per screen. Small caps line, serif title, one big button, three figures.
+- List (`.list-card` with rows): icon tile, title, one grey line, chevron. Tasks use it too, with a circle to tick.
+- Buttons: filled pill = the main action, glass pill (`.g`) = the second one.
+- Switcher (`.seg`, `.seg3`, `.switch-pill`): a rounded track with the chosen option raised.
+- Menu: a floating pill. In the Mushaf it sits flat on the edge so nothing covers the page.
 
 ## Motion
 - Things settle: `--spring` with `--t-spring`. The star's rays draw in order.
@@ -51,7 +63,7 @@ Never guilt the user about missed days. Every line exists in English, Arabic, Ma
 ## Before shipping a screen
 - [ ] One job and one hero element
 - [ ] One accent, and every other colour means something
-- [ ] No emoji as icons, no decorative gradient
+- [ ] No emoji as icons, no gradient except the shared glow
 - [ ] Motion settles
 - [ ] Empty, error and win states designed
 - [ ] Checked in all 4 languages, light and dark, and right-to-left

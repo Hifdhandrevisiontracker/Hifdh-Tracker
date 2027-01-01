@@ -232,7 +232,7 @@ function qzSetupHtml(){
       <div class="chips">${[5,10,20].map(n=>chip('count',n,String(n),c.count===n)).join('')}</div>
       <label class="row" style="justify-content:flex-start;gap:10px;margin-top:14px;cursor:pointer">
         <input type="checkbox" ${c.markWeak?'checked':''} onchange="QZ_CFG.markWeak=this.checked">
-        <span style="font-size:.9rem;font-weight:650">${esc(t('qz_mark_weak'))}</span>
+        <span style="font-size:.9rem;font-weight:500">${esc(t('qz_mark_weak'))}</span>
       </label>
       <button class="bigbtn" onclick="qzStart()">▶ ${esc(t('qz_start'))}</button>
       ${last?`<div class="mu" style="text-align:center;margin-top:10px">${esc(t('qz_last',{score:last.pct,date:fmt(last.d)}))}</div>`:''}
@@ -307,7 +307,7 @@ function qzSummaryHtml(){
       <div class="sec-lbl" style="margin:0">${esc(t('qz_result'))}</div>
       <div class="qz-score">${r.pct}%</div>
       <div class="mu">${esc(t('qz_counts',{c:r.c,h:r.h,m:r.m}))}</div>
-      ${msg?`<div style="margin-top:8px;font-weight:700">${esc(msg)}</div>`:''}
+      ${msg?`<div style="margin-top:8px;font-weight:600">${esc(msg)}</div>`:''}
     </div>`;
   if(QZ.marked.length&&!QZ.undone){
     h+=`<div class="card"><div class="row"><div class="mu" style="flex:1">${esc(t('qz_marked',{pages:QZ.marked.map(m=>m.p).join(', ')}))}</div>

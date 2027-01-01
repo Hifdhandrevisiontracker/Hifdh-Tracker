@@ -131,6 +131,7 @@ I18N.en={
   td_kicker_new:'New: {range}', td_kicker_rev:'Revision · {j}/30 Juz', td_kicker_prog:'{p}/604 pages · {j}/30 Juz',
   td_streak_one:'{n} day', td_streak_other:'{n} days',
   st_hero_lbl:'of 604 pages', st_say_none:'Each ray is one juz. Mark what you already know below and watch them light up.', st_say_weak:'Weak pages: {n}. Give them a visit this week.', st_say_next:'Juz {j} is next to light up. Pages to go: {p}.', st_say_all:'All 30 rays are lit, alhamdulillah. Now guard them with revision.', win_t:'Today’s portion is done', win_b:'Alhamdulillah. Rest easy, and see you tomorrow in shaa Allah.',
+  hi:'Assalamu alaikum', hi_name:'Assalamu alaikum, {name}', wk_t:'This week', wk_n:'{n} of 7 days', pg_t:'Hifdh progress', pg_n:'{n} of 604 pages', fg_weak:'Weak pages', wk_today:'today',
   td_keep_streak:'Your streak is at {n}. Today’s pages make it {m}.',
   td_plan:'Today’s plan', td_edit:'Change today',
   td_rest_body_manual:'You made today a rest day. Your streak is safe.', td_rest_undo:'Back to today’s tasks',

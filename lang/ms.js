@@ -119,6 +119,7 @@ I18N.ms={
   td_kicker_new:'Baharu: {range}', td_kicker_rev:'Ulangan · {j}/30 Juz', td_kicker_prog:'{p}/604 muka surat · {j}/30 Juz',
   td_streak_other:'{n} hari',
   st_hero_lbl:'daripada 604 muka surat', st_say_none:'Setiap sinar ialah satu juzuk. Tandakan yang sudah anda hafaz di bawah dan lihat ia menyala.', st_say_weak:'Muka surat lemah: {n}. Ulang kaji minggu ini.', st_say_next:'Juzuk {j} akan menyala seterusnya. Baki muka surat: {p}.', st_say_all:'Semua 30 sinar sudah menyala, alhamdulillah. Kini jagalah dengan ulang kaji.', win_t:'Bahagian hari ini selesai', win_b:'Alhamdulillah. Jumpa lagi esok, in shaa Allah.',
+  hi:'Assalamualaikum', hi_name:'Assalamualaikum, {name}', wk_t:'Minggu ini', wk_n:'{n} daripada 7 hari', pg_t:'Kemajuan hafazan', pg_n:'{n} daripada 604 muka surat', fg_weak:'Muka surat lemah', wk_today:'hari ini',
   td_keep_streak:'Rentetan anda kini {n}. Muka surat hari ini menjadikannya {m}.',
   td_plan:'Rancangan hari ini', td_edit:'Ubah hari ini',
   td_rest_body_manual:'Anda menjadikan hari ini hari rehat. Rentetan anda selamat.', td_rest_undo:'Kembali ke tugasan hari ini',

@@ -33,10 +33,11 @@ const GI={
   compass:'<circle cx="12" cy="12" r="9"/><path d="m15.5 8.5-2 5-5 2 2-5z"/>',
   lock:'<rect x="5" y="10.5" width="14" height="10" rx="2"/><path d="M8 10.5V8a4 4 0 0 1 8 0v2.5"/>',
   clock:'<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3.5 2"/>',
+  arrow:'<path d="M5 12h14M13 6l6 6-6 6"/>',
   check:'<path d="m5 12.5 4.5 4.5L19 7.5"/>',
   hand:'<path d="M9 12V5.5a1.5 1.5 0 0 1 3 0V11l5.5 1.2A2 2 0 0 1 19 14.5L18 21h-7l-5-6a1.5 1.5 0 0 1 2.3-1.9z"/>'
 };
-const gi=n=>`<svg class="gi" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">${GI[n]||(typeof ICO!=='undefined'&&ICO[n])||''}</svg>`;
+const gi=n=>`<svg class="gi${n==='arrow'?' flip':''}" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">${GI[n]||(typeof ICO!=='undefined'&&ICO[n])||''}</svg>`;
 
 const GI_EMOJI={'📖':'book','🌙':'moon','☀':'sun','🔥':'flame','📚':'lib','💡':'bulb','🕌':'star','✨':'spark','🏠':'home','👆':'hand','🔊':'sound','🎧':'headphones','🧠':'quiz','🌐':'globe','🤝':'users','⚙':'gear','✏':'edit'};
 const giText=html=>String(html).replace(/(📖|🌙|☀|🔥|📚|💡|🕌|✨|🏠|👆|🔊|🎧|🧠|🌐|🤝|⚙|✏)\uFE0F?/g,(m,e)=>gi(GI_EMOJI[e]));
@@ -47,6 +48,8 @@ function khatamPath(c,R){
   for(let k=0;k<16;k++){const a=-Math.PI/2+k*Math.PI/8,q=k%2?r:R;out.push((c+q*Math.cos(a)).toFixed(2)+' '+(c+q*Math.sin(a)).toFixed(2))}
   return 'M'+out.join('L')+'Z';
 }
+/* The mark: the star around an open book */
+const brandMark=()=>`<svg viewBox="-48 -48 96 96" aria-hidden="true"><g fill="none" stroke="var(--ac)" stroke-width="5" stroke-linejoin="round"><rect x="-32" y="-32" width="64" height="64"/><rect x="-32" y="-32" width="64" height="64" transform="rotate(45)"/></g><path d="M-19-7Q-9.5-12 0-7 9.5-12 19-7V15Q9.5 10 0 15-9.5 10-19 15Z" fill="var(--gold)"/><path d="M0-7V15" stroke="var(--bg)" stroke-width="2"/></svg>`;
 /* The Khatam star. Each ray is one juz: accent = strong, amber = weak, pale = still to come. */
 function khatamStar(s,{big='',small='',label='',lit=false}={}){
   const pt=(a,r)=>`${(120+r*Math.cos(a)).toFixed(1)} ${(120+r*Math.sin(a)).toFixed(1)}`;

@@ -34,7 +34,7 @@ function applyTheme(s){
   document.documentElement.setAttribute('data-color',color);
   document.documentElement.style.setProperty('--ui-scale',scale.toFixed(2));
   const mt=$('metaTheme');
-  if(mt){const tc={emerald:['#eef6f3','#0a1c23'],gold:['#f6f0e4','#1a150e'],blue:['#eef4fb','#0b1526'],plum:['#f4f1fa','#15111f']}[color]||['#eef6f3','#0a1c23'];mt.setAttribute('content',theme==='dark'?tc[1]:tc[0])}
+  if(mt)mt.setAttribute('content',theme==='dark'?'#12241e':'#f6f1e7');
 }
 /* Tilawah (reading-only) mode: a separate switch, so the hifdh plan is kept safe if the user switches back */
 const isTilawah=s=>Boolean((s||loadState()).tilawah);
@@ -74,7 +74,7 @@ function languageCardHtml(s){
     <div class="card">
       <div class="mu">${esc(t('set_language_sub'))}</div>
       <div class="lang-grid" role="radiogroup" aria-label="${esc(t('set_language'))}">${LANGS.map(l=>`<button type="button" role="radio" aria-checked="${LANG===l.code}" class="lang-opt ${LANG===l.code?'on':''}" onclick="setLanguage('${l.code}')" lang="${l.code}" dir="${l.dir}"><b>${esc(l.native)}</b><span>${esc(l.name)}</span></button>`).join('')}</div>
-      ${LANG==='uz'?`<label class="row" style="justify-content:flex-start;gap:10px;margin-top:12px;cursor:pointer"><input type="checkbox" ${s.uzOld?'checked':''} onchange="setUzOld(this.checked)"><span style="font-size:.86rem;font-weight:650">${esc(t('set_uz_old'))}</span></label>`:''}
+      ${LANG==='uz'?`<label class="row" style="justify-content:flex-start;gap:10px;margin-top:12px;cursor:pointer"><input type="checkbox" ${s.uzOld?'checked':''} onchange="setUzOld(this.checked)"><span style="font-size:.86rem;font-weight:500">${esc(t('set_uz_old'))}</span></label>`:''}
     </div>`;
 }
 function setColor(c){ensureData();const s=loadState();s.color=c;saveState(s);applyTheme(s);D.state=s;render()}
@@ -498,7 +498,7 @@ function renderFilteredNotesHtml(s){
       <div class="note-preview" dir="auto">${esc(prev||t('nt_no_text'))}</div>
       <div class="note-meta">
         <span>${esc(fmt(n.date))}</span>
-        <span style="color:var(--ac);font-weight:700">${esc(t('lib_open'))} ›</span>
+        <span style="color:var(--ac);font-weight:600">${esc(t('lib_open'))} ›</span>
       </div>
     </div>`;
   }).join('');
@@ -673,7 +673,7 @@ function updateNavBadge(){
 function qTabTipHtml(){
   if(ld('hifdh_tip_qtab',0)===1)return '';
   return `<div class="tip-card" id="qTip" role="note"><span class="tip-ico" aria-hidden="true">${gi('book')}</span>
-    <div style="flex:1;min-width:0;font-size:.88rem;font-weight:650">${esc(t('rv_tip'))}</div>
+    <div style="flex:1;min-width:0;font-size:.88rem;font-weight:500">${esc(t('rv_tip'))}</div>
     <button class="sm" onclick="dismissQTip()">${esc(t('rv_got_it'))}</button></div>`;
 }
 function dismissQTip(){sv('hifdh_tip_qtab',1);const e=$('qTip');if(e)e.remove()}
@@ -714,6 +714,10 @@ function drToggleRest(d){
 function weekOrder(){return LANG==='ar'?[6,0,1,2,3,4,5]:[1,2,3,4,5,6,0]}
 function weekdayName(d,style='short'){
   const base=new Date(2026,10,22+d); // 22 Nov 2026 is a Sunday
+  if(LANG==='uz'){ // many phones have no Uzbek day names and would show English
+    const n=['Yakşanba','Duşanba','Seşanba','Çorşanba','Payşanba','Juma','Şanba'][d];
+    return finish(style==='long'?n:style==='narrow'?n[0]:n.slice(0,3));
+  }
   try{return base.toLocaleDateString(curLocale(),{weekday:style})}catch(e){return base.toLocaleDateString(undefined,{weekday:style})}
 }
 function customPlanSection(d,isRevOnly,isHifdhOnly){
@@ -1028,6 +1032,7 @@ async function render(){
   OB=null;
 
   $('bottomNav').style.display='flex';
+  document.body.classList.toggle('glow',['today','journey','tools','settings'].includes(TAB));
   updateNavBadge();
   if(TAB!=='quran')rdLeave();
 

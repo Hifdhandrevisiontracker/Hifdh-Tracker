@@ -324,7 +324,7 @@ function adRecHtml(id,set){
       list+=rowFor(s);
     }
   }else for(let s=1;s<=114;s++)list+=rowFor(s);
-  const bigBtn=busyHere?'':(left.length?`<button class="bigbtn" onclick="adStart('${id}',[${left.join(',')}])">${esc(have?t('ad_rest',{n:left.length,size:adApprox(rec,leftBytes)}):t('ad_all',{size:adApprox(rec,leftBytes)}))}</button>`:`<div class="card" style="text-align:center;color:var(--ac);font-weight:700">${esc(t('ad_all_done'))}</div>`);
+  const bigBtn=busyHere?'':(left.length?`<button class="bigbtn" onclick="adStart('${id}',[${left.join(',')}])">${esc(have?t('ad_rest',{n:left.length,size:adApprox(rec,leftBytes)}):t('ad_all',{size:adApprox(rec,leftBytes)}))}</button>`:`<div class="card" style="text-align:center;color:var(--ac);font-weight:600">${esc(t('ad_all_done'))}</div>`);
   return `${fpHead(auRecName(rec))}<div class="fp-body" id="adBody">
     <div class="mu" style="margin:2px 4px 10px;font-size:.86rem">${esc(auStyleName(rec))} · ${rec.kbps} kbps${rec.type==='listen'?' · '+esc(t('ad_listen_only')):''}</div>
     <div class="card"><div class="row"><div><b>${esc(t('ad_saved',{n:have,size:adFmt(adBytes(id))}))}</b><div class="mu" style="font-size:.8rem">${esc(t('ad_whole',{size:adApprox(rec,adRecTotal(rec))}))}</div></div></div></div>
