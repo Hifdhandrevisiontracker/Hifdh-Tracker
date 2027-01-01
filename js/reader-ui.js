@@ -258,9 +258,10 @@ function mpDkHtml(p){
   }
   return `<div class="mp dk${DK_W[p]?'':' measure'}" data-p="${p}" data-odd="${p%2}">${h}</div>`;
 }
-/* Line fitting. Every line is measured once at 100px with a small word gap (DK.gap). The page then gets one letter size, and
-   each line reaches both margins by a slight sideways stretch (DK.lo … DK.hi); only what is still left goes between the words. */
-const DK={space:.1,gap:.08,lo:.94,hi:1.06,row:.113,lead:1.7,minLead:1.35,safe:.998};   // space = width of the font's own space (em)
+/* Line fitting. Every 15-line page gets the same letter size (DK.size × the text width) and the same row height, like the printed
+   book. Every line is measured once at 100px with a small word gap (DK.gap). It reaches both margins by a sideways stretch (at most
+   DK.hi; the longest line of the whole Mushaf, on page 566, is squeezed to about .85); only what is still left goes between the words. */
+const DK={size:.055,space:.1,gap:.08,hi:1.06,row:.113,lead:1.7,minLead:1.35,safe:.998};   // space = width of the font's own space (em)
 const DK_W={};                                        // page → [{w: width at 100px, n: word gaps, c: centred}]
 function mpWidthsDk(mp){
   const p=mp.dataset.p;
@@ -273,28 +274,25 @@ function mpWidthsDk(mp){
   mp.classList.remove('measure');
   return DK_W[p]=out;
 }
-/* Letter size that fills the width W (no height limit) */
-function mpWideDk(ls,W){
-  const j=ls.filter(l=>!l.c).map(l=>l.w).sort((a,b)=>a-b);
-  const cen=Math.max(0,...ls.filter(l=>l.c).map(l=>l.w));
-  let size=j.length?Math.min(W/j[Math.floor((j.length-1)*.75)],W/(DK.lo*j[j.length-1])):W/1650;   // pages 1 and 2 have only centred lines
-  if(cen)size=Math.min(size,W/cen);
-  return size*100*DK.safe;
+/* Letter size for the width W (no height limit). Pages 1 and 2 have only short centred lines, so they keep their own size */
+function mpWideDk(mp,W){
+  if(mpRowsDk(mp)===15)return W*DK.size;
+  return Math.min(W/1650,W/Math.max(1,...mpWidthsDk(mp).map(l=>l.w)))*100*DK.safe;
 }
 const mpRowsDk=mp=>mp.children.length>8?15:8;
 function mpSizeDk(mp,W,H,HF){
-  const rows=mpRowsDk(mp),wide=mpWideDk(mpWidthsDk(mp),W);
+  const rows=mpRowsDk(mp),wide=mpWideDk(mp,W);
   return Math.min(wide,Math.max(H,HF||H)/rows/DK.lead,H/rows/DK.minLead);
 }
 function mpFitDk(mp,W,H,size){
   const ls=mpWidthsDk(mp),rows=mpRowsDk(mp);
-  const col=W*Math.min(1,size/mpWideDk(ls,W));         // low, wide screens: a narrower column instead of wide word gaps
+  const col=W*Math.min(1,size/mpWideDk(mp,W));         // low, wide screens: a narrower column instead of wide word gaps
   mp.style.setProperty('--fs',size+'px');
   // rows never spread out on tall phones; a page with large letters gets the height its marks need
   mp.style.setProperty('--rh',Math.min(H/rows,Math.max(col*(rows===15?DK.row:DK.row*1.3),size*DK.lead))+'px');
   mp.querySelectorAll('.mp-a').forEach((ln,k)=>{
     const l=ls[k];if(l.c)return;
-    const nat=l.w*size/100,sx=Math.min(DK.hi,Math.max(DK.lo,col*DK.safe/nat));
+    const nat=l.w*size/100,sx=Math.min(DK.hi,col*DK.safe/nat);
     const extra=l.n?Math.max(0,(col*DK.safe/sx-nat)/l.n):0;
     ln.style.setProperty('--sx',sx.toFixed(5));
     ln.style.setProperty('--ws',(size*(DK.gap-DK.space)+extra).toFixed(3)+'px');

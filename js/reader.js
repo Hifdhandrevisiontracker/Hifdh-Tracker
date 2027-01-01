@@ -161,7 +161,7 @@ function rdState(){
     night:Boolean(S.night),
     turn:S.turn==='book'?'book':'mushaf',
     fit:S.fit==='fill'?'fill':'cmf',
-    simMark:S.simMark!==false,
+    simMark:S.simOn===true,                       // off unless chosen (the older saved "simMark" was on for everyone, so it is not read)
     wordAudio:S.wordAudio===true,tapWord:Boolean(S.tapWord),
     awake:S.awake!==false, back:S.back&&S.back.p>=1&&S.back.p<=604?{p:+S.back.p,n:+S.back.n||0}:null,
     test:false, shown:new Set(), hint:new Set(),
@@ -169,7 +169,7 @@ function rdState(){
   };
   return RD;
 }
-function rdSave(){const r=rdState();sv('hifdh_reader2',{page:r.page,script:r.fbFrom||r.script,view:r.view,trs:r.trs,size:r.size,night:r.night,turn:r.turn,fit:r.fit,simMark:r.simMark,wordAudio:r.wordAudio,tapWord:r.tapWord,awake:r.awake,back:r.back})}
+function rdSave(){const r=rdState();sv('hifdh_reader2',{page:r.page,script:r.fbFrom||r.script,view:r.view,trs:r.trs,size:r.size,night:r.night,turn:r.turn,fit:r.fit,simOn:r.simMark,wordAudio:r.wordAudio,tapWord:r.tapWord,awake:r.awake,back:r.back})}
 
 /* The script used for flowing text (everything except the exact Mushaf pages) */
 const flowScript=r=>r.script==='dk'?'ar':r.script;
