@@ -37,7 +37,7 @@ Do not use it as wallpaper or decoration. It always shows real progress.
 - List (`.list-card` with rows): icon tile, title, one grey line, chevron. Tasks use it too, with a circle to tick.
 - Buttons: filled pill = the main action, glass pill (`.g`) = the second one.
 - Switcher (`.seg`, `.seg3`, `.switch-pill`): a rounded track with the chosen option raised.
-- Menu: a floating pill. In the Mushaf it sits flat on the edge so nothing covers the page.
+- Menu: a floating pill. It is not shown in the Mushaf: the back arrow in the top bar leaves the page.
 
 ## The Mushaf page
 - The page fills the screen: no frame, no card. Only a soft shadow on the spine side.

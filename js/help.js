@@ -229,7 +229,7 @@ const HELP={
 "📖",
 "Reading the Mushaf",
 [
-"Swipe left or right to turn pages. Tap the page to show or hide the bars.",
+"Swipe left or right to turn pages. Tap the page to show or hide the top bar and the audio bar; the text stays still. The arrow ‹ (top left) leaves the Mushaf.",
 "Tap the surah name at the top for Surah info (pages, juz, sajdah, Listen, Test).",
 "Go to (top left): Surahs, Juz (with the 7 manzil buttons) and Bookmarks.",
 "۩ Sajdah appears at the top on pages with a sajdah ayah. To tint the numbers of ayahs that have similar verses, turn on “Mark ayahs with similar verses” in Settings.",
@@ -534,7 +534,7 @@ const HELP={
 "📖",
 "قراءة المصحف",
 [
-"اسحب يمينًا أو يسارًا لتقليب الصفحات، واضغط على الصفحة لإظهار الأشرطة أو إخفائها.",
+"اسحب يمينًا أو يسارًا لتقليب الصفحات، واضغط على الصفحة لإظهار الشريط العلوي وشريط الصوت أو إخفائهما، ويبقى النص ثابتًا. السهم في أول الشريط العلوي يخرجك من المصحف.",
 "اضغط اسم السورة في الأعلى لمعلومات السورة (الصفحات، الأجزاء، السجدة، استماع، اختبار).",
 "«انتقال» (أعلى اليسار): السور، والأجزاء (مع أزرار المنازل السبعة)، والعلامات.",
 "تظهر «۩ سجدة» في أعلى الصفحات التي فيها آية سجدة، ولتلوين أرقام الآيات التي لها متشابهات فعّل «تمييز الآيات التي لها متشابهات» من الإعدادات.",
@@ -839,7 +839,7 @@ const HELP={
 "📖",
 "Membaca mushaf",
 [
-"Leret ke kiri atau kanan untuk tukar muka. Ketik muka untuk papar atau sembunyi bar.",
+"Leret ke kiri atau kanan untuk tukar muka. Ketik muka untuk papar atau sembunyi bar atas dan bar audio; teks tidak bergerak. Anak panah ‹ (kiri atas) untuk keluar dari Mushaf.",
 "Ketik nama surah di atas untuk Maklumat surah (muka, juz, sajdah, Dengar, Uji).",
 "Pergi ke (kiri atas): Surah, Juz (dengan 7 butang manzil) dan Penanda.",
 "۩ Sajdah muncul di atas pada muka yang ada ayat sajdah. Untuk mewarnakan nombor ayat yang ada ayat serupa, hidupkan “Tanda ayat yang ada ayat serupa” dalam Tetapan.",
@@ -1144,7 +1144,7 @@ const HELP={
 "📖",
 "Mushafni öqiş",
 [
-"Sahifalarni çapga yoki öngga surib varaqlang. Panellarni körsatiş yoki yaşiriş uçun sahifaga bosing.",
+"Sahifalarni çapga yoki öngga surib varaqlang. Yuqori panel va audio panelini körsatiş yoki yaşiriş uçun sahifaga bosing; matn joyidan siljimaydi. Mushafdan çiqiş uçun tepada çapdagi ‹ belgisini bosing.",
 "Sura haqida ma’lumot uçun tepadagi sura nomini bosing (sahifalar, poralar, sajda, Tinglaş, Sinaş).",
 "Ötiş (tepada çapda): Suralar, Poralar (7 ta manzil tugmasi bilan) va Xatçöplar.",
 "Sajda oyati bor sahifalarda tepada «۩ Sajda» çiqadi. Öxşaşi bor oyatlar raqamini rangli qiliş uçun Sozlamalarda «Öxşaşi bor oyatlarni belgilaş»ni yoqing.",

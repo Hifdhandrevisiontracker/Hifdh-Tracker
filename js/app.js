@@ -110,7 +110,7 @@ function setTab(t){
   {const k=navKey(t);if(k in NAVMEM)NAVMEM[k]=(t===k?null:t)}
   if(t!==TAB&&TAB==='recite'&&isRecording&&typeof stopRecording==='function')stopRecording();
   if(t!==TAB&&(TAB==='recite'||TAB==='library')){ACTIVE_URLS.forEach(e=>URL.revokeObjectURL(e.url));ACTIVE_URLS.clear()}
-  if(t==='quran'&&typeof RD_OPENING!=='undefined'&&!RD_OPENING)RD_RET=null;   // came from the tab bar
+  if(t==='quran'&&typeof RD_OPENING!=='undefined'&&!RD_OPENING&&TAB!=='quran')RD_RET=TAB;   // the back arrow returns to this screen
   TAB=t;T_MENU=false;DR=null;VIEW_NOTE_ID=null;AI_TEST_MSG=null;
   if(t==='community'&&typeof loadCommunityLessons==='function')loadCommunityLessons();
   const activeKey=navKey(t);
