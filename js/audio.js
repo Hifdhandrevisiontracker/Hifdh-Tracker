@@ -165,7 +165,7 @@ function auPlayErr(err){
 function auFail(){
   const rec=auRec();
   AU.state='paused';clearInterval(AU.timer);AU.timer=null;
-  toast(navigator.onLine===false?t('au_err_offline'):t('au_err_play'),4200);
+  if(!ofOffer())toast(navigator.onLine===false?t('au_err_offline'):t('au_err_play'),4200);
   rdOnAudio();
 }
 function auOnError(){
@@ -191,12 +191,14 @@ function auPassEnd(){
   const rec=auRec();
   if(rec.type==='listen'){
     const [s]=ayahRef(AU.cur);
+    if(SL.end&&slAtEnd(auSurahEnd(s),-1))return;
     if(s>=114){auStop();return}
     AU.cur=QuranData.Sura[s+1][0];
     auStartCur();return;
   }
   const prev=AU.cur,prevS=ayahRef(prev)[0];
   const n=auAdvance();
+  if(slAtEnd(prev,n))return;
   if(n==null){auStop();return}
   AU.cur=n;
   const ns=ayahRef(n)[0];
@@ -316,7 +318,7 @@ function auRenderBar(){
   const rep=AU.eachN===1?'':`<i class="badge">${AU.eachN===0?'∞':AU.eachN}</i>`;
   el.innerHTML=`<div class="rd-pl-top">
       <button type="button" class="rd-pl-rec" onclick="auOpenReciters()"><span>${esc(rec?auRecName(rec):t('au_reciter'))}</span><i aria-hidden="true">▾</i></button>
-      <span class="rd-pl-pos" aria-live="polite">${esc(ref)}</span>
+      <span class="rd-pl-pos" aria-live="polite">${SL.at||SL.end?`<i class="sl-pos">${gi('moon')} ${esc(slText())}</i>`:''}${esc(ref)}</span>
     </div>
     <div class="rd-pl-row">
       ${b('auStop()',RD_ICO.stop,t('au_stop'),st==='idle'?'dim':'')}
@@ -325,9 +327,11 @@ function auRenderBar(){
       ${b('auNext()',RD_ICO.next,t('au_next'))}
       <button type="button" class="${AU.eachN===1?'dim':'on'}" aria-label="${esc(t('au_each'))}" onclick="auCycleRepeat()">${RD_ICO.repeat}${rep}</button>
       <button type="button" class="spd${AU.speed===1?' dim':' on'}" aria-label="${esc(t('au_speed'))}" onclick="auCycleSpeed()">${AU.speed}×</button>
+      ${rtDlBtn('page')}
       ${b('auOpenPanel()',RD_ICO.gear,t('au_settings'))}
     </div>`;
   if(typeof rdTestPlayUpd==='function')rdTestPlayUpd();
+  wkSync();
 }
 
 /* ---------------------------- Play settings panel ----------------------------- */
@@ -362,7 +366,8 @@ async function auOpenPanel(){
     <label class="au-chk"><input type="checkbox" id="auOnly"${AU.only?' checked':''}${dis}> <span>${esc(t('au_only'))}</span></label>
     <div class="mu" style="margin:2px 2px 12px;font-size:.78rem">${esc(t('au_only_sub'))}</div>
     <button class="bigbtn" onclick="auApply()">${esc(t('au_apply'))}</button>
-    <button type="button" class="list-row" style="margin-top:12px" onclick="closeModal();openAudioManager()"><span class="rv-ico" aria-hidden="true">⬇️</span><span class="list-body"><span class="list-title">${esc(t('ad_title'))}</span><span class="list-sub">${esc(t('ad_menu_sub'))}</span></span><span class="chev">›</span></button>`,t('au_settings'));
+    ${slHtml()}
+    <button type="button" class="list-row" style="margin-top:12px" onclick="closeModal();openAudioManager()"><span class="rv-ico" aria-hidden="true">${RD_ICO.down}</span><span class="list-body"><span class="list-title">${esc(t('ad_title'))}</span><span class="list-sub">${esc(t('ad_menu_sub'))}</span></span><span class="chev">›</span></button>`,t('au_settings'));
 }
 function auPanelSurah(w){
   const s=+$('au'+w+'s').value,sel=$('au'+w+'a');
@@ -400,7 +405,7 @@ async function auOpenReciters(){
     ${hereHtml}
     ${groups.map(([ty,k,ks])=>`<div class="sec-lbl" style="margin-top:14px">${esc(t(k))}</div><div class="mu" style="font-size:.78rem;margin:-2px 2px 6px">${esc(t(ks))}</div>
       <div class="list-card" role="radiogroup">${auList().filter(r=>r.type===ty).map(row).join('')}</div>`).join('')}
-    <button type="button" class="list-row" style="margin-top:14px" onclick="closeModal();openAudioManager()"><span class="rv-ico" aria-hidden="true">⬇️</span><span class="list-body"><span class="list-title">${esc(t('ad_title'))}</span><span class="list-sub">${esc(t('ad_menu_sub'))}</span></span><span class="chev">›</span></button>`,t('au_reciter'));
+    <button type="button" class="list-row" style="margin-top:14px" onclick="closeModal();openAudioManager()"><span class="rv-ico" aria-hidden="true">${RD_ICO.down}</span><span class="list-body"><span class="list-title">${esc(t('ad_title'))}</span><span class="list-sub">${esc(t('ad_menu_sub'))}</span></span><span class="chev">›</span></button>`,t('au_reciter'));
 }
 function auPickReciter(id){closeModal();auSetReciter(id)}
 

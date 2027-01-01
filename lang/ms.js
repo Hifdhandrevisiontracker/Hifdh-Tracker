@@ -476,5 +476,26 @@ Object.assign(I18N.ms,{
   rs_soon:'Akan datang dalam kemas kini seterusnya, In Shaa Allah.',
   rs_tab_tr:'Terjemahan',
   rs_tab_tafsir:'Tafsir',
-  rs_tab_gram:'Nahu'
+  rs_tab_gram:'Nahu',
+  /* reading tools, white look */
+  ad_btn_ok:'Disimpan',
+  ad_btn_l:'Muat turun {s}',
+  ad_btn_ok_l:'{s} sudah disimpan. Tekan untuk padam',
+  ad_btn_run_l:'Memuat turun {s}: {p}%',
+  ad_pick:'Surah yang mana?',
+  ad_all_recs:'Semua qari dan muat turun',
+  rd_back_to:'Kembali ke m/s {p}',
+  rds_awake:'Kekalkan skrin menyala',
+  rds_awake_sub:'Semasa membaca atau mendengar. Berhenti selepas 10 minit tanpa sentuhan atau bacaan.',
+  sl_title:'Pemasa tidur',
+  sl_off:'Tutup',
+  sl_min:'{n} min',
+  sl_end:'Akhir surah',
+  sl_left:'{n} min lagi',
+  sl_done:'Pemasa tidur: bacaan telah berhenti',
+  of_title:'Tiada internet',
+  of_title_err:'Bacaan ini tidak dapat dimainkan',
+  of_sub:'{s} oleh {r} tidak dapat dicapai. Ia disimpan pada telefon ini dengan:',
+  set_theme_ivory:'Gading',
+  set_theme_white:'Putih'
 });

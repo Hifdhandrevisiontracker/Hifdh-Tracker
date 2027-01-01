@@ -32,9 +32,11 @@ function applyTheme(s){
   const scale=Math.max(0.85,Math.min(1.25,Number(s.uiScale)||1));
   document.documentElement.setAttribute('data-theme',theme);
   document.documentElement.setAttribute('data-color',color);
+  const white=s.paper==='white';                        // day colour of the whole app: ivory or white
+  document.documentElement.setAttribute('data-paper',white?'white':'ivory');
   document.documentElement.style.setProperty('--ui-scale',scale.toFixed(2));
   const mt=$('metaTheme');
-  if(mt)mt.setAttribute('content',theme==='dark'?'#12241e':'#f6f1e7');
+  if(mt)mt.setAttribute('content',theme==='dark'?'#12241e':(white?'#ffffff':'#f6f1e7'));
 }
 /* Tilawah (reading-only) mode: a separate switch, so the hifdh plan is kept safe if the user switches back */
 const isTilawah=s=>Boolean((s||loadState()).tilawah);
@@ -57,9 +59,11 @@ function openModeSheet(){
 /* Sun / moon pill on Today: switch light <-> night in one tap */
 function themeIsDark(){return document.documentElement.getAttribute('data-theme')==='dark'}
 function quickTheme(){setThemeMode(themeIsDark()?'light':'dark')}
-function setThemeMode(th){
+function setThemeMode(th){                              // 'ivory' and 'white' are the two day looks; Auto keeps the last one chosen
   ensureData();
-  const s=loadState();s.theme=['dark','light','system'].includes(th)?th:'system';
+  const s=loadState();
+  if(th==='ivory'||th==='white'){s.paper=th;th='light'}
+  s.theme=['dark','light','system'].includes(th)?th:'system';
   saveState(s);applyTheme(s);D.state=s;render();
 }
 /* ---------------------------- Language ---------------------------- */

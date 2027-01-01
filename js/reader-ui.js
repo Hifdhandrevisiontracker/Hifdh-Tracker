@@ -30,6 +30,8 @@ const RD_ICO={
   repeat:RDI('<path d="M17 2l4 4-4 4M3 11V9a3 3 0 0 1 3-3h15M7 22l-4-4 4-4M21 13v2a3 3 0 0 1-3 3H3"/>'),
   gear:RDI('<circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.9l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.9-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.9.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.9 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.9l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.9.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.9-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.9V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/>',20),
   down:RDI('<path d="M12 3v12M7 10l5 5 5-5M5 20h14"/>',20),
+  saved:RDI('<circle cx="12" cy="12" r="9"/><path d="M8 12.4l2.8 2.8L16 10"/>',20),
+  info:RDI('<circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 7.8v.1"/>',20),
   check:RDI('<path d="M5 12.5l4.5 4.5L19 7.5"/>',20),
   trash:RDI('<path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13M10 11v6M14 11v6"/>',20),
   close:RDI('<path d="M6 6l12 12M18 6L6 18"/>',20),
@@ -68,8 +70,10 @@ function rdShellHtml(r){
       ${ib("openReaderGoto('bm')",t('rv_bookmarks'),RD_ICO.bm)}${ib('openReaderTrPicker()',t('tp_title'),RD_ICO.globe)}${ib('openReaderMenu()',t('rv_menu'),RD_ICO.more)}
     </div>
     <div class="rd-hl" id="rdHl" aria-hidden="true"><span id="rdHl1"></span><span id="rdHl2"></span></div>
+    <div class="rd-probe" id="rdProbe" aria-hidden="true"></div>
     <div class="rd-stage" id="rdStage"></div>
     <div class="rd-foot" id="rdFoot" aria-hidden="true"></div>
+    <button type="button" class="rd-backto" id="rdBackTo" hidden onclick="rbGo()"></button>
     <div class="rd-player" id="rdPlayer"></div>
     <div class="rd-abar" id="rdAbar" hidden></div>
     <div class="rd-bub" id="rdBub" hidden role="menu"></div>
@@ -88,12 +92,15 @@ function rQuran(){
   if(typeof metaLoad==='function'&&!QMETA)metaLoad().then(()=>{if(TAB==='quran')rdUpdateTop()}).catch(()=>{});
   if(typeof simLoad==='function'&&!QSIM)simLoad().then(()=>{if(TAB==='quran')rdMarkAll()}).catch(()=>{});
   if(typeof auRenderBar==='function')auRenderBar();
+  if(!AU.data)auInit().then(()=>{auRenderBar();adVerify(AU.rec)}).catch(()=>{});
+  rbDraw();wkTouch();
   rdPaint();
 }
 function rdLeave(){
   if(rdState().coach&&typeof coPause==='function')coPause(true);
   RD_TOK++;RD_PANELS=null;RD_BUSY=false;clearTimeout(RD_LPT);RD_PT=null;
   document.body.classList.remove('rd-on','rd-nav-off','rd-night');
+  setTimeout(wkSync,0);
   const root=$('rdRoot');if(root)root.innerHTML='';
 }
 function rdApplyUi(){
@@ -105,13 +112,11 @@ function rdToggleUi(){
   const r=rdState();r.ui=!r.ui;rdApplyUi();
   rdRefit();                                    // the page is re-fitted: between the bars, or the whole screen
 }
-/* Re-fit the three pages after the space around them changed */
+/* Re-fit the three pages after the space around them changed (the words stay where they are, only the spacing moves) */
 function rdRefit(){
-  const r=rdState();
-  if(r.view==='page'&&RD_PANELS&&$('rdStage')){
-    const step=rdStep();
-    rdPaintPanel(RD_PANELS[1],RD_UNIT);rdPaintPanel(RD_PANELS[0],RD_UNIT-step);rdPaintPanel(RD_PANELS[2],RD_UNIT+step);
-    rdMarkAll();rdDrawHl();
+  if(rdState().view==='page'&&RD_PANELS&&RD_PANELS[1].isConnected){
+    RD_PANELS.forEach(rdFitPanel);
+    rdMarkAll();
   }
 }
 
@@ -126,6 +131,7 @@ function rdUpdateTop(){
   set('rdT1',names);set('rdT2',sub+sjTxt);
   set('rdHl1',names);set('rdHl2',t('juz_n',{n:juzOf(p)})+' · '+t('hizb_n',{n:hzLast(p)})+sjTxt);
   set('rdFoot',pg);
+  rtDlSync();
 }
 
 /* ------------------------------ Painting ---------------------------------- */
@@ -173,7 +179,7 @@ function rdBuildStage(){
   const r=rdState(),stage=$('rdStage');
   if(!stage)return;
   stage.innerHTML='';
-  const W=stage.clientWidth,H=stage.clientHeight;
+  const W=stage.clientWidth,H=rdFullH()||stage.clientHeight;
   RD_SPREAD=r.view==='page'&&W>=720&&W>H*1.15;
   RD_UNIT=rdUnitOf(r.page);
   if(RD_SPREAD)r.page=RD_UNIT;
@@ -209,17 +215,20 @@ function rdPaintPanel(panel,unit){
   if(!pages.length){panel.innerHTML='';return}
   const flowId=flowScript(r);
   panel.innerHTML=pages.map(p=>r.script==='dk'?mpDkHtml(p):mpFlowHtml(p,QTXT[flowId],flowId)).join('');
-  const mps=[...panel.querySelectorAll('.mp')];
-  const sizes=mps.map(mp=>{
-    const [W,H]=mpInner(mp);
-    return r.script==='dk'?mpFitDk(mp,W,H):mpFitFlow(mp,W,H);
-  });
-  if(r.script==='dk'&&mps.length>1){                 // facing pages use the same letter size
-    const m=Math.min(...sizes);mps.forEach(mp=>mp.style.setProperty('--fs',m+'px'));
-  }
+  rdFitPanel(panel);
 }
+function rdFitPanel(panel){
+  const mps=[...panel.querySelectorAll('.mp')];
+  if(!mps.length)return;
+  if(!mps[0].classList.contains('dk')){mps.forEach(mp=>{const [W,H]=mpInner(mp);mpFitFlow(mp,W,H)});return}
+  const HF=rdFullH(),box=mps.map(mpInner);
+  const size=Math.min(...mps.map((mp,k)=>mpSizeDk(mp,box[k][0],box[k][1],HF)));   // facing pages use the same letter size
+  mps.forEach((mp,k)=>mpFitDk(mp,box[k][0],box[k][1],size));
+}
+/* Height a page has while the bars are hidden. The letter size is chosen from this, so it stays the same when the menu opens */
+function rdFullH(){const e=$('rdProbe');return e?e.clientHeight:0}
 
-/* Space inside a page card (without its border and side padding) */
+/* Space for the text inside a page (without its margins) */
 function mpInner(mp){
   const cs=getComputedStyle(mp);
   const W=mp.clientWidth-(parseFloat(cs.paddingLeft)||0)-(parseFloat(cs.paddingRight)||0);
@@ -239,31 +248,57 @@ function mpDkHtml(p){
     const cen=L[0]==='~',txt=cen?L.slice(1):L;
     const ws=txt.split(' ').map(wd=>{
       const mk=wd.charCodeAt(0)===0x06DD;
-      const sp=`<span class="w${mk?' mk':''}" data-i="${i}"${mk?'':` data-w="${++wn}"`}>${esc(wd)}</span>`;
+      // the ayah number keeps its own text (hidden); the circle and the number you see are drawn by styles.css
+      const sp=mk?`<span class="w mk${wd.length>3?' n3':''}" data-i="${i}" data-n="${esc(wd.slice(1))}"><span class="mk-t">${esc(wd)}</span></span>`
+        :`<span class="w" data-i="${i}" data-w="${++wn}">${esc(wd)}</span>`;
       if(mk){i++;wn=0}
       return sp;
     }).join(' ');
     h+=`<div class="mp-ln mp-a${cen?' c':''}" lang="ar" dir="rtl"><span class="mp-t">${ws}</span></div>`;
   }
-  return `<div class="mp dk" data-p="${p}" data-odd="${p%2}">${h}</div>`;
+  return `<div class="mp dk${DK_W[p]?'':' measure'}" data-p="${p}" data-odd="${p%2}">${h}</div>`;
 }
-function mpFitDk(mp,W,H){
-  const full=mp.children.length>8;
-  const rowH=full?H/15:Math.min(H/8,H/15*1.55);
-  mp.style.setProperty('--rh',rowH+'px');
-  mp.classList.add('measure');
-  let max=0,maxJ=0;
-  mp.querySelectorAll('.mp-a .mp-t').forEach(t0=>{
-    const w=t0.getBoundingClientRect().width;
-    max=Math.max(max,w);
-    if(!t0.parentNode.classList.contains('c'))maxJ=Math.max(maxJ,w);
+/* Line fitting. Every line is measured once at 100px with a small word gap (DK.gap). The page then gets one letter size, and
+   each line reaches both margins by a slight sideways stretch (DK.lo … DK.hi); only what is still left goes between the words. */
+const DK={space:.1,gap:.08,lo:.94,hi:1.06,row:.113,lead:1.7,minLead:1.35,safe:.998};   // space = width of the font's own space (em)
+const DK_W={};                                        // page → [{w: width at 100px, n: word gaps, c: centred}]
+function mpWidthsDk(mp){
+  const p=mp.dataset.p;
+  if(DK_W[p])return DK_W[p];
+  mp.classList.add('measure');                       // a new page is already built this way, so this costs one layout only
+  const out=[...mp.querySelectorAll('.mp-a')].map(ln=>{
+    const t0=ln.firstChild;
+    return {w:t0.getBoundingClientRect().width,n:t0.children.length-1,c:ln.classList.contains('c')};
   });
   mp.classList.remove('measure');
-  let size=max?(W/max)*100*0.995:22;
-  size=Math.min(size,rowH/1.75);
-  if(!maxJ)size=Math.min(size,W/1650*100);            // pages with only centred lines (1 and 2)
+  return DK_W[p]=out;
+}
+/* Letter size that fills the width W (no height limit) */
+function mpWideDk(ls,W){
+  const j=ls.filter(l=>!l.c).map(l=>l.w).sort((a,b)=>a-b);
+  const cen=Math.max(0,...ls.filter(l=>l.c).map(l=>l.w));
+  let size=j.length?Math.min(W/j[Math.floor((j.length-1)*.75)],W/(DK.lo*j[j.length-1])):W/1650;   // pages 1 and 2 have only centred lines
+  if(cen)size=Math.min(size,W/cen);
+  return size*100*DK.safe;
+}
+const mpRowsDk=mp=>mp.children.length>8?15:8;
+function mpSizeDk(mp,W,H,HF){
+  const rows=mpRowsDk(mp),wide=mpWideDk(mpWidthsDk(mp),W);
+  return Math.min(wide,Math.max(H,HF||H)/rows/DK.lead,H/rows/DK.minLead);
+}
+function mpFitDk(mp,W,H,size){
+  const ls=mpWidthsDk(mp),rows=mpRowsDk(mp);
+  const col=W*Math.min(1,size/mpWideDk(ls,W));         // low, wide screens: a narrower column instead of wide word gaps
   mp.style.setProperty('--fs',size+'px');
-  return size;
+  // rows never spread out on tall phones; a page with large letters gets the height its marks need
+  mp.style.setProperty('--rh',Math.min(H/rows,Math.max(col*(rows===15?DK.row:DK.row*1.3),size*DK.lead))+'px');
+  mp.querySelectorAll('.mp-a').forEach((ln,k)=>{
+    const l=ls[k];if(l.c)return;
+    const nat=l.w*size/100,sx=Math.min(DK.hi,Math.max(DK.lo,col*DK.safe/nat));
+    const extra=l.n?Math.max(0,(col*DK.safe/sx-nat)/l.n):0;
+    ln.style.setProperty('--sx',sx.toFixed(5));
+    ln.style.setProperty('--ws',(size*(DK.gap-DK.space)+extra).toFixed(3)+'px');
+  });
 }
 
 /* Other scripts: the page's ayahs flow like a paragraph, sized so the whole page fits */
@@ -406,7 +441,7 @@ function rdDrawHl(){
         if(!ln){const fl=w.closest('.mp-flow');lh=fl?parseFloat(getComputedStyle(fl).lineHeight)||0:0}
         for(const rc of w.getClientRects()){
           if(!rc.width)continue;
-          const cy=(rc.top+rc.bottom)/2,key=Math.round(cy/6);
+          const cy=(rc.top+rc.bottom)/2,key=ln||Math.round(cy/6);
           let top=rc.top,bot=rc.bottom;
           if(ln){const lr=ln.getBoundingClientRect();top=lr.top;bot=lr.bottom}
           else if(lh){top=cy-lh/2;bot=cy+lh/2}
@@ -547,6 +582,7 @@ function rdTap(target){
 function rdSetPage(p){
   const r=rdState();
   r.page=Math.min(604,Math.max(1,p));r.sel=null;r.wsel=null;r.focus=null;r.shown=new Set();r.hint=new Set();
+  rbTurn();
   rdSave();
 }
 function rdNav(dir){
@@ -791,15 +827,15 @@ const rdSheetHead=(title,extra)=>`<div class="row" style="gap:8px"><h2 style="ma
 function openReaderMenu(){
   const r=rdState();
   const row=(fn,ico,label,sub)=>`<button type="button" class="list-row" onclick="${fn}"><span class="rv-ico" aria-hidden="true">${ico}</span><span class="list-body"><span class="list-title">${esc(label)}</span>${sub?`<span class="list-sub">${esc(sub)}</span>`:''}</span><span class="chev" aria-hidden="true">›</span></button>`;
+  const tile=(fn,ico,label,on)=>`<button type="button" role="switch" aria-checked="${on}" class="rv-tile${on?' on':''}" onclick="${fn}">${ico}<b>${esc(label)}</b><small>${esc(t(on?'rv_on':'rv_off'))}</small></button>`;
   rdSheet(`${rdSheetHead(t('rv_menu'))}
+    <div class="rv-tiles">${tile('rdToggleNight()',gi('moon'),t('rv_night'),r.night)}${tile('closeModal();rdToggleTest()',gi('eyeoff'),t('rd_test'),r.test)}</div>
     <div class="list-card" style="margin-top:12px">
       ${row('closeModal();openReaderSearch()',gi('search'),t('rv_search'),t('rv_menu_search_sub'))}
       ${row('closeModal();auOpenReciters()',gi('headphones'),t('au_reciter'),auReciterName())}
-      ${row('closeModal();openAudioManager()','⬇️',t('ad_title'),t('ad_menu_sub'))}
+      ${row('closeModal();openAudioManager()',RD_ICO.down,t('ad_title'),t('ad_menu_sub'))}
       ${row('openReaderSettings()',gi('gear'),t('rv_set_title'),t('rv_menu_set_sub'))}
-      ${row('closeModal();rdToggleTest()',gi('eyeoff'),t('rd_test'),r.test?t('rv_on'):t('rv_off'))}
-      ${row('rdToggleNight()',gi('moon'),t('rv_night'),r.night?t('rv_on'):t('rv_off'))}
-      ${row('openReaderSources()','ⓘ',t('rv_sources'),t('rv_sources_sub'))}
+      ${row('openReaderSources()',RD_ICO.info,t('rv_sources'),t('rv_sources_sub'))}
     </div>`,t('rv_menu'));
 }
 function rdToggleNight(){
@@ -978,7 +1014,7 @@ function openReaderSettings(){
     <div class="sec-lbl">${esc(t('rv_set_size'))}</div>
     <div class="card row" style="margin:0 0 10px"><div class="mu" style="font-size:.84rem;min-width:0">${esc(t('rv_size_note2'))} <b class="sz-dots">${'●'.repeat(r.size)}${'○'.repeat(5-r.size)}</b></div>
       <span class="q-size-btns"><button class="g sm" aria-label="${esc(t('rd_smaller'))}" onclick="rdSize(-1)">A−</button><button class="g sm" aria-label="${esc(t('rd_bigger'))}" onclick="rdSize(1)">A+</button></span></div>
-    <div class="list-card">${opt(r.night,t('rv_night'),'',"rdToggleNightSet()",'switch')}${opt(r.simMark,t('sim_mark_set'),t('sim_mark_sub'),"rdToggleSimMark()",'switch')}${opt(r.wordAudio===true,t('wa_set'),t('wa_set_sub'),"rdToggleOpt('wordAudio')",'switch')}${opt(r.tapWord,t('wa_tap_set'),t('wa_tap_sub'),"rdToggleOpt('tapWord')",'switch')}</div>
+    <div class="list-card">${opt(r.night,t('rv_night'),'',"rdToggleNightSet()",'switch')}${'wakeLock' in navigator?opt(wkOn(),t('rds_awake'),t('rds_awake_sub'),'wkToggle()','switch'):''}${opt(r.simMark,t('sim_mark_set'),t('sim_mark_sub'),"rdToggleSimMark()",'switch')}${opt(r.wordAudio===true,t('wa_set'),t('wa_set_sub'),"rdToggleOpt('wordAudio')",'switch')}${opt(r.tapWord,t('wa_tap_set'),t('wa_tap_sub'),"rdToggleOpt('tapWord')",'switch')}</div>
     <div class="row" style="justify-content:flex-end;margin-top:6px"><button class="sm" onclick="closeModal()">${esc(t('rv_done'))}</button></div>`,t('rv_set_title'));
 }
 function rdAfterSetting(){rdSave();rdPaint();openReaderSettingsKeep()}

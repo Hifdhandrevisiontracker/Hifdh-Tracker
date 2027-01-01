@@ -163,12 +163,13 @@ function rdState(){
     fit:S.fit==='fill'?'fill':'cmf',
     simMark:S.simMark!==false,
     wordAudio:S.wordAudio===true,tapWord:Boolean(S.tapWord),
+    awake:S.awake!==false, back:S.back&&S.back.p>=1&&S.back.p<=604?{p:+S.back.p,n:+S.back.n||0}:null,
     test:false, shown:new Set(), hint:new Set(),
     sel:null, selTo:null, wsel:null, focus:null, ui:false, errs:{}
   };
   return RD;
 }
-function rdSave(){const r=rdState();sv('hifdh_reader2',{page:r.page,script:r.fbFrom||r.script,view:r.view,trs:r.trs,size:r.size,night:r.night,turn:r.turn,fit:r.fit,simMark:r.simMark,wordAudio:r.wordAudio,tapWord:r.tapWord})}
+function rdSave(){const r=rdState();sv('hifdh_reader2',{page:r.page,script:r.fbFrom||r.script,view:r.view,trs:r.trs,size:r.size,night:r.night,turn:r.turn,fit:r.fit,simMark:r.simMark,wordAudio:r.wordAudio,tapWord:r.tapWord,awake:r.awake,back:r.back})}
 
 /* The script used for flowing text (everything except the exact Mushaf pages) */
 const flowScript=r=>r.script==='dk'?'ar':r.script;
@@ -250,7 +251,9 @@ function searchQuran(query){
 let RD_RET=null,RD_OPENING=false;
 function openReader(p,focus){
   const r=rdState();
+  const was=r.page;
   if(p)r.page=Math.min(604,Math.max(1,Number(p)||1));
+  if(TAB==='quran')rbJump(was,r.page);  // a jump inside the Mushaf: offer the way back
   r.focus=(typeof focus==='number')?focus:null;
   r.sel=r.focus;r.wsel=null;r.shown=new Set();r.hint=new Set();
   rdSave();

@@ -133,12 +133,12 @@ async function adStart(id,list){
   if(adSet().wifi&&!(adConn()&&adConn().type)&&bytes>60e6)msg+=(msg?'\n\n':'')+t('ad_wifi_ask');
   if(msg&&!confirm(msg))return;
   try{if(navigator.storage&&navigator.storage.persist)navigator.storage.persist()}catch(_){}
-  const same=DL.rec===id&&DL.q.length;
+  const same=DL.rec===id&&DL.q.length,going=same&&DL.state==='run';   // already downloading: just join the queue
   DL.rec=id;
   DL.q=same?[...new Set(DL.q.concat(todo))]:todo.slice();
   DL.state='run';DL.err=null;DL.doneBytes=same?DL.doneBytes:0;
   DL.totalBytes=DL.doneBytes+DL.q.reduce((a,s)=>a+adSurahSize(rec,s),0);
-  adQSave();adLoop();adRender(true);
+  adQSave();if(!going)adLoop();adRender(true);
 }
 async function adLoop(){
   const me=++DL.run,rec=auRecById(DL.rec);
@@ -210,7 +210,7 @@ async function adVerify(id){
       if(!(await cache.match(url))){adUnmark(id,s);changed=true}
     }
   }catch(e){}
-  if(changed&&AD_OPEN&&AD_VIEW===id)adRender(true);
+  if(changed){if(typeof rtDlSync==='function')rtDlSync();if(AD_OPEN&&AD_VIEW===id)adRender(true)}
 }
 const adErrText=()=>({wifi:'ad_err_wifi',offline:'ad_err_offline',net:'ad_err_net',size:'ad_err_size',interrupted:'ad_err_int',user:'ad_paused'}[DL.err]||'ad_paused');
 
@@ -234,6 +234,7 @@ function adProgHtml(rec){
 let AD_LAST=0;
 function adUiTick(){                              // light update while bytes arrive (no full redraw)
   const now=Date.now();if(now-AD_LAST<350)return;AD_LAST=now;
+  if(typeof rtDlSync==='function')rtDlSync();
   if(!AD_OPEN)return;
   const p=document.getElementById('adProg');
   const rec=auRecById(DL.rec);
@@ -265,6 +266,7 @@ function adToggleSet(k){
   adRender(true);
 }
 function adRender(keep){
+  if(typeof rtDlSync==='function')rtDlSync();
   if(!AD_OPEN)return;
   const body=document.getElementById('adBody'),y=(keep&&body)?body.scrollTop:0;
   const set=adSet();

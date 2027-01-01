@@ -494,5 +494,26 @@ Object.assign(I18N.en,{
   rs_soon:'Coming in a next update, In Shaa Allah.',
   rs_tab_tr:'Translation',
   rs_tab_tafsir:'Tafsir',
-  rs_tab_gram:'Grammar'
+  rs_tab_gram:'Grammar',
+  /* reading tools, white look */
+  ad_btn_ok:'Saved',
+  ad_btn_l:'Download {s}',
+  ad_btn_ok_l:'{s} is saved. Tap to delete it',
+  ad_btn_run_l:'Downloading {s}: {p}%',
+  ad_pick:'Which surah?',
+  ad_all_recs:'All reciters and downloads',
+  rd_back_to:'Back to page {p}',
+  rds_awake:'Keep the screen on',
+  rds_awake_sub:'While you read or listen. It rests after 10 minutes without a touch or a recitation.',
+  sl_title:'Sleep timer',
+  sl_off:'Off',
+  sl_min:'{n} min',
+  sl_end:'End of surah',
+  sl_left:'{n} min left',
+  sl_done:'Sleep timer: the recitation has stopped',
+  of_title:'No internet',
+  of_title_err:'This recitation could not be played',
+  of_sub:'{s} by {r} could not be reached. It is saved on this phone with:',
+  set_theme_ivory:'Ivory',
+  set_theme_white:'White'
 });

@@ -38,7 +38,7 @@ function rSettings(s){
   const aiStatus=s.aiKey?(aiKeyOk(s.aiKey)?t('ai_status_set'):t('ai_status_bad')):t('ai_status_off');
   const langMeta=LANGS.find(l=>l.code===LANG)||LANGS[0];
   const langNow=langMeta.native+(LANG==='uz'&&s.uzOld?' · '+t('set_uz_old_short'):'');
-  const lookNow=[t(s.theme==='dark'?'set_theme_dark':(s.theme==='light'?'set_theme_light':'set_theme_auto')),t('sz_'+uiSizeKey(s.uiScale))].join(' · ');
+  const lookNow=[t(s.theme==='dark'?'set_theme_dark':(s.theme==='light'?(s.paper==='white'?'set_theme_white':'set_theme_ivory'):'set_theme_auto')),t('sz_'+uiSizeKey(s.uiScale))].join(' · ');
   const syncLabel=u?(CLOUD_STATE.status==='synced'?t('pr_synced',{time:CLOUD_STATE.lastSync}):(CLOUD_STATE.status==='syncing'?t('pr_syncing'):(CLOUD_STATE.status==='error'?t('pr_sync_error'):t('pr_connected')))):t('pr_offline');
 
   setHdr(`<div class="top-bar"><div class="mark-row"><h1>${esc(t('nav_profile'))}</h1></div></div>`);
@@ -256,14 +256,14 @@ function rAppearancePage(s){
       </div>
       <div class="list-row static" style="display:block;padding-top:0">
         <div class="switch-pill" role="radiogroup" aria-label="${esc(t('pr_theme'))}" style="width:100%;display:flex">
-          ${['light','dark','system'].map(th=>`<span role="radio" tabindex="0" style="flex:1;text-align:center" aria-checked="${s.theme===th}" class="${s.theme===th?'on':''}" onclick="setThemeMode('${th}')" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();setThemeMode('${th}')}">${esc(t(th==='system'?'set_theme_auto':'set_theme_'+th))}</span>`).join('')}
+          ${[['ivory',s.theme==='light'&&s.paper!=='white'],['white',s.theme==='light'&&s.paper==='white'],['dark',s.theme==='dark'],['auto',s.theme==='system']].map(([k,on])=>{const v=k==='auto'?'system':k;return `<span role="radio" tabindex="0" style="flex:1;text-align:center" aria-checked="${on}" class="${on?'on':''}" onclick="setThemeMode('${v}')" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();setThemeMode('${v}')}">${esc(t('set_theme_'+k))}</span>`}).join('')}
         </div>
       </div>
     </div>
     <div class="list-card">
       <div class="list-row static"><div class="list-body"><div class="list-title">${esc(t('pl_title'))}</div><div class="list-sub">${esc(t('pl_sub'))}</div></div></div>
       <div class="th-tiles" role="radiogroup" aria-label="${esc(t('pl_title'))}">${THEMES.map(([k,l1,a1,d1,a2,lab])=>`<button type="button" role="radio" aria-checked="${s.color===k}" class="th-tile${s.color===k?' on':''}" onclick="setColor('${k}')">
-        <span class="th-prev"><i style="background:${l1}"><b style="background:${a1}"></b></i><i style="background:${d1}"><b style="background:${a2}"></b></i></span>${esc(t(lab))}</button>`).join('')}</div>
+        <span class="th-prev"><i style="background:${s.paper==='white'?'#ffffff':l1}"><b style="background:${a1}"></b></i><i style="background:${d1}"><b style="background:${a2}"></b></i></span>${esc(t(lab))}</button>`).join('')}</div>
     </div>
     <div class="list-card">
       <div class="list-row static" style="display:block">
