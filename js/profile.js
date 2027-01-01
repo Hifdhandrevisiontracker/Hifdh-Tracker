@@ -101,7 +101,7 @@ function rSettings(s){
 function rPlanPage(){
   subHeader(t('pp_title'),t('pp_tag'));
   $('app').innerHTML=planForm('settings')+`
-    <button type="button" class="list-row card" style="margin-top:14px;width:100%" onclick="setTab('methods')"><span class="rv-ico" aria-hidden="true">📚</span><span class="list-body"><span class="list-title">${esc(H().methods_title)}</span><span class="list-sub">${esc(H().methods_tag)}</span></span><span class="chev">›</span></button>`;
+    <button type="button" class="list-row card" style="margin-top:14px;width:100%" onclick="setTab('methods')"><span class="rv-ico" aria-hidden="true">${gi('lib')}</span><span class="list-body"><span class="list-title">${esc(H().methods_title)}</span><span class="list-sub">${esc(H().methods_tag)}</span></span><span class="chev">›</span></button>`;
 }
 
 function rProfileEdit(s){
@@ -164,8 +164,8 @@ function rBackupPage(s){
       <button class="sm" style="flex:1" onclick="if(call('addPages',$('ad').value))toast(t('bk_pages_added'))">${esc(t('bk_add_btn'))}</button>
     </div>
     <div class="two" style="margin-top:12px">
-      <button class="g sm" onclick="enableReminder()">🔔 ${esc(t('bk_test_notif'))}</button>
-      <button class="g sm" onclick="sendEmailSummary()">✉️ ${esc(t('bk_email'))}</button>
+      <button class="g sm" onclick="enableReminder()">${gi('bell')} ${esc(t('bk_test_notif'))}</button>
+      <button class="g sm" onclick="sendEmailSummary()">${gi('mail')} ${esc(t('bk_email'))}</button>
     </div>
   </div>
   <div class="card danger-card">
@@ -181,11 +181,11 @@ function rPrivacyPage(){
   $('app').innerHTML=`<div class="card">
     <h2>${esc(t('pv_where'))}</h2>
     <ul class="pv-list">
-      <li><b>📱 ${esc(t('pv_phone'))}</b> — ${esc(t('pv_phone_desc'))}</li>
-      <li><b>☁️ ${esc(t('pv_cloud'))}</b> — ${esc(t('pv_cloud_desc'))}</li>
-      <li><b>👥 ${esc(t('pv_shared'))}</b> — ${esc(t('pv_shared_desc'))}</li>
+      <li><b>${gi('phone')} ${esc(t('pv_phone'))}</b> — ${esc(t('pv_phone_desc'))}</li>
+      <li><b>${gi('cloud')} ${esc(t('pv_cloud'))}</b> — ${esc(t('pv_cloud_desc'))}</li>
+      <li><b>${gi('users')} ${esc(t('pv_shared'))}</b> — ${esc(t('pv_shared_desc'))}</li>
     </ul>
-    <a class="btn-link" href="./delete-account.html" target="_blank" rel="noopener noreferrer">📄 ${esc(t('pv_full_policy'))} ↗</a>
+    <a class="btn-link" href="./delete-account.html" target="_blank" rel="noopener noreferrer">${gi('file')} ${esc(t('pv_full_policy'))} ↗</a>
   </div>
   ${u?`<div class="card">
     <h2>${esc(t('pv_delete_title'))}</h2>
@@ -197,9 +197,9 @@ function rPrivacyPage(){
     </div>
   </div>`:''}
   <div class="tg-banner">
-    <div style="font-size:1rem;font-weight:800">📢 ${esc(t('pv_support'))}</div>
+    <div style="font-size:1rem;font-weight:800">${gi('bell')} ${esc(t('pv_support'))}</div>
     <div style="font-size:.84rem;opacity:.92;margin-top:4px">${esc(t('pv_support_desc'))}</div>
-    <div><a href="https://t.me/MyCompanionApp" target="_blank" rel="noopener noreferrer">🚀 ${esc(t('pv_channel'))}</a></div>
+    <div><a href="https://t.me/MyCompanionApp" target="_blank" rel="noopener noreferrer">${gi('send')} ${esc(t('pv_channel'))}</a></div>
   </div>`;
 }
 
@@ -223,12 +223,12 @@ function rAboutPage(){
       <li><b>${esc(t('ab_tikrar'))}</b> — <a href="https://www.tikrar.net" target="_blank" rel="noopener noreferrer">tikrar.net ↗</a></li>
     </ul>
     <div class="mu" style="margin-top:8px">${esc(t('ab_free'))}</div>
-    <button class="g sm" style="margin-top:10px" onclick="setTab('credits')">🤝 ${esc(H().credits_title)} ›</button>
+    <button class="g sm" style="margin-top:10px" onclick="setTab('credits')">${gi('users')} ${esc(H().credits_title)} ›</button>
   </div>
   <div class="tg-banner">
-    <div style="font-size:1rem;font-weight:800">📢 ${esc(t('pv_support'))}</div>
+    <div style="font-size:1rem;font-weight:800">${gi('bell')} ${esc(t('pv_support'))}</div>
     <div style="font-size:.84rem;opacity:.92;margin-top:4px">${esc(t('pv_support_desc'))}</div>
-    <div><a href="https://t.me/MyCompanionApp" target="_blank" rel="noopener noreferrer">🚀 ${esc(t('pv_channel'))}</a></div>
+    <div><a href="https://t.me/MyCompanionApp" target="_blank" rel="noopener noreferrer">${gi('send')} ${esc(t('pv_channel'))}</a></div>
   </div>`;
 }
 

@@ -3,18 +3,15 @@
    ========================================================================== */
 
 /* ------------------------------ Shared bits ------------------------------ */
+/* Today's progress, drawn along the outline of the star; it fills when everything is done. */
 function heroRing(done,total){
-  const r=26, circ=2*Math.PI*r;
-  const pct=total>0?(done/total):0;
-  return `<div class="ring-wrap" role="img" aria-label="${esc(t('td_ring',{d:done,n:total}))}">
-    <svg class="ring-svg" viewBox="0 0 64 64">
-      <circle class="ring-bg" cx="32" cy="32" r="${r}"></circle>
-      <circle class="ring-fg" cx="32" cy="32" r="${r}" stroke-dasharray="${circ.toFixed(1)}" stroke-dashoffset="${(circ*(1-pct)).toFixed(1)}"></circle>
-    </svg>
+  const pct=total>0?Math.min(1,done/total):0,d=khatamPath(32,29);
+  return `<div class="ring-wrap${pct>=1?' full':''}" role="img" aria-label="${esc(t('td_ring',{d:done,n:total}))}">
+    <svg class="ring-svg" viewBox="0 0 64 64"><path class="ring-bg" d="${d}"/><path class="ring-fg" pathLength="100" stroke-dasharray="100" stroke-dashoffset="${(100-pct*100).toFixed(1)}"${pct?'':' style="opacity:0"'} d="${d}"/></svg>
     <span class="ring-txt">${done}/${total}</span>
   </div>`;
 }
-const mushafPill=p=>`<button type="button" class="pl c0 pl-btn" onclick="event.stopPropagation();openReader(${Math.min(604,Math.max(1,Number(p)||1))})">📖 ${esc(t('td_mushaf'))}</button>`;
+const mushafPill=p=>`<button type="button" class="pl c0 pl-btn" onclick="event.stopPropagation();openReader(${Math.min(604,Math.max(1,Number(p)||1))})">${gi('book')} ${esc(t('td_mushaf'))}</button>`;
 const softPill=txt=>`<span class="pl soft">${esc(txt)}</span>`;
 
 /* ---------------------------------- Today -------------------------------- */
@@ -77,8 +74,8 @@ function todayTasks(s,day){
 function rTilawahHome(s){
   const r=rdState(),p=r.page||1,names=rdSurahsOn(p).map(x=>surahName(x-1)).join(' · ');
   setHdr(`<div class="row">
-    <h1 class="brand">My <em>Companion</em></h1>
-    <span class="hdr-pills"><button class="th-pill" role="switch" aria-checked="${themeIsDark()}" aria-label="${esc(t('th_toggle'))}" onclick="quickTheme()"><span class="${themeIsDark()?'':'on'}" aria-hidden="true">☀️</span><span class="${themeIsDark()?'on':''}" aria-hidden="true">🌙</span></button></span>
+    <h1 class="brand" dir="ltr">My <em>Companion</em></h1>
+    <span class="hdr-pills"><button class="th-pill" role="switch" aria-checked="${themeIsDark()}" aria-label="${esc(t('th_toggle'))}" onclick="quickTheme()"><span class="${themeIsDark()?'':'on'}" aria-hidden="true">${gi('sun')}</span><span class="${themeIsDark()?'on':''}" aria-hidden="true">${gi('moon')}</span></button></span>
   </div>`);
   const pct=Math.round(p/604*100);
   const bms=bmLoad().slice(0,3);
@@ -91,12 +88,12 @@ function rTilawahHome(s){
       </div>
       ${heroRing(p,604).replace(/aria-label="[^"]*"/,`aria-label="${esc(t('tw_ring',{p:pct}))}"`).replace(/>\s*\d+\/604\s*</,'>'+pct+'%<')}
     </div>
-    <button class="bigbtn" onclick="openReader(${p})">📖 ${esc(t('tw_read_now'))}</button>
+    <button class="bigbtn" onclick="openReader(${p})">${gi('book')} ${esc(t('tw_read_now'))}</button>
     <div class="tl-grid">
-      ${tile("openReader("+p+");setTimeout(()=>openReaderGoto('surah'),60)",'🧭',t('tw_goto'),t('tw_goto_sub'))}
-      ${tile("openReader("+p+");setTimeout(()=>auOpenPanel(),60)",'🎧',t('tw_listen'),t('tw_listen_sub'))}
-      ${tile("openReader("+p+");setTimeout(()=>openReaderGoto('bm'),60)",'🔖',t('gt_tab_bm'),tn('tw_bm_n',bmLoad().length))}
-      ${tile("setTab('tasbih')",'📿',t('tw_tasbih'),t('tw_tasbih_sub'))}
+      ${tile("openReader("+p+");setTimeout(()=>openReaderGoto('surah'),60)",gi('compass'),t('tw_goto'),t('tw_goto_sub'))}
+      ${tile("openReader("+p+");setTimeout(()=>auOpenPanel(),60)",gi('headphones'),t('tw_listen'),t('tw_listen_sub'))}
+      ${tile("openReader("+p+");setTimeout(()=>openReaderGoto('bm'),60)",gi('mark'),t('gt_tab_bm'),tn('tw_bm_n',bmLoad().length))}
+      ${tile("setTab('tasbih')",gi('tasbih'),t('tw_tasbih'),t('tw_tasbih_sub'))}
     </div>
     ${bms.length?`<div class="sec-lbl">${esc(t('tw_recent_bm'))}</div><div class="list-card">${bms.map(x=>{const ref=Number.isInteger(x.to)?rdRangeRef(x.i,x.to).replace(' · ',' '):(()=>{const [a,b]=ayahRef(x.i);return surahName(a-1)+' '+a+':'+b})();const [a,b]=ayahRef(x.i);return `<button type="button" class="list-row" onclick="openReader(${pageOfAyah(a,b)},${x.i})"><span class="list-body"><span class="list-title">${esc(ref)}</span><span class="list-sub">${esc(t('rd_page_n',{p:pageOfAyah(a,b)}))}</span></span><span class="chev">›</span></button>`}).join('')}</div>`:''}
     <div class="card tl-switch"><div class="mu">${esc(t('tw_want_hifdh'))}</div><button class="g sm" onclick="openModeSheet()">${esc(t('tw_mode'))}</button></div>`;
@@ -115,10 +112,10 @@ function rToday(s,st,day){
   const streakTxt=tn('td_streak',st.streak);
 
   setHdr(`<div class="row">
-    <h1 class="brand">My <em>Companion</em></h1>
+    <h1 class="brand" dir="ltr">My <em>Companion</em></h1>
     <span class="hdr-pills">
-      <button class="th-pill" role="switch" aria-checked="${themeIsDark()}" aria-label="${esc(t('th_toggle'))}" onclick="quickTheme()"><span class="${themeIsDark()?'':'on'}" aria-hidden="true">☀️</span><span class="${themeIsDark()?'on':''}" aria-hidden="true">🌙</span></button>
-      <button class="streak-pill" onclick="setTab('journey')" aria-label="${esc(streakTxt)}">🔥 ${esc(streakTxt)}</button>
+      <button class="th-pill" role="switch" aria-checked="${themeIsDark()}" aria-label="${esc(t('th_toggle'))}" onclick="quickTheme()"><span class="${themeIsDark()?'':'on'}" aria-hidden="true">${gi('sun')}</span><span class="${themeIsDark()?'on':''}" aria-hidden="true">${gi('moon')}</span></button>
+      <button class="streak-pill" onclick="setTab('journey')" aria-label="${esc(streakTxt)}">${gi('flame')} ${esc(streakTxt)}</button>
     </span>
   </div>`);
 
@@ -128,23 +125,23 @@ function rToday(s,st,day){
       <div class="hero-title">${esc(t('surah_one',{name:surahOf(activePage)}))}</div>
       <div class="hero-sub">${esc(t('juz_n',{n:juzOf(activePage)}))} · ${esc(t('hizb_n',{n:hzLast(activePage)}))}${s.name?' · '+esc(s.name):''}</div>
     </div>
-    ${day.rest?'<div class="ring-wrap rest-ring">🌿</div>':heroRing(doneCount,totalCount)}
+    ${day.rest?`<div class="ring-wrap rest-ring">${gi('leaf')}</div>`:heroRing(doneCount,totalCount)}
   </div>`;
 
   // Streak nudge: today not finished yet but a streak is running
-  if(!day.rest&&!st.doneToday&&st.streak>0&&totalCount>0)h+=`<div class="streak-nudge">🔥 ${esc(t('td_keep_streak',{n:st.streak}))}</div>`;
+  if(!day.rest&&!st.doneToday&&st.streak>0&&totalCount>0)h+=`<div class="streak-nudge">${gi('flame')} ${esc(t('td_keep_streak',{n:st.streak,m:st.streak+1}))}</div>`;
 
   h+=`<div class="row sec-row"><div class="sec-lbl" style="margin:0">${esc(t('td_plan'))}</div>
-    <button class="g sm" onclick="openTodayEditor()">✏️ ${esc(t('td_edit'))}</button></div>`;
+    <button class="g sm" onclick="openTodayEditor()">${gi('edit')} ${esc(t('td_edit'))}</button></div>`;
   h+=tipCard('today',[t('tip_today'),t('tip_terms')]);
 
   if(day.rest){
-    h+=`<div class="card rest-card"><div class="rest-ico">🌿</div><b>${esc(t('rest_title'))}</b>
+    h+=`<div class="card rest-card"><div class="rest-ico">${gi('leaf')}</div><b>${esc(t('rest_title'))}</b>
       <div class="mu">${esc(day.manualRest?t('td_rest_body_manual'):t('rest_body'))}</div>
       ${day.manualRest?`<button class="g sm" style="margin-top:12px" onclick="call('setRestToday',false)">${esc(t('td_rest_undo'))}</button>`:''}
     </div>`;
   }else if(!tasks.length){
-    h+=`<div class="card empty-card"><div class="rest-ico">📋</div><div class="mu" style="margin-bottom:12px">${esc(t('td_empty'))}</div>
+    h+=`<div class="card empty-card"><div class="rest-ico">${gi('clip')}</div><div class="mu" style="margin-bottom:12px">${esc(t('td_empty'))}</div>
       <button class="sm" onclick="setTab('plan')">${esc(t('td_open_plan'))}</button></div>`;
   }else{
     h+=tasks.map(x=>{
@@ -156,7 +153,7 @@ function rToday(s,st,day){
           <div class="tsub mu">${esc(x.sub)}</div>
           ${x.pills?`<div class="pills">${x.pills}</div>`:''}
         </div>
-        <div class="chk" aria-hidden="true">${done?'✓':''}</div>
+        <div class="chk" aria-hidden="true">${done?gi('check'):''}</div>
       </div>`;
     }).join('');
   }
@@ -170,7 +167,7 @@ function rToday(s,st,day){
 
   if(!day.rest&&(day.u||[]).length){
     h+=`<div class="row" style="margin:4px 4px 12px">
-      <span class="all-done">${isFull?'✅ '+esc(t('td_all_done')):''}</span>
+      <span class="all-done">${isFull?esc(t('td_all_done')):''}</span>
       <button class="g sm" onclick="tickTask('${day.u[day.u.length-1]}')">↩ ${esc(t('td_undo'))}</button>
     </div>`;
   }
@@ -182,7 +179,7 @@ function tickTask(key){
   const wasDone=(()=>{try{const d=D.day,k=String(key);const tk=k==='n'?d.n:(k==='sb'?d.sb:(k[0]==='x'?d.x[+k.slice(1)]:d.r[+k.slice(1)]));return tk&&tk.done}catch(e){return false}})();
   if(call('tick',key)){
     if(navigator.vibrate)navigator.vibrate(wasDone?8:18);
-    if(!wasDone&&D&&D.stats&&D.stats.doneToday&&!(D.celebrate))toast('✅ '+t('td_all_done'),3000);
+    if(!wasDone&&D&&D.stats&&D.stats.doneToday&&!D.celebrate)showCelebration(t('win_t'),t('win_b'),String(D.stats.streak),t('st_streak'));
   }
 }
 
@@ -209,7 +206,7 @@ function openTodayEditor(){
         <button class="g sm" ${x.task.done&&!x.task.skip?'disabled':''} onclick="todayEdit('skipTask','${x.key}')">${esc(x.task.skip?t('td_unskip'):t('td_skip'))}</button></div>`).join('')}</div>`:''}
 
       <div class="two" style="margin-top:16px">
-        <button class="g" onclick="todayEdit('setRestToday',${day.rest?'false':'true'})">🌿 ${esc(day.rest?t('td_rest_undo'):t('td_rest_today'))}</button>
+        <button class="g" onclick="todayEdit('setRestToday',${day.rest?'false':'true'})">${gi('leaf')} ${esc(day.rest?t('td_rest_undo'):t('td_rest_today'))}</button>
         <button class="g" onclick="confirmResetToday()">↺ ${esc(t('td_reset'))}</button>
       </div>
     </div>
@@ -236,9 +233,6 @@ const CHC={strong:'s',weak:'w',part:'p',none:''};
 const chipLabel=st=>({strong:t('st_chip_strong'),weak:t('st_chip_weak'),part:t('st_chip_part'),none:t('st_chip_add')}[st]);
 
 function strengthCard(s){
-  const all=pstCount(s,1,TOTAL);
-  const hasReal=all.g+all.w>0;
-  const sPct=Math.round(all.g/TOTAL*100), wPct=Math.round(all.w/TOTAL*100), nyPct=Math.max(0,100-sPct-wPct);
   let tiles='';
   for(let j=1;j<=30;j++){
     const c=pstCount(s,JUZ_START[j],juzEnd(j));
@@ -272,12 +266,6 @@ function strengthCard(s){
     </div>`;
   }
   return `<div class="card">
-    <div class="row"><h2 style="margin:0">${esc(t('st_strength'))}</h2><span class="pill">${esc(t('st_pages_of',{n:all.g+all.w}))}</span></div>
-    <div class="sbar" style="margin:12px 0 10px">${stkInner(all.g,all.w,TOTAL)}</div>
-    <div class="legend"><span><i class="lg-strong"></i>${esc(t('st_strong'))} ${sPct}%</span><span><i class="lg-weak"></i>${esc(t('st_weak'))} ${wPct}%</span><span><i class="lg-none"></i>${esc(t('st_notyet'))} ${nyPct}%</span></div>
-    ${hasReal?'':`<div class="ai-status ok" style="margin-top:12px">${esc(t('st_empty_map'))}</div>`}
-  </div>
-  <div class="card">
     <div class="row"><h2 style="margin:0">${esc(t('st_map'))}</h2></div>
     <div class="juz30-grid">${tiles}</div>
     <div class="legend" style="margin-top:12px"><span><i class="lg-strong"></i>${esc(t('st_lg_strong'))}</span><span><i class="lg-weak"></i>${esc(t('st_lg_weak'))}</span><span><i class="lg-part"></i>${esc(t('st_lg_part'))}</span></div>
@@ -289,19 +277,21 @@ function strengthCard(s){
 function rStats(s,st){
   setHdr(`<h1 class="brand">${esc(t('st_title'))}</h1><div class="tagline">${esc(t('st_tag'))}</div>`);
   const mem=memCount(s), pct=Math.round(mem/TOTAL*100), juzDone=completedJuzCount(s);
-  const tile=(ico,val,lbl)=>`<div class="stat-tile"><div class="stat-ico">${ico}</div><div class="stat-val">${esc(val)}</div><div class="stat-lbl">${esc(lbl)}</div></div>`;
-  const tiles=`<div class="stat-grid">
-    ${tile('📖',String(mem),t('st_pages'))}
-    ${tile('🏔️',`${juzDone}/30`,t('st_juz'))}
-    ${tile('🔥',tn('td_streak',st.streak),t('st_streak'))}
-    ${tile('🏆',tn('td_streak',st.best||0),t('st_best'))}
-  </div>`;
+  // What the number means, in one plain sentence
+  const all=pstCount(s,1,TOTAL),nj=juzOf(nextSeqPage(s)),nc=pstCount(s,JUZ_START[nj],juzEnd(nj));
+  const say=!mem?t('st_say_none'):mem>=TOTAL&&!all.w?t('st_say_all'):all.w?t('st_say_weak',{n:all.w}):t('st_say_next',{j:nj,p:Math.max(1,nc.n-nc.g-nc.w)});
+  const tiles=`<section class="st-hero">
+    ${khatamStar(s,{big:String(mem),small:t('st_hero_lbl'),label:t('st_memorized',{n:mem})+' · '+t('st_juz')+': '+juzDone+'/30'})}
+    <p class="st-say">${esc(say)}</p>
+    <div class="legend"><span><i class="lg-strong"></i>${esc(t('st_strong'))} ${all.g}</span><span><i class="lg-weak"></i>${esc(t('st_weak'))} ${all.w}</span><span><i class="lg-none"></i>${esc(t('st_notyet'))} ${TOTAL-mem}</span></div>
+    <dl class="st-facts"><div><dt>${esc(t('st_juz'))}</dt><dd>${juzDone}/30</dd></div><div><dt>${esc(t('st_streak'))}</dt><dd>${esc(tn('td_streak',st.streak))}</dd></div><div><dt>${esc(t('st_best'))}</dt><dd>${esc(tn('td_streak',st.best||0))}</dd></div></dl>
+  </section>`;
 
   // Ascension path
   const activeJuz=juzOf(nextSeqPage(s));
   const pathJuz=[];
   if(validOrder(s.order)==='fwd'){for(let j=30;j>=1;j--)pathJuz.push(j)}else{for(let j=1;j<=30;j++)pathJuz.push(j)}
-  let pathHtml=`<div class="summit-crown"><div class="summit-badge">👑</div>
+  let pathHtml=`<div class="summit-crown"><div class="summit-badge">${gi('star')}</div>
     <div style="font-weight:800;font-size:.98rem">${esc(t('st_summit'))}</div>
     <div class="mu">${LANG==='ar'?'«اقرأ وارتقِ ورتّل كما كنت ترتّل في الدنيا، فإنّ منزلتك عند آخر آية تقرؤها»':esc(t('st_summit_quote'))}</div></div><div class="path-container">`;
   pathJuz.forEach((j,idx)=>{
@@ -324,7 +314,7 @@ function rStats(s,st){
       <div class="legend strip-legend">${lg(2,'st_lg_done')}${lg(1,'st_lg_started')}${lg(3,'rest_title')}${lg(0,'st_lg_missed')}</div>
     </div>
     <details class="card">
-      <summary>🏔️ ${esc(t('st_path',{d:juzDone,p:pct}))}</summary>
+      <summary>${esc(t('st_path',{d:juzDone,p:pct}))}</summary>
       <div class="row mu" style="margin-top:10px">
         <span>${esc(t('st_memorized',{n:mem}))}</span>
         <span>${st.eta?esc(t('st_eta',{date:fmt(st.eta)})):esc(t('st_all'))}</span>

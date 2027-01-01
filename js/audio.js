@@ -344,7 +344,7 @@ async function auOpenPanel(){
   const listen=rec&&rec.type==='listen';
   const dis=listen?' disabled':'';
   rdSheet(`${rdSheetHead(t('au_settings'))}
-    <button type="button" class="list-row" style="margin-top:12px" onclick="auOpenReciters()"><span class="rv-ico" aria-hidden="true">🎧</span><span class="list-body"><span class="list-title">${esc(t('au_reciter'))}</span><span class="list-sub">${esc(rec?auRecName(rec)+' · '+auStyleName(rec):'')}</span></span><span class="chev">›</span></button>
+    <button type="button" class="list-row" style="margin-top:12px" onclick="auOpenReciters()"><span class="rv-ico" aria-hidden="true">${gi('headphones')}</span><span class="list-body"><span class="list-title">${esc(t('au_reciter'))}</span><span class="list-sub">${esc(rec?auRecName(rec)+' · '+auStyleName(rec):'')}</span></span><span class="chev">›</span></button>
     ${listen?`<div class="mu" style="margin:10px 2px;font-size:.84rem">${esc(t('au_listen_note'))}</div>`:''}
     <div class="au-grid">
       <div class="au-lbl">${esc(t('au_from'))}</div>

@@ -374,12 +374,12 @@ function askFirstSyncChoice(){
     if(!root){root=document.createElement('div');root.id='syncChoiceRoot';document.body.appendChild(root)}
     root.innerHTML=`<div class="modal-bg" style="z-index:110">
       <div class="modal-card" onclick="event.stopPropagation()">
-        <div style="font-size:38px;margin-bottom:6px">☁️</div>
+        <div style="font-size:38px;margin-bottom:6px">${gi('cloud')}</div>
         <div style="font-size:18px;font-weight:800;color:var(--ac);margin-bottom:6px">${esc(t('sc_title'))}</div>
         <div class="mu" style="margin-bottom:14px">${esc(t('sc_desc'))}</div>
-        <button style="width:100%" onclick="window._syncChoice('merge')">✨ ${esc(t('sc_merge'))}</button>
-        <button class="g" style="width:100%;margin-top:8px" onclick="window._syncChoice('local')">📱 ${esc(t('sc_local'))}</button>
-        <button class="g" style="width:100%;margin-top:8px" onclick="window._syncChoice('cloud')">☁️ ${esc(t('sc_cloud'))}</button>
+        <button style="width:100%" onclick="window._syncChoice('merge')">${gi('spark')} ${esc(t('sc_merge'))}</button>
+        <button class="g" style="width:100%;margin-top:8px" onclick="window._syncChoice('local')">${gi('phone')} ${esc(t('sc_local'))}</button>
+        <button class="g" style="width:100%;margin-top:8px" onclick="window._syncChoice('cloud')">${gi('cloud')} ${esc(t('sc_cloud'))}</button>
       </div>
     </div>`;
     window._syncChoice=choice=>{
@@ -945,7 +945,7 @@ function accountCardHtml(){
   const u=CLOUD_STATE.user;
   if(!u){
     return `<div class="card">
-      <div class="row"><h2 style="margin:0">☁️ ${esc(t('ac_title'))}</h2><span class="pill">${esc(t('ac_optional'))}</span></div>
+      <div class="row"><h2 style="margin:0">${gi('cloud')} ${esc(t('ac_title'))}</h2><span class="pill">${esc(t('ac_optional'))}</span></div>
       <div class="mu" style="margin:6px 0 10px">${esc(t('ac_desc'))}</div>
       ${CLOUD_STATE.error?`<div class="ai-status err" role="alert" style="margin-bottom:10px">${esc(CLOUD_STATE.error)}</div>`:''}
       <button style="width:100%" ${CLOUD_STATE.busy?'disabled':''} onclick="signInGoogle()">${esc(t('ac_google'))}</button>
@@ -953,7 +953,7 @@ function accountCardHtml(){
       <input type="email" id="authEmail" aria-label="${esc(t('ac_email'))}" autocomplete="email" autocapitalize="off" autocorrect="off" spellcheck="false" placeholder="${esc(t('ac_email'))}" value="${esc(AUTH_FORM.email)}" oninput="AUTH_FORM.email=this.value">
       <div class="row" style="gap:6px;margin-top:8px">
         <input type="${AUTH_FORM.showPass?'text':'password'}" id="authPass" aria-label="${esc(t('ac_password'))}" autocomplete="current-password" autocapitalize="off" autocorrect="off" spellcheck="false" placeholder="${esc(t('ac_password'))}" value="${esc(AUTH_FORM.pass)}" oninput="AUTH_FORM.pass=this.value" style="flex:1">
-        <button type="button" class="g sm" onclick="toggleShowPass()" aria-label="${esc(t('ac_show_pass'))}">${AUTH_FORM.showPass?'🙈':'👁️'}</button>
+        <button type="button" class="g sm" onclick="toggleShowPass()" aria-label="${esc(t('ac_show_pass'))}">${AUTH_FORM.showPass?gi('eyeoff'):gi('eye')}</button>
       </div>
       <div class="two" style="margin-top:8px">
         <button class="g" ${CLOUD_STATE.busy?'disabled':''} onclick="signInEmail(false)">${esc(t('ac_sign_in'))}</button>
@@ -964,12 +964,12 @@ function accountCardHtml(){
   }
   const stLabel=CLOUD_STATE.status==='syncing'?t('pr_syncing'):(CLOUD_STATE.status==='synced'?t('pr_synced',{time:CLOUD_STATE.lastSync}):(CLOUD_STATE.status==='error'?t('pr_sync_error'):t('pr_connected')));
   return `<div class="card">
-    <div class="row"><h2 style="margin:0">☁️ ${esc(t('ac_active'))}</h2><span class="pill">${esc(stLabel)}</span></div>
+    <div class="row"><h2 style="margin:0">${gi('cloud')} ${esc(t('ac_active'))}</h2><span class="pill">${esc(stLabel)}</span></div>
     <div class="mu" style="margin:6px 0 10px">${esc(t('pv_signed_as',{who:u.email||u.name||''}))}${isAdminUser()?` · <span class="pill">${esc(t('pr_admin'))}</span>`:''}</div>
     <div class="mu" style="margin:-4px 0 10px;font-size:.78rem">${esc(t('pr_uid'))}: <code style="user-select:all">${esc(u.uid)}</code> <button class="linkbtn" style="min-height:0;padding:0 4px" onclick="copyMyUid()">${esc(t('pr_copy'))}</button></div>
     ${CLOUD_STATE.error?`<div class="ai-status err" role="alert" style="margin-bottom:10px">${esc(CLOUD_STATE.error)}</div>`:''}
     <div class="two">
-      <button ${CLOUD_STATE.busy?'disabled':''} onclick="runCloudSync('manual')">🔄 ${esc(t('pr_sync_now'))}</button>
+      <button ${CLOUD_STATE.busy?'disabled':''} onclick="runCloudSync('manual')">${gi('loop')} ${esc(t('pr_sync_now'))}</button>
       <button class="g" ${CLOUD_STATE.busy?'disabled':''} onclick="copyTextSafe(CLOUD_STATE.user.uid,t('pv_uid_copied'))">${esc(t('pv_copy_uid'))}</button>
     </div>
   </div>`;
@@ -978,7 +978,7 @@ function accountCardHtml(){
 function circleCardHtml(){
   if(!CLOUD_STATE.user){
     return `<div class="card empty-card">
-      <div class="rest-ico">🤝</div><h2>${esc(t('ci_title'))}</h2>
+      <div class="rest-ico">${gi('users')}</div><h2>${esc(t('ci_title'))}</h2>
       <div class="mu" style="margin:6px 0 12px">${esc(t('ci_signin_desc'))}</div>
       <button class="sm" onclick="setTab('settings')">${esc(t('ci_go_profile'))}</button>
     </div>`;
@@ -986,13 +986,13 @@ function circleCardHtml(){
   let nudgeBanner='';
   if(CLOUD_STATE.nudges&&CLOUD_STATE.nudges.length){
     nudgeBanner=CLOUD_STATE.nudges.map(n=>`<div class="media-box nudge-box">
-      <div class="row"><b>🔔 ${esc(t('ci_nudged_you',{name:n.fromName||t('ci_partner')}))}</b><button class="g sm" onclick="dismissNudge(${jsArg(n.id)})">${esc(t('ci_dismiss'))}</button></div>
+      <div class="row"><b>${gi('bell')} ${esc(t('ci_nudged_you',{name:n.fromName||t('ci_partner')}))}</b><button class="g sm" onclick="dismissNudge(${jsArg(n.id)})">${esc(t('ci_dismiss'))}</button></div>
       <div style="font-size:.86rem;margin-top:4px">${esc(t('ci_nudge_text'))}</div>
     </div>`).join('');
   }
   if(!CLOUD_STATE.circle){
     return `${nudgeBanner}<div class="card">
-      <div class="row"><h2 style="margin:0">🤝 ${esc(t('ci_title'))}</h2><span class="pill">${esc(t('ci_private'))}</span></div>
+      <div class="row"><h2 style="margin:0">${gi('users')} ${esc(t('ci_title'))}</h2><span class="pill">${esc(t('ci_private'))}</span></div>
       <div class="mu" style="margin:6px 0 12px">${esc(t('ci_desc'))}</div>
       <label class="f" style="margin-top:0" for="circleNameInp">${esc(t('ci_create_lbl'))}</label>
       <div class="row" style="gap:8px">
@@ -1013,7 +1013,7 @@ function circleCardHtml(){
     <div class="row">
       <div style="min-width:0"><h2 style="margin:0" dir="auto">${esc(CLOUD_STATE.circle.name)}</h2>
         <div class="mu">${esc(tn('ci_members',members.length))} · ${esc(t('ci_code'))}: <b dir="ltr">${esc(CLOUD_STATE.circle.id)}</b></div></div>
-      <button class="g sm" onclick="shareCircleCode()">📤 ${esc(t('lib_share'))}</button>
+      <button class="g sm" onclick="shareCircleCode()">${gi('share')} ${esc(t('lib_share'))}</button>
     </div>
     <div style="margin-top:12px">${members.map(([uid,mInfo])=>{
       const isMe=uid===CLOUD_STATE.user.uid;
@@ -1025,15 +1025,15 @@ function circleCardHtml(){
           <div class="member-av" aria-hidden="true">${esc(avText)}</div>
           <div style="min-width:0">
             <div><b dir="auto">${esc(mInfo.name||t('ci_member'))}</b>${isMe?` <span class="pill">${esc(t('ci_you'))}</span>`:''}</div>
-            <div class="mu">${esc(todayBadge)} · 🔥 ${esc(tn('td_streak',Number(mInfo.streak)||0))} · ${esc(t('st_active_n',{n:Number(mInfo.activeDays30)||0}))}</div>
+            <div class="mu">${esc(todayBadge)} · ${gi('flame')} ${esc(tn('td_streak',Number(mInfo.streak)||0))} · ${esc(t('st_active_n',{n:Number(mInfo.activeDays30)||0}))}</div>
             <div class="mu">${esc(t('juz_n',{n:(Number(mInfo.juz)||0)+'/30'}))} · ${esc(tn('amt_pages',Number(mInfo.pages)||0))}</div>
           </div>
         </div>
-        ${!isMe?`<button class="g sm" onclick="sendNudge(${jsArg(uid)},decodeURIComponent('${encAttr(mInfo.name||t('ci_partner'))}'))">👋 ${esc(t('ci_nudge'))}</button>`:''}
+        ${!isMe?`<button class="g sm" onclick="sendNudge(${jsArg(uid)},decodeURIComponent('${encAttr(mInfo.name||t('ci_partner'))}'))">${gi('bell')} ${esc(t('ci_nudge'))}</button>`:''}
       </div>`;
     }).join('')}</div>
     <div class="row" style="margin-top:12px;padding-top:10px;border-top:1px solid var(--bd)">
-      <button class="g sm" onclick="runCloudSync('manual')">🔄 ${esc(t('ci_refresh'))}</button>
+      <button class="g sm" onclick="runCloudSync('manual')">${gi('loop')} ${esc(t('ci_refresh'))}</button>
       <button class="g sm" style="color:var(--danger)" onclick="leaveCircleLocal()">${esc(t('ci_leave'))}</button>
     </div>
   </div>`;
@@ -1045,7 +1045,7 @@ function leaderboardCardHtml(s){
   const todayStr=T();
   const signedIn=Boolean(CLOUD_STATE.user);
   return `<div class="card">
-    <div class="row"><h2 style="margin:0">🔥 ${esc(t('lb_title'))}</h2><span class="pill">${esc(t('lb_activity_only'))}</span></div>
+    <div class="row"><h2 style="margin:0">${gi('flame')} ${esc(t('lb_title'))}</h2><span class="pill">${esc(t('lb_activity_only'))}</span></div>
     <div class="mu" style="margin:6px 0 10px">${esc(t('lb_desc'))}</div>
     <label class="row" style="justify-content:flex-start;gap:10px;margin-bottom:12px;cursor:pointer">
       <input type="checkbox" ${optedIn?'checked':''} ${signedIn?'':'disabled'} onchange="toggleLeaderboardOptIn(this.checked)">
@@ -1064,11 +1064,11 @@ function leaderboardCardHtml(s){
               <div class="mu">${esc(t('st_active_n',{n:Number(r.activeDays30)||0}))}${doneToday?' · '+esc(t('ci_done_today')):''}</div>
             </div>
           </div>
-          <span class="pill">🔥 ${esc(tn('td_streak',Number(r.streak)||0))}</span>
+          <span class="pill">${gi('flame')} ${esc(tn('td_streak',Number(r.streak)||0))}</span>
         </div>`;
       }).join(''):`<div class="mu">${esc(t('lb_empty'))}</div>`
     )}
-    ${signedIn?`<div style="margin-top:10px;text-align:end"><button class="g sm" onclick="runCloudSync('manual')">🔄 ${esc(t('ci_refresh'))}</button></div>`:''}
+    ${signedIn?`<div style="margin-top:10px;text-align:end"><button class="g sm" onclick="runCloudSync('manual')">${gi('loop')} ${esc(t('ci_refresh'))}</button></div>`:''}
   </div>`;
 }
 
@@ -1088,11 +1088,11 @@ function communityLessonsHtml(s){
         <input type="text" id="commLink" inputmode="url" placeholder="https://youtube.com/...">
         <label class="f">${esc(t('cl_content'))}</label>
         <div id="commEditor" class="rt-area" dir="auto" style="border-radius:12px" contenteditable="true" role="textbox" aria-multiline="true" placeholder="${esc(t('cl_content_ph'))}"></div>
-        <button class="bigbtn" onclick="publishCommunityLesson()">${adminHere?(COMMUNITY_EDIT_ID?'💾 '+esc(t('cl_update')):'🚀 '+esc(t('cl_publish'))):'📨 '+esc(t('cl_suggest_send'))}</button>
+        <button class="bigbtn" onclick="publishCommunityLesson()">${adminHere?(COMMUNITY_EDIT_ID?gi('check')+' '+esc(t('cl_update')):gi('send')+' '+esc(t('cl_publish'))):gi('send')+' '+esc(t('cl_suggest_send'))}</button>
       </div>`;
   h+=`<div class="card">
       <div class="row">
-        <div><b>${adminHere?'📢 '+esc(t('cl_admin')):'✍️ '+esc(t('cl_suggest'))}</b><div class="mu">${esc(adminHere?t('cl_admin_desc'):(signed?t('cl_suggest_desc'):t('cl_signin_suggest')))}</div></div>
+        <div><b>${adminHere?gi('bell')+' '+esc(t('cl_admin')):gi('edit')+' '+esc(t('cl_suggest'))}</b><div class="mu">${esc(adminHere?t('cl_admin_desc'):(signed?t('cl_suggest_desc'):t('cl_signin_suggest')))}</div></div>
         ${signed?`<button class="sm" onclick="${SHOW_COMM_COMPOSER?'closeCommunityComposer()':'openCommunityComposer()'}">${SHOW_COMM_COMPOSER?esc(t('btn_close')):'+ '+esc(adminHere?t('lib_new_lesson'):t('cl_suggest_btn'))}</button>`:''}
       </div>
       ${SHOW_COMM_COMPOSER?form:''}
@@ -1102,15 +1102,15 @@ function communityLessonsHtml(s){
     h+=`<div class="sec">${esc(adminHere?t('cl_pending_admin',{n:pend.length}):t('cl_pending_mine'))}</div>`+pend.map(n=>`<div class="card cl-pending">
       <div class="row"><span class="pill">${esc(fl(n.cat||'Lesson'))}</span><span class="mu">${esc(n.authorName||'')} · ${esc(fmtDate(tsDay(n.createdAt),{day:'numeric',month:'short'}))}</span></div>
       <h2 style="margin:6px 0" dir="auto">${esc(n.title)}</h2>
-      ${safeExternalUrl(n.link)?`<div style="margin:4px 0"><a href="${esc(safeExternalUrl(n.link))}" target="_blank" rel="noopener noreferrer" style="font-size:.86rem">🔗 ${esc(t('lib_open_link'))}</a></div>`:''}
+      ${safeExternalUrl(n.link)?`<div style="margin:4px 0"><a href="${esc(safeExternalUrl(n.link))}" target="_blank" rel="noopener noreferrer" style="font-size:.86rem">${gi('link')} ${esc(t('lib_open_link'))}</a></div>`:''}
       <div class="note-reader" dir="auto" style="font-size:.9rem;line-height:1.6;margin-top:6px;max-height:220px;overflow:auto">${sanitizeHtml(n.html||'')}</div>
       <div class="row" style="margin-top:10px;justify-content:flex-end;gap:6px">
         ${adminHere?`<button class="g sm" style="color:var(--danger)" onclick="rejectSuggestion(${jsArg(n.docId)})">✕ ${esc(t('cl_reject'))}</button><button class="sm" onclick="approveSuggestion(${jsArg(n.docId)})">✓ ${esc(t('cl_approve'))}</button>`
-          :`<span class="mu" style="flex:1">⏳ ${esc(t('cl_waiting'))}</span><button class="g sm" onclick="rejectSuggestion(${jsArg(n.docId)})">${esc(t('btn_delete'))}</button>`}
+          :`<span class="mu" style="flex:1">${gi('clock')} ${esc(t('cl_waiting'))}</span><button class="g sm" onclick="rejectSuggestion(${jsArg(n.docId)})">${esc(t('btn_delete'))}</button>`}
       </div></div>`).join('');
   }
   if(!list.length){
-    h+=`<div class="card empty-card"><div class="rest-ico">📚</div><div class="mu">${esc(t('cl_empty'))}</div></div>`;
+    h+=`<div class="card empty-card"><div class="rest-ico">${gi('lib')}</div><div class="mu">${esc(t('cl_empty'))}</div></div>`;
     return h;
   }
   h+=list.map(n=>{
@@ -1121,11 +1121,11 @@ function communityLessonsHtml(s){
       <h2 style="margin:6px 0" dir="auto">${esc(n.title)}</h2>
       ${n.suggestedBy?`<div class="mu" style="font-size:.78rem">${esc(t('cl_by',{name:n.suggestedBy}))}</div>`:''}
       ${yt?`<iframe src="${yt}" title="${esc(n.title)}" style="width:100%;aspect-ratio:16/9;border:0;border-radius:12px;margin:6px 0" allowfullscreen loading="lazy"></iframe>`:''}
-      ${safeLink&&!yt?`<div style="margin:4px 0"><a href="${esc(safeLink)}" target="_blank" rel="noopener noreferrer" style="font-size:.86rem">🔗 ${esc(t('lib_open_link'))}</a></div>`:''}
+      ${safeLink&&!yt?`<div style="margin:4px 0"><a href="${esc(safeLink)}" target="_blank" rel="noopener noreferrer" style="font-size:.86rem">${gi('link')} ${esc(t('lib_open_link'))}</a></div>`:''}
       <div class="note-reader" dir="auto" style="font-size:.92rem;line-height:1.6;margin-top:8px;overflow-x:auto">${sanitizeHtml(n.html||'')}</div>
       ${adminHere?`<div class="row" style="margin-top:12px;padding-top:10px;border-top:1px solid var(--bd);justify-content:flex-end;gap:6px">
-        <button class="g sm" onclick="openCommunityComposer(${jsArg(docKey)})">✏️ ${esc(t('btn_edit'))}</button>
-        <button class="g sm" style="color:var(--danger)" onclick="deleteCommunityLesson(${jsArg(docKey)})">🗑️ ${esc(t('btn_delete'))}</button>
+        <button class="g sm" onclick="openCommunityComposer(${jsArg(docKey)})">${gi('edit')} ${esc(t('btn_edit'))}</button>
+        <button class="g sm" style="color:var(--danger)" onclick="deleteCommunityLesson(${jsArg(docKey)})">${gi('trash')} ${esc(t('btn_delete'))}</button>
       </div>`:''}
     </div>`;
   }).join('');

@@ -49,8 +49,8 @@ function openModeSheet(){
   const opt=(sel,ico,title,sub,fn)=>`<button type="button" role="radio" aria-checked="${sel}" class="rv-opt${sel?' on':''}" onclick="${fn}"><span class="rv-ico" aria-hidden="true">${ico}</span><span class="list-body"><span class="list-title">${esc(title)}</span><span class="list-sub">${esc(sub)}</span></span><span class="rv-chk" aria-hidden="true">${sel?'✓':''}</span></button>`;
   rdSheet(`${rdSheetHead(t('tw_mode'))}
     <div class="list-card" role="radiogroup" style="margin-top:12px">
-      ${opt(!on,'📖',t('tw_hifdh'),t('tw_hifdh_sub'),'setTilawah(false)')}
-      ${opt(on,'🌙',t('tw_tilawah'),t('tw_tilawah_sub'),'setTilawah(true)')}
+      ${opt(!on,gi('book'),t('tw_hifdh'),t('tw_hifdh_sub'),'setTilawah(false)')}
+      ${opt(on,gi('moon'),t('tw_tilawah'),t('tw_tilawah_sub'),'setTilawah(true)')}
     </div>
     <div class="mu" style="font-size:.8rem;margin:4px 2px">${esc(t('tw_note'))}</div>`,t('tw_mode'));
 }
@@ -175,12 +175,14 @@ function jumpToTasbih(targetCount){
   saveState(s);D.state=s;setTab('tasbih');
 }
 
-function showCelebration(ico,title,body){
+/* The win: the Khatam star lights up ray by ray. */
+function showCelebration(title,body,big,small){
+  const s=loadState();
   $('modalRoot').innerHTML=`<div class="modal-bg" onclick="closeModal()">
-    <div class="modal-card" onclick="event.stopPropagation()">
-      <div style="font-size:46px;margin-bottom:8px">${ico}</div>
-      <div style="font-size:19px;font-weight:800;color:var(--ac);margin-bottom:6px">${esc(title)}</div>
-      <div style="font-size:13.5px;line-height:1.5;margin-bottom:16px">${esc(body)}</div>
+    <div class="modal-card win" role="dialog" aria-modal="true" aria-label="${esc(title)}" onclick="event.stopPropagation()">
+      ${khatamStar(s,{big:big||gi('check'),small:small||'',label:title,lit:true})}
+      <div class="win-t">${esc(title)}</div>
+      <div class="win-b">${esc(body)}</div>
       <button style="width:100%" onclick="closeModal()">${esc(t('cel_continue'))}</button>
     </div>
   </div>`;
@@ -196,7 +198,7 @@ function call(fn,...a){
     const r=api[fn](T(),...a);
     if(r&&r.error){toast(r.error,4000);if(r.refresh)D=null;render();return false}
     if(r)D=r;
-    if(r&&r.celebrate)showCelebration(r.celebrate.ico,r.celebrate.title,r.celebrate.body);
+    if(r&&r.celebrate)showCelebration(r.celebrate.title,r.celebrate.body);
   }catch(e){toast(e.message||t('err_generic'),4000);return false}
   render();
   return true;
@@ -362,7 +364,7 @@ async function polishNoteAI(){
       return;
     }
     try{
-      setAiNoteStatus(true,'✨ '+t('ai_polishing'));
+      setAiNoteStatus(true,t('ai_polishing'));
       const res=await aiGemini(key,`Organize and polish these Qur'an/Tajweed study notes into clean HTML using <h3>, <b>, <ul>, <li>, and <p> tags without markdown code fences:\n\n${raw}`);
       if(!res.ok){
         let errDetail='HTTP '+res.status;
@@ -374,7 +376,7 @@ async function polishNoteAI(){
       if(out){
         area.innerHTML=sanitizeHtml(out.replace(/```html|```/g,'').trim());
         noteDraftInput();
-        setAiNoteStatus(true,'✨ '+t('ai_polished'));
+        setAiNoteStatus(true,t('ai_polished'));
         return;
       }
       throw new Error('Empty response from Gemini');
@@ -385,7 +387,7 @@ async function polishNoteAI(){
     }
   }
   area.innerHTML=formatPlainNotes(raw);noteDraftInput();
-  setAiNoteStatus(true,'✨ '+t('ai_offline_done'));
+  setAiNoteStatus(true,t('ai_offline_done'));
 }
 
 async function saveAndTestAiKey(runTest){
@@ -486,7 +488,7 @@ function renderFilteredNotesHtml(s){
     return hay.includes(q);
   });
   if(!filtered.length){
-    return `<div class="card empty-card"><div class="rest-ico">📝</div><div class="mu">${esc(q?t('lib_no_match'):t('lib_no_notes'))}</div>${q?'':`<button class="sm" style="margin-top:12px" onclick="openComposer()">+ ${esc(t('lib_new_note'))}</button>`}</div>`;
+    return `<div class="card empty-card"><div class="rest-ico">${gi('edit')}</div><div class="mu">${esc(q?t('lib_no_match'):t('lib_no_notes'))}</div>${q?'':`<button class="sm" style="margin-top:12px" onclick="openComposer()">+ ${esc(t('lib_new_note'))}</button>`}</div>`;
   }
   return filtered.map(n=>{
     const prev=htmlToPlain(n.html||n.body||'');
@@ -524,7 +526,7 @@ function exportNoteDoc(id,type){
     const a=document.createElement('a');a.href=url;a.download=`${safeFile}.doc`;a.click();
     setTimeout(()=>URL.revokeObjectURL(url),1000);
   }else if(type==='share'){
-    const txt=`📖 ${n.title} (${n.cat})\n\n${htmlToPlain(safeBody)}${cleanLink?'\n🔗 '+cleanLink:''}`;
+    const txt=`${n.title} (${n.cat})\n\n${htmlToPlain(safeBody)}${cleanLink?'\n'+cleanLink:''}`;
     if(navigator.share)navigator.share({title:n.title,text:txt}).catch(()=>{});
     else if(navigator.clipboard){navigator.clipboard.writeText(txt).catch(()=>{});toast(t('lib_copied'))}
   }
@@ -557,7 +559,8 @@ function enableReminder(){
   if(!('Notification' in window)){toast(t('nf_unsupported'));return}
   Notification.requestPermission().then(async p=>{
     if(p!=='granted'){toast(t('nf_denied'));return}
-    const body=t('nf_body',{name:D.state.name||''});
+    const dy=D.day||{},pg=dy.n||(dy.r||[])[0],p0=pg?(pg.pages?pg.pages[0]:pg.a):nextSeqPage(D.state);
+    const body=t('nf_body',{surah:surahOf(p0),p:p0});
     try{
       const reg=('serviceWorker' in navigator)?await navigator.serviceWorker.ready:null;
       if(reg&&reg.showNotification)await reg.showNotification('My Companion',{body,icon:'icon-192.png'});
@@ -669,7 +672,7 @@ function updateNavBadge(){
 /* One-time note after the update: Qur'an has its own tab, Community moved to Tools */
 function qTabTipHtml(){
   if(ld('hifdh_tip_qtab',0)===1)return '';
-  return `<div class="tip-card" id="qTip" role="note"><span class="tip-ico" aria-hidden="true">📖</span>
+  return `<div class="tip-card" id="qTip" role="note"><span class="tip-ico" aria-hidden="true">${gi('book')}</span>
     <div style="flex:1;min-width:0;font-size:.88rem;font-weight:650">${esc(t('rv_tip'))}</div>
     <button class="sm" onclick="dismissQTip()">${esc(t('rv_got_it'))}</button></div>`;
 }
@@ -966,7 +969,7 @@ function planForm(ctx){
 
     <div class="card" id="roadmapBox">${roadmapCardInner(d)}</div>
 
-    ${isCustom?'':`<details class="card adv"><summary>⚙️ ${esc(t('pf_advanced'))}</summary><div style="margin-top:10px">${adv}</div></details>`}
+    ${isCustom?'':`<details class="card adv"><summary>${gi('gear')} ${esc(t('pf_advanced'))}</summary><div style="margin-top:10px">${adv}</div></details>`}
 
     <div class="commit-wrap">
       <button type="button" id="commitBtn" class="commit-btn"

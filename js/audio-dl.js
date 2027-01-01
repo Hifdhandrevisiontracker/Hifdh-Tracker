@@ -1,6 +1,6 @@
 /* ==========================================================================
    My Companion — Audio downloads (Step 14)
-   Settings → Audio downloads (also from the player's ⚙):
+   Settings → Audio downloads (also from the player's settings):
    • list of reciters → one page per reciter with "Download whole Qur'an" and surah-by-surah download / delete
    • progress, pause, cancel, resume, Wi-Fi only, storage used
    Files are saved in the phone's cache storage ("companion-audio-v1"); the service worker plays them back, also offline.

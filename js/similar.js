@@ -77,7 +77,7 @@ async function openSimilarSheet(i){
       return `<button type="button" class="sim-item" onclick="closeModal();rdGo(${pg},${j})">
         <div class="sim-meta"><b>${esc(surahName(sj-1))} ${sj}:${aj}</b><span>${esc(t('rd_page_n',{p:pg}))} · ${esc(tn('sim_words',nw))}</span><span class="sim-bar" style="--v:${score}" aria-label="${score}%"></span></div>
         ${simAyahHtml(j,rg)}</button>`}).join('')+`</div>
-      <button class="bigbtn" onclick="closeModal();coStart([${[i,...list.map(x=>x[0])].join(',')}],'${esc(t('sim_test_title',{ref:s+':'+a}))}',{shuffle:true})">🧠 ${esc(t('sim_test'))}</button>`;
+      <button class="bigbtn" onclick="closeModal();coStart([${[i,...list.map(x=>x[0])].join(',')}],'${esc(t('sim_test_title',{ref:s+':'+a}))}',{shuffle:true})">${gi('quiz')} ${esc(t('sim_test'))}</button>`;
   }
   if(phr.length){
     h+=`<div class="sec-lbl">${esc(t('sim_phrases'))}</div><div class="list-card">`+phr.slice(0,8).map(({k,row})=>{

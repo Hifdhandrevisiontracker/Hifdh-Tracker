@@ -61,7 +61,7 @@ function paintTasbih(s){
   const n=$('tasbihNum'), sub=$('tasbihSub'), ring=$('tasbihRing'), life=$('tasbihLife');
   if(!n){render();return}
   n.textContent=count;
-  sub.textContent=count>=target?'🎉 '+t('tb_reached'):t('tb_target',{n:target});
+  sub.textContent=count>=target?t('tb_reached'):t('tb_target',{n:target});
   if(ring)ring.style.setProperty('--p',Math.min(100,count/target*100).toFixed(1));
   if(life)life.textContent=s.tasbihTotal||0;
   const orb=$('tasbihOrb');if(orb){orb.classList.remove('pulse');void orb.offsetWidth;orb.classList.add('pulse')}
@@ -119,7 +119,7 @@ function rTasbih(s){
   $('app').innerHTML=`<div class="tasbih-stage t-theme-${esc(s.tasbihTheme||'emerald')}">
     <div class="row">
       <div style="min-width:0">
-        <span class="pill" style="background:rgba(255,255,255,.18);color:#fff">${isAyah?'📖 '+esc(t('tb_mode_ayah')):'📿 '+esc(t('tb_mode_dhikr'))}</span>
+        <span class="pill" style="background:rgba(255,255,255,.18);color:#fff">${isAyah?gi('book')+' '+esc(t('tb_mode_ayah')):gi('tasbih')+' '+esc(t('tb_mode_dhikr'))}</span>
         <div class="tb-phrase">${isAyah?esc(portion?t('tb_repeating',{p:portion}):t('tb_repeating_any')):`<span lang="ar" dir="rtl" class="tb-ar">${phrase[1]}</span><span>${esc(phrase[0])}</span>`}</div>
       </div>
       <button class="g sm tb-menu-btn" aria-label="${esc(t('tb_options'))}" aria-expanded="${T_MENU}" onclick="T_MENU=!T_MENU;render()">⋮</button>
@@ -152,7 +152,7 @@ function rTasbih(s){
       <div class="tb-ring" id="tasbihRing" style="--p:${Math.min(100,count/target*100).toFixed(1)}">
         <button class="tasbih-orb" id="tasbihOrb" aria-label="${esc(t('tb_tap_label'))}" onclick="tapTasbih(1)">
           <span class="tasbih-num" id="tasbihNum" aria-live="polite">${count}</span>
-          <span class="tasbih-sub" id="tasbihSub">${count>=target?'🎉 '+esc(t('tb_reached')):esc(t('tb_target',{n:target}))}</span>
+          <span class="tasbih-sub" id="tasbihSub">${count>=target?esc(t('tb_reached')):esc(t('tb_target',{n:target}))}</span>
         </button>
       </div>
       <div style="font-size:.82rem;opacity:.85">${esc(t('tb_hint'))}</div>
@@ -274,13 +274,13 @@ async function rRecite(s,seq){
   if(seq!==RENDER_SEQ)return;
   const formats=[['','rc_fmt_auto'],['audio/webm;codecs=opus','rc_fmt_webm'],['audio/mp4','rc_fmt_mp4']];
   $('app').innerHTML=tipCard('recite',[t('tip_recite')])+`<div class="card" style="text-align:center">
-    <div class="row"><h2 style="margin:0">🎙️ ${esc(t('rc_recorder'))}</h2><button class="g sm" onclick="$('audUp').click()">+ ${esc(t('rc_upload'))}</button></div>
+    <div class="row"><h2 style="margin:0">${gi('mic')} ${esc(t('rc_recorder'))}</h2><button class="g sm" onclick="$('audUp').click()">+ ${esc(t('rc_upload'))}</button></div>
     <input type="file" id="audUp" accept="audio/*" style="display:none" onchange="uploadAudioClip(this)">
     <div class="mu" style="margin-top:4px">${esc(t('rc_hint'))}</div>
-    <button class="rec-btn ${isRecording?'d recording':''}" aria-label="${esc(isRecording?t('rc_stop'):t('rc_start'))}" onclick="toggleRecord()">${isRecording?'⏹':'●'}</button>
+    <button class="rec-btn ${isRecording?'d recording':''}" aria-label="${esc(isRecording?t('rc_stop'):t('rc_start'))}" onclick="toggleRecord()">${isRecording?gi('stop'):'●'}</button>
     <div class="rec-state ${isRecording?'on':''}">${isRecording?`<span class="rec-dot"></span><span id="recTime">${fmtClock(Date.now()-REC_START)}</span> · ${esc(t('rc_stop'))}`:esc(t('rc_start'))}</div>
     <details style="margin-top:12px;text-align:start">
-      <summary style="font-size:.84rem;color:var(--mu)">⚙️ ${esc(t('rc_options'))}</summary>
+      <summary style="font-size:.84rem;color:var(--mu)">${gi('gear')} ${esc(t('rc_options'))}</summary>
       <div class="two" style="margin-top:8px">
         <div><label class="f">${esc(t('rc_mic'))}</label>
           <select onchange="selectedMic=this.value"><option value="">${esc(t('rc_mic_default'))}</option>
@@ -295,12 +295,12 @@ async function rRecite(s,seq){
       const url=getObjUrl('clip-'+c.id,c.blob);
       return `<div class="media-box" style="margin-bottom:10px">
         <div class="row"><b style="min-width:0;overflow-wrap:anywhere" dir="auto">${esc(c.label)}</b><span class="mu" style="flex-shrink:0">${esc(fmt(c.date))}${c.secs?' · '+fmtClock(c.secs*1000):''}</span></div>
-        ${c.note?`<div class="clip-note" dir="auto">📌 ${esc(c.note)}</div>`:''}
+        ${c.note?`<div class="clip-note" dir="auto">${gi('mark')} ${esc(c.note)}</div>`:''}
         <audio controls preload="none" src="${url}" style="width:100%;margin-top:8px"></audio>
         <div class="row" style="margin-top:8px;justify-content:flex-end;gap:6px">
-          <button class="g sm" onclick="editClipNote(${c.id})">✏️ ${esc(t('btn_edit'))}</button>
-          <button class="g sm" onclick="shareClip(${c.id})">📤 ${esc(t('lib_share'))}</button>
-          <button class="g sm" aria-label="${esc(t('btn_delete'))}" onclick="deleteClip(${c.id})">🗑️</button>
+          <button class="g sm" onclick="editClipNote(${c.id})">${gi('edit')} ${esc(t('btn_edit'))}</button>
+          <button class="g sm" onclick="shareClip(${c.id})">${gi('share')} ${esc(t('lib_share'))}</button>
+          <button class="g sm" aria-label="${esc(t('btn_delete'))}" onclick="deleteClip(${c.id})">${gi('trash')}</button>
         </div>
       </div>`;
     }).join(''):`<div class="mu">${esc(t('rc_empty_list'))}</div>`}</div>
@@ -384,17 +384,17 @@ async function rLibrary(s,seq){
         <h2 class="note-h" dir="auto">${esc(n.title)}</h2>
         ${yt?`<iframe src="${yt}" title="${esc(n.title)}" style="width:100%;aspect-ratio:16/9;border:0;border-radius:12px;margin:8px 0" allowfullscreen loading="lazy"></iframe>`:''}
         ${isImg?`<img src="${esc(safeLink)}" alt="" style="max-width:100%;border-radius:10px;margin:8px 0">`:''}
-        ${safeLink&&!yt&&!isImg?`<div style="margin:6px 0"><a href="${esc(safeLink)}" target="_blank" rel="noopener noreferrer" style="font-size:.86rem">🔗 ${esc(t('lib_open_link'))}</a></div>`:''}
+        ${safeLink&&!yt&&!isImg?`<div style="margin:6px 0"><a href="${esc(safeLink)}" target="_blank" rel="noopener noreferrer" style="font-size:.86rem">${gi('link')} ${esc(t('lib_open_link'))}</a></div>`:''}
         <div class="note-reader" dir="auto" style="font-size:.95rem;line-height:1.7;margin-top:10px;overflow-x:auto">${sanitizeHtml(n.html||esc(n.body||''))}</div>
         <div class="row" style="margin-top:16px;padding-top:12px;border-top:1px solid var(--bd);flex-wrap:wrap;gap:6px">
           <div class="row" style="gap:6px">
-            <button class="sm" onclick="editNote(${n.id})">✏️ ${esc(t('btn_edit'))}</button>
-            <button class="g sm" style="color:var(--danger)" onclick="delNote(${n.id})">🗑️ ${esc(t('btn_delete'))}</button>
+            <button class="sm" onclick="editNote(${n.id})">${gi('edit')} ${esc(t('btn_edit'))}</button>
+            <button class="g sm" style="color:var(--danger)" onclick="delNote(${n.id})">${gi('trash')} ${esc(t('btn_delete'))}</button>
           </div>
           <div class="row" style="gap:6px">
-            <button class="g sm" onclick="exportNoteDoc(${n.id},'pdf')">📄 PDF</button>
-            <button class="g sm" onclick="exportNoteDoc(${n.id},'doc')">📝 Word</button>
-            <button class="g sm" onclick="exportNoteDoc(${n.id},'share')">📤 ${esc(t('lib_share'))}</button>
+            <button class="g sm" onclick="exportNoteDoc(${n.id},'pdf')">${gi('file')} PDF</button>
+            <button class="g sm" onclick="exportNoteDoc(${n.id},'doc')">${gi('edit')} Word</button>
+            <button class="g sm" onclick="exportNoteDoc(${n.id},'share')">${gi('share')} ${esc(t('lib_share'))}</button>
           </div>
         </div>
       </div>`;
@@ -403,7 +403,7 @@ async function rLibrary(s,seq){
         const dr=NOTE_DRAFT||blankDraft();
         const cats=s.folders.includes(dr.cat)?s.folders:[...s.folders,dr.cat].filter(Boolean);
         h+=`<div class="card">
-          <h2 style="margin-bottom:6px">${EDIT_NOTE_ID?'✏️ '+esc(t('nt_edit')):'✨ '+esc(t('nt_new'))}</h2>
+          <h2 style="margin-bottom:6px">${EDIT_NOTE_ID?gi('edit')+' '+esc(t('nt_edit')):gi('spark')+' '+esc(t('nt_new'))}</h2>
           <div class="two">
             <div><label class="f" for="ntTitle">${esc(t('nt_title'))}</label><input type="text" id="ntTitle" dir="auto" maxlength="140" placeholder="${esc(t('nt_title_ph'))}" value="${esc(dr.title)}" oninput="noteDraftInput()"></div>
             <div><label class="f" for="ntCat">${esc(t('lib_topic'))}</label>
@@ -424,21 +424,21 @@ async function rLibrary(s,seq){
             <button class="g sm" aria-label="Underline" onclick="execRT('underline')"><u>U</u></button>
             <button class="g sm" onclick="execRT('insertUnorderedList')">• ${esc(t('nt_list'))}</button>
             <button class="g sm" onclick="insertRTTable()">⊞ ${esc(t('nt_table'))}</button>
-            <button class="g sm" onclick="$('rtImgInp').click()">🖼️ ${esc(t('nt_photo'))}</button>
-            <button class="sm" onclick="polishNoteAI()">✨ ${esc(t('nt_polish'))}</button>
+            <button class="g sm" onclick="$('rtImgInp').click()">${gi('image')} ${esc(t('nt_photo'))}</button>
+            <button class="sm" onclick="polishNoteAI()">${gi('spark')} ${esc(t('nt_polish'))}</button>
           </div>
           <input type="file" id="rtImgInp" accept="image/*" style="display:none" onchange="attachInlinePhoto(this)">
           <div id="rtEditor" class="rt-area" contenteditable="true" dir="auto" role="textbox" aria-multiline="true" placeholder="${esc(t('nt_body_ph'))}" oninput="noteDraftInput()">${sanitizeHtml(dr.html||'')}</div>
           ${DRAFT_RESTORED&&draftHasContent(dr)?`<div class="ai-status ok">${esc(t('nt_draft_restored'))}</div>`:''}
           <div id="aiNoteStatus" class="ai-status" style="display:none"></div>
-          <button class="bigbtn" onclick="saveRichNote()">💾 ${esc(t('nt_save'))}</button>
+          <button class="bigbtn" onclick="saveRichNote()">${gi('check')} ${esc(t('nt_save'))}</button>
         </div>`;
       }
       if(!SHOW_COMPOSER&&draftHasContent(NOTE_DRAFT)){
-        h+=`<div class="card row"><div style="min-width:0"><b>📝 ${esc(t('nt_unsaved'))}</b><div class="mu">${esc(t('nt_unsaved_sub',{title:(NOTE_DRAFT.title||'').trim()||t('nt_untitled')}))}</div></div><button class="sm" onclick="openComposer()">${esc(t('btn_continue'))}</button></div>`;
+        h+=`<div class="card row"><div style="min-width:0"><b>${gi('edit')} ${esc(t('nt_unsaved'))}</b><div class="mu">${esc(t('nt_unsaved_sub',{title:(NOTE_DRAFT.title||'').trim()||t('nt_untitled')}))}</div></div><button class="sm" onclick="openComposer()">${esc(t('btn_continue'))}</button></div>`;
       }
       h+=`<div class="search-wrap">
-        <span class="search-ico" aria-hidden="true">🔍</span>
+        <span class="search-ico" aria-hidden="true">${gi('search')}</span>
         <input type="search" aria-label="${esc(t('lib_search'))}" placeholder="${esc(t('lib_search'))}" value="${esc(LIB_SEARCH)}" oninput="onLibSearchInput(this.value)">
       </div>${chips}
       <div id="notesListBox">${renderFilteredNotesHtml(s)}</div>`;
@@ -448,7 +448,7 @@ async function rLibrary(s,seq){
   }else{
     const used=STORAGE_INFO&&STORAGE_INFO.quota?Math.min(100,STORAGE_INFO.used/STORAGE_INFO.quota*100):null;
     h+=chips+`<div class="card">
-      <b>🎞️ ${esc(t('vt_title'))}</b>
+      <b>${gi('film')} ${esc(t('vt_title'))}</b>
       <div class="mu">${esc(t('vt_sub',{mb:mb(totalVault)}))}</div>
       ${used!==null?`<div class="sbar" style="margin-top:10px" role="img" aria-label="${esc(t('vt_phone',{used:mb(STORAGE_INFO.used),free:mb(Math.max(0,STORAGE_INFO.quota-STORAGE_INFO.used))}))}"><i class="g" style="width:${used.toFixed(1)}%"></i></div>
         <div class="mu" style="margin-top:6px">${esc(t('vt_phone',{used:mb(STORAGE_INFO.used),free:mb(Math.max(0,STORAGE_INFO.quota-STORAGE_INFO.used))}))}</div>`:''}
@@ -464,9 +464,9 @@ async function rLibrary(s,seq){
         <div style="font-weight:700;font-size:.84rem;margin:4px 0;overflow-wrap:anywhere" dir="auto">${esc(v.title)}</div>
         ${mediaEl}
         <div class="row" style="margin-top:6px"><span class="mu">${mb(v.size||0)} MB</span>
-          <button class="g sm" aria-label="${esc(t('btn_delete'))}" onclick="deleteVaultItem(${v.id})">🗑️</button></div>
+          <button class="g sm" aria-label="${esc(t('btn_delete'))}" onclick="deleteVaultItem(${v.id})">${gi('trash')}</button></div>
       </div>`;
-    }).join('')+`</div>`:`<div class="card empty-card"><div class="rest-ico">🎞️</div><div class="mu" style="margin-bottom:12px">${esc(t('vt_empty'))}</div><button class="sm" onclick="$('vaultInp').click()">+ ${esc(t('vt_upload'))}</button></div>`;
+    }).join('')+`</div>`:`<div class="card empty-card"><div class="rest-ico">${gi('film')}</div><div class="mu" style="margin-bottom:12px">${esc(t('vt_empty'))}</div><button class="sm" onclick="$('vaultInp').click()">+ ${esc(t('vt_upload'))}</button></div>`;
   }
   $('app').innerHTML=h;
 }

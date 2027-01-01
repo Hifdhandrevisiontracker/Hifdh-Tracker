@@ -64,12 +64,12 @@ function obAmount(n){return n===0.5?t('amt_half'):tn('amt_pages',n)}
 function obSummaryLines(f){
   const lines=[];
   const hasMem=f.frontier>0;
-  if(f.mode!=='revision'&&f.newPerDay>0)lines.push(['✨',t('ob_sum_new',{amount:obAmount(f.newPerDay)})]);
-  if(f.method==='tikrar')lines.push(['🕌',t('ob_sum_tikrar')]);
-  if(f.method==='simple'&&f.sabakPages>0&&hasMem)lines.push(['🔗',t('ob_sum_recent',{amount:obAmount(f.sabakPages)})]);
+  if(f.mode!=='revision'&&f.newPerDay>0)lines.push([gi('spark'),t('ob_sum_new',{amount:obAmount(f.newPerDay)})]);
+  if(f.method==='tikrar')lines.push([gi('star'),t('ob_sum_tikrar')]);
+  if(f.method==='simple'&&f.sabakPages>0&&hasMem)lines.push([gi('link'),t('ob_sum_recent',{amount:obAmount(f.sabakPages)})]);
   if(f.mode!=='hifdh'&&hasMem){
-    if(f.method==='custom')lines.push(['🔄',t('ob_sum_rev_pages',{amount:obAmount(f.crPerDay)})]);
-    else if(f.method==='simple')lines.push(['🔄',t('ob_sum_rev_juz',{amount:tn('ob_juz',f.revPerDay)})]);
+    if(f.method==='custom')lines.push([gi('loop'),t('ob_sum_rev_pages',{amount:obAmount(f.crPerDay)})]);
+    else if(f.method==='simple')lines.push([gi('loop'),t('ob_sum_rev_juz',{amount:tn('ob_juz',f.revPerDay)})]);
   }
   return lines;
 }
@@ -108,7 +108,7 @@ function renderOnboarding(){
   if(OB.view==='restore'){
     const u=(typeof CLOUD_STATE!=='undefined')?CLOUD_STATE.user:null;
     const synced=u&&CLOUD_STATE.status==='synced';
-    h=`<div class="ob-top"><button class="back-btn" aria-label="${esc(t('btn_back'))}" onclick="OB.view='flow';renderOnboarding()">←</button><span></span></div><div class="ob-head"><div class="ob-emoji">☁️</div><h2>${esc(t('ob_restore'))}</h2><div class="mu">${esc(t('ob_restore_sub'))}</div></div>
+    h=`<div class="ob-top"><button class="back-btn" aria-label="${esc(t('btn_back'))}" onclick="OB.view='flow';renderOnboarding()">←</button><span></span></div><div class="ob-head"><div class="ob-emoji">${gi('cloud')}</div><h2>${esc(t('ob_restore'))}</h2><div class="mu">${esc(t('ob_restore_sub'))}</div></div>
       ${typeof accountCardHtml==='function'?accountCardHtml():''}
       ${synced?`<div class="card"><div class="mu" style="margin-bottom:10px">${esc(t('ob_restore_none'))}</div><button class="bigbtn" onclick="OB.view='flow';OB.step=obSteps().indexOf('goal');renderOnboarding()">${esc(t('btn_continue'))}</button></div>`:''}`;
     $('app').innerHTML=`<div class="ob">${h}</div>`;
@@ -126,9 +126,9 @@ function renderOnboarding(){
         <h1 class="ob-title">${esc(t('ob_welcome_title'))}</h1>
         <div class="mu ob-lead">${esc(t('ob_welcome_sub'))}</div>
         <ul class="ob-benefits">
-          <li><span>📅</span>${esc(t('ob_b1'))}</li>
-          <li><span>🗺️</span>${esc(t('ob_b2'))}</li>
-          <li><span>🔒</span>${esc(t('ob_b3'))}</li>
+          <li><span>${gi('cal')}</span>${esc(t('ob_b1'))}</li>
+          <li><span>${gi('compass')}</span>${esc(t('ob_b2'))}</li>
+          <li><span>${gi('lock')}</span>${esc(t('ob_b3'))}</li>
         </ul>
         <div class="ob-quote"><div lang="ar" dir="rtl" class="ob-quote-ar">«أَحَبُّ الأَعْمَالِ إِلَى اللَّهِ أَدْوَمُهَا وَإِنْ قَلَّ»</div>${LANG!=='ar'?`<div>${esc(t('ob_hadith'))}</div>`:''}<div class="mu">— ${esc(t('ob_hadith_src'))}</div></div>
         <button class="bigbtn" onclick="obGo(1)">${esc(t('ob_start'))}</button>
@@ -137,10 +137,10 @@ function renderOnboarding(){
   }
   else if(cur==='goal'){
     h=`<div class="ob-head"><h2>${esc(t('ob_goal_q'))}</h2></div><div class="ob-list">
-      ${obTile('goal','hifdh',t('ob_goal_hifdh'),t('ob_goal_hifdh_sub'),'✨')}
-      ${obTile('goal','revision',t('ob_goal_revision'),t('ob_goal_revision_sub'),'🔄')}
-      ${obTile('goal','both',t('ob_goal_both'),t('ob_goal_both_sub'),'📖')}
-      ${obTile('goal','tilawah',t('tw_tilawah'),t('tw_ob_sub'),'🌙')}
+      ${obTile('goal','hifdh',t('ob_goal_hifdh'),t('ob_goal_hifdh_sub'),gi('spark'))}
+      ${obTile('goal','revision',t('ob_goal_revision'),t('ob_goal_revision_sub'),gi('loop'))}
+      ${obTile('goal','both',t('ob_goal_both'),t('ob_goal_both_sub'),gi('book'))}
+      ${obTile('goal','tilawah',t('tw_tilawah'),t('tw_ob_sub'),gi('moon'))}
     </div>`;
   }
   else if(cur==='order'){
@@ -153,8 +153,8 @@ function renderOnboarding(){
   else if(cur==='mem'){
     const m=OB.memMode;
     h=`<div class="ob-head"><h2>${esc(t('ob_mem_q'))}</h2><div class="mu">${esc(t('ob_mem_sub'))}</div></div><div class="ob-list">
-      ${obTile('memMode','none',t('ob_mem_none'),'','🌱')}
-      ${obTile('memMode','juz',t('ob_mem_some'),'','📚')}
+      ${obTile('memMode','none',t('ob_mem_none'),'',gi('leaf'))}
+      ${obTile('memMode','juz',t('ob_mem_some'),'',gi('lib'))}
     </div>
     ${m==='juz'?`<div class="card ob-stepper">
         <button class="g" aria-label="−" onclick="obJuz(-1)">−</button>
@@ -178,7 +178,7 @@ function renderOnboarding(){
     const f=obDerive();
     const lines=obSummaryLines(f);
     const d={mode:f.mode,method:f.method,order:f.order,pace:f.newPerDay,fr:f.frontier,rev:f.revPerDay,studyDays:f.studyDaysPerWeek,crPerDay:f.crPerDay};
-    h=`<div class="ob-head"><div class="ob-emoji">🌙</div><h2>${esc(t('ob_sum_title'))}</h2><div class="mu">${esc(t('ob_sum_sub'))}</div></div>
+    h=`<div class="ob-head"><div class="ob-emoji">${gi('moon')}</div><h2>${esc(t('ob_sum_title'))}</h2><div class="mu">${esc(t('ob_sum_sub'))}</div></div>
       <div class="card"><label class="f" style="margin-top:0">${esc(t('ob_name_q'))}</label>
         <input type="text" maxlength="40" autocomplete="given-name" placeholder="${esc(t('ob_name_ph'))}" value="${esc(OB.name)}" oninput="obSet('name',this.value)"></div>
       <div class="card ob-sum">${lines.length?lines.map(l=>`<div class="ob-line"><span>${l[0]}</span><div>${esc(l[1])}</div></div>`).join(''):`<div class="mu">${esc(t('ob_sum_empty'))}</div>`}</div>
@@ -220,7 +220,7 @@ function dismissTip(id){const m=ld('hifdh_tips',{});m[id]=1;sv('hifdh_tips',m);c
 function tipCard(id,lines){
   if(tipSeen(id))return '';
   return `<div class="tip" id="tip-${id}" role="note">
-    <div class="tip-ico">💡</div>
+    <div class="tip-ico">${gi('bulb')}</div>
     <div class="tip-body">${lines.map(l=>`<div>${esc(l)}</div>`).join('')}</div>
     <button class="sm" onclick="dismissTip('${id}')">${esc(t('tip_got_it'))}</button>
   </div>`;

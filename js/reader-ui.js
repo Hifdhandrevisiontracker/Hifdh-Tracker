@@ -159,7 +159,7 @@ async function rdPaint(){
       r.script='ar';
       return rdPaint();
     }
-    rdMsgCard(`<div class="rest-ico">📖</div><div class="mu" style="margin-bottom:12px">${esc(e.kind==='check'?t('rd_check_failed'):t('rd_load_failed'))}</div>
+    rdMsgCard(`<div class="rest-ico">${gi('book')}</div><div class="mu" style="margin-bottom:12px">${esc(e.kind==='check'?t('rd_check_failed'):t('rd_load_failed'))}</div>
       <button class="sm" onclick="rdRetry()">${esc(t('rd_retry'))}</button>`);
     return;
   }
@@ -654,7 +654,7 @@ function rdUpdateAbar(){
     bar.innerHTML=`<div class="rd-test"><div class="rd-test-lbl">${esc(t('rd_test_on'))} · ${esc(t('rd_shown',{a:vis.length-hid,b:vis.length}))}</div>
       <div class="q-testbtns">
         <button type="button" class="rd-tplay" id="rdTPlay" aria-label="${esc(t('au_play'))}" onclick="auToggle()"></button>
-        <button class="g sm" onclick="rdHint()">💡 ${esc(t('rd_hint'))}</button>
+        <button class="g sm" onclick="rdHint()">${gi('bulb')} ${esc(t('rd_hint'))}</button>
         <button class="sm" onclick="rdRevealNext()">${esc(t('rd_reveal_next'))}</button>
         <button class="g sm" onclick="${hid?'rdRevealAll()':'rdHideAll()'}">${esc(hid?t('rd_reveal_all'):t('rd_hide_all'))}</button>
         <button class="g sm" aria-label="${esc(t('btn_close'))}" onclick="rdToggleTest()">✕</button>
@@ -793,12 +793,12 @@ function openReaderMenu(){
   const row=(fn,ico,label,sub)=>`<button type="button" class="list-row" onclick="${fn}"><span class="rv-ico" aria-hidden="true">${ico}</span><span class="list-body"><span class="list-title">${esc(label)}</span>${sub?`<span class="list-sub">${esc(sub)}</span>`:''}</span><span class="chev" aria-hidden="true">›</span></button>`;
   rdSheet(`${rdSheetHead(t('rv_menu'))}
     <div class="list-card" style="margin-top:12px">
-      ${row('closeModal();openReaderSearch()','🔍',t('rv_search'),t('rv_menu_search_sub'))}
-      ${row('closeModal();auOpenReciters()','🎧',t('au_reciter'),auReciterName())}
+      ${row('closeModal();openReaderSearch()',gi('search'),t('rv_search'),t('rv_menu_search_sub'))}
+      ${row('closeModal();auOpenReciters()',gi('headphones'),t('au_reciter'),auReciterName())}
       ${row('closeModal();openAudioManager()','⬇️',t('ad_title'),t('ad_menu_sub'))}
-      ${row('openReaderSettings()','⚙️',t('rv_set_title'),t('rv_menu_set_sub'))}
-      ${row('closeModal();rdToggleTest()','🙈',t('rd_test'),r.test?t('rv_on'):t('rv_off'))}
-      ${row('rdToggleNight()','🌙',t('rv_night'),r.night?t('rv_on'):t('rv_off'))}
+      ${row('openReaderSettings()',gi('gear'),t('rv_set_title'),t('rv_menu_set_sub'))}
+      ${row('closeModal();rdToggleTest()',gi('eyeoff'),t('rd_test'),r.test?t('rv_on'):t('rv_off'))}
+      ${row('rdToggleNight()',gi('moon'),t('rv_night'),r.night?t('rv_on'):t('rv_off'))}
       ${row('openReaderSources()','ⓘ',t('rv_sources'),t('rv_sources_sub'))}
     </div>`,t('rv_menu'));
 }
@@ -872,8 +872,8 @@ function rdSheetRender(){
     <div class="seg3 rd-tabs3 rd-tabs4" role="tablist" style="margin-top:10px">${[['tr','rs_tab_tr'],['tafsir','rs_tab_tafsir'],['wbw','rs_tab_words'],['roots','rs_tab_roots']].map(([k,l])=>`<span role="tab" aria-selected="${RD_SHEET_TAB===k}" class="${RD_SHEET_TAB===k?'on':''}" onclick="rdSheetTab('${k}')">${esc(t(l))}</span>`).join('')}</div>
     <div id="rdSheetBody" data-i="${i}" style="margin-top:12px">${body}</div>
     <div class="row" style="gap:8px;margin-top:14px;justify-content:flex-end">
-      <button class="g sm" onclick="rdSheetBm()">${bm?'🔖 '+esc(t('rv_ab_bookmarked')):'🏷️ '+esc(t('rv_ab_bookmark'))}</button>
-      <button class="g sm" onclick="rdSheetShare()">📤 ${esc(t('rv_ab_share'))}</button>
+      <button class="g sm" onclick="rdSheetBm()">${bm?gi('mark')+' '+esc(t('rv_ab_bookmarked')):gi('mark')+' '+esc(t('rv_ab_bookmark'))}</button>
+      <button class="g sm" onclick="rdSheetShare()">${gi('share')} ${esc(t('rv_ab_share'))}</button>
       <button class="sm" onclick="closeModal()">${esc(t('btn_close'))}</button>
     </div>`,t('rv_ab_tr'));
 }
@@ -953,7 +953,7 @@ function rdBmDelete(i){bmToggle(i);rdMarkAll();if(typeof gtRender==='function')g
 /* ---- Reading settings (grouped) ---- */
 function openReaderSettings(){
   const r=rdState();
-  const opt=(on,label,sub,fn,role)=>`<button type="button" role="${role||'radio'}" aria-checked="${on}" class="rv-opt${on?' on':''}" onclick="${fn}"><span class="list-body"><span class="list-title">${esc(label)}</span>${sub?`<span class="list-sub">${esc(sub)}</span>`:''}</span>${role==='switch'?`<span class="sw${on?' on':''}" aria-hidden="true"><i></i></span>`:`<span class="rv-chk" aria-hidden="true">${on?'✓':''}</span>`}</button>`;
+  const opt=(on,label,sub,fn,role)=>`<button type="button" role="${role||'radio'}" aria-checked="${on}" class="rv-opt${on?' on':''}" onclick="${fn}"><span class="list-body"><span class="list-title">${esc(label)}</span>${sub?`<span class="list-sub">${giText(esc(sub))}</span>`:''}</span>${role==='switch'?`<span class="sw${on?' on':''}" aria-hidden="true"><i></i></span>`:`<span class="rv-chk" aria-hidden="true">${on?'✓':''}</span>`}</button>`;
   const scripts=[['dk','rds_dk'],['ar','rds_ar'],['min','rds_min'],['simple','rds_simple'],['indopak','rds_indopak']];
   rdSheet(`${rdSheetHead(t('rv_set_title'))}
     <div class="sec-lbl" style="margin-top:12px">${esc(t('rv_set_script'))}</div>

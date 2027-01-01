@@ -69,9 +69,9 @@ async function openSurahInfo(s){
       ${simN?row(t('sim_title'),esc(tn('si_sim_n',simN))):''}
     </div>
     <div class="si-btns">
-      <button onclick="rdGo(${p1})">📖 ${esc(t('si_read'))}</button>
+      <button onclick="rdGo(${p1})">${gi('book')} ${esc(t('si_read'))}</button>
       <button class="g" onclick="closeModal();rdGo(${p1});setTimeout(()=>{AU.pf=${first};AU.pt=${last};auPlayAyah(${first},{from:${first},to:${last},only:true,runSet:AU.setN})},400)">▶ ${esc(t('si_listen'))}</button>
-      <button class="g" onclick="closeModal();coStart(Array.from({length:${m[1]}},(_,k)=>${first}+k),'${esc(s+'. '+surahName(s-1))}')">🧠 ${esc(t('si_test'))}</button>
+      <button class="g" onclick="closeModal();coStart(Array.from({length:${m[1]}},(_,k)=>${first}+k),'${esc(s+'. '+surahName(s-1))}')">${gi('quiz')} ${esc(t('si_test'))}</button>
     </div>
     <div class="tf-src mu">${esc(t('si_src'))}</div>`,t('si_title'));
 }

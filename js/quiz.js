@@ -192,7 +192,7 @@ function rQuiz(keepScroll){
   </div>`);
   const r=rdState();
   if(r.errs.ar){
-    $('app').innerHTML=`<div class="card empty-card"><div class="rest-ico">📖</div><div class="mu" style="margin-bottom:12px">${esc(r.errs.ar==='check'?t('rd_check_failed'):t('rd_load_failed'))}</div>
+    $('app').innerHTML=`<div class="card empty-card"><div class="rest-ico">${gi('book')}</div><div class="mu" style="margin-bottom:12px">${esc(r.errs.ar==='check'?t('rd_check_failed'):t('rd_load_failed'))}</div>
       <button class="sm" onclick="rdState().errs={};rQuiz()">${esc(t('rd_retry'))}</button></div>`;
     return;
   }
@@ -263,7 +263,7 @@ function qzQuestionHtml(){
     if(done){
       h+=`<div class="ai-status ${QZ.picked===q.ans?'ok':'err'}" role="status">${esc(QZ.picked===q.ans?t('qz_right'):t('qz_sim_wrong',{ref:q.s+':'+q.a}))}</div>
         <div class="mu" style="font-size:.78rem;margin:6px 2px">${esc(t('qz_sim_note'))}</div>
-        <div class="two"><button class="g" onclick="openSimilarSheet(${q.ans})">🔍 ${esc(t('sim_compare'))}</button>
+        <div class="two"><button class="g" onclick="openSimilarSheet(${q.ans})">${gi('search')} ${esc(t('sim_compare'))}</button>
         <button onclick="qzNext()">${esc(QZ.i+1>=n?t('qz_finish'):t('qz_next_q'))}</button></div>`;
     }
     return h;
@@ -283,8 +283,8 @@ function qzQuestionHtml(){
     h+=`${QZ.hint&&q.type!=='finish'?`<div class="card qz-card qz-hint">${qzAyahHtml(q.as,q.aa,{firstOnly:true,noNum:true})}</div>`:''}
       ${QZ.hint&&q.type==='finish'?`<div class="card qz-card qz-hint">${qzAyahHtml(q.s,q.a,{cut:Math.min(qzWords(q.s,q.a).length-1,q.cut+1),rest:false,noNum:true})}</div>`:''}
       <div class="two">
-        <button class="g" ${QZ.hint?'disabled':''} onclick="qzHint()">💡 ${esc(t('qz_hint'))}</button>
-        <button onclick="qzShow()">👁 ${esc(t('qz_show'))}</button>
+        <button class="g" ${QZ.hint?'disabled':''} onclick="qzHint()">${gi('bulb')} ${esc(t('qz_hint'))}</button>
+        <button onclick="qzShow()">${gi('eye')} ${esc(t('qz_show'))}</button>
       </div>`;
   }else{
     if(q.type!=='finish')h+=`<div class="card qz-card qz-answer"><div class="sec-lbl" style="margin:0 0 6px">${esc(t('qz_answer'))}</div>${qzAyahHtml(q.as,q.aa)}<div class="qz-ref mu">${esc(qzRef(q.as,q.aa))}</div></div>`;
@@ -294,7 +294,7 @@ function qzQuestionHtml(){
         <button class="qz-g h" ${graded?'disabled':''} onclick="qzGrade('h')">≈ ${esc(t('qz_hes'))}</button>
         <button class="qz-g m" ${graded?'disabled':''} onclick="qzGrade('m')">✗ ${esc(t('qz_missed'))}</button>
       </div>
-      <div style="text-align:center;margin-top:10px"><button class="linkbtn" onclick="openReader(${pageOfAyah(q.as,q.aa)},${ayahIdx(q.as,q.aa)})">📖 ${esc(t('qz_open'))}</button></div>`;
+      <div style="text-align:center;margin-top:10px"><button class="linkbtn" onclick="openReader(${pageOfAyah(q.as,q.aa)},${ayahIdx(q.as,q.aa)})">${gi('book')} ${esc(t('qz_open'))}</button></div>`;
   }
   return h;
 }
@@ -317,9 +317,9 @@ function qzSummaryHtml(){
   h+=review.length?review.map(({q,g})=>`<div class="sr">
       <div style="min-width:0;flex:1"><div><b>${esc(t('qz_t_'+q.type))}</b> · <span class="pill">${esc(g==='m'?t('qz_missed'):t('qz_hes'))}</span></div>
       <div class="mu">${esc(qzRef(q.as,q.aa))}</div></div>
-      <button class="g sm" onclick="openReader(${pageOfAyah(q.as,q.aa)},${ayahIdx(q.as,q.aa)})">📖</button>
+      <button class="g sm" onclick="openReader(${pageOfAyah(q.as,q.aa)},${ayahIdx(q.as,q.aa)})">${gi('book')}</button>
     </div>`).join(''):`<div class="mu">${esc(r.n?t('qz_none_review'):t('qz_no_answers'))}</div>`;
   h+=`</div>
-    <div class="two"><button onclick="qzAgain()">🔁 ${esc(t('qz_again'))}</button><button class="g" onclick="qzNew()">${esc(t('qz_new'))}</button></div>`;
+    <div class="two"><button onclick="qzAgain()">${gi('loop')} ${esc(t('qz_again'))}</button><button class="g" onclick="qzNew()">${esc(t('qz_new'))}</button></div>`;
   return h;
 }

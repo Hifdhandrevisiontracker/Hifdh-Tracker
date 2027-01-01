@@ -124,7 +124,7 @@ function wbwTabHtml(i){
     return `<div id="wbwBody"><div class="rd-sheet-load" aria-busy="true"><div class="q-spin" aria-hidden="true"></div><div class="mu">${esc(t('rd_loading'))}</div></div></div>`;
   }
   const W=dkWordsAll()[i]||[];
-  return `<div class="mu" style="font-size:.78rem;margin:0 2px 8px">🔊 ${esc(t('wa_tab_hint'))}</div><div class="wbw-grid" dir="rtl">${W.map((w,k)=>`<button type="button" class="wbw-cell" onclick="wbwPlay(${i},${k+1},this)"><div class="wbw-ar" lang="ar">${esc(w)}</div><div class="wbw-en" lang="en" dir="ltr">${esc(wbwOf(i,k+1))}</div></button>`).join('')}</div>
+  return `<div class="mu" style="font-size:.78rem;margin:0 2px 8px">${gi('sound')} ${esc(t('wa_tab_hint'))}</div><div class="wbw-grid" dir="rtl">${W.map((w,k)=>`<button type="button" class="wbw-cell" onclick="wbwPlay(${i},${k+1},this)"><div class="wbw-ar" lang="ar">${esc(w)}</div><div class="wbw-en" lang="en" dir="ltr">${esc(wbwOf(i,k+1))}</div></button>`).join('')}</div>
     ${waRowHtml(ayahRef(i)[0])}<div class="tf-src mu">${esc(t('wbw_src'))} ${esc(t('wa_src'))}</div>`;
 }
 /* Tapping a word of the selected ayah: its meaning appears in the ayah menu */
@@ -134,7 +134,7 @@ function wbwBubbleLine(){
   const W=(typeof dkWordsAll==='function'&&dkWordsAll())||[];
   const ar=(W[r.wsel.i]||[])[r.wsel.w-1]||'';
   const m=wbwOf(r.wsel.i,r.wsel.w);
-  return `<div class="rd-bub-word"><button type="button" class="wa-btn" aria-label="${esc(t('wa_listen'))}" onclick="wbwPlay(${r.wsel.i},${r.wsel.w},document.querySelector('.rd-sp .w.wsel'))">🔊</button><b lang="ar" dir="rtl">${esc(ar)}</b>${m?`<span lang="en" dir="ltr">${esc(m)}</span>`:''}</div>`;
+  return `<div class="rd-bub-word"><button type="button" class="wa-btn" aria-label="${esc(t('wa_listen'))}" onclick="wbwPlay(${r.wsel.i},${r.wsel.w},document.querySelector('.rd-sp .w.wsel'))">${gi('sound')}</button><b lang="ar" dir="rtl">${esc(ar)}</b>${m?`<span lang="en" dir="ltr">${esc(m)}</span>`:''}</div>`;
 }
 
 /* ---------------- Hear a word (Quran.com word-by-word audio) ---------------- */

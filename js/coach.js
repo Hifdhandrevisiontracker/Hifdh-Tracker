@@ -99,12 +99,12 @@ function coSummary(id){
   const n=coCounts(s),miss=s.list.filter(i=>s.res[i]==='m'||s.res[i]==='h');
   const great=!n.m&&!n.h;
   rdSheet(`${rdSheetHead(t('co_done_title'))}
-    <div class="co-sum"><div class="co-sum-big">${great?'🌟':'🤲'}</div>
+    <div class="co-sum"><div class="co-sum-big">${great?gi('star'):gi('leaf')}</div>
       <div class="mu" style="text-align:center">${esc(great?t('co_done_great'):t('co_done_keep'))}</div>
       <div class="co-sum-row"><span class="co-c">✓ ${n.c}</span><span class="co-h">~ ${n.h}</span><span class="co-m">✗ ${n.m}</span></div>
       <div class="mu" style="text-align:center;font-size:.8rem">${esc(s.title)} · ${esc(coMins(s.used))}</div>
     </div>
-    ${miss.length?`<button class="bigbtn" onclick="coStart([${miss.join(',')}],'${esc(t('co_retest_title'))}')">🔁 ${esc(tn('co_retest',miss.length))}</button>`:''}
+    ${miss.length?`<button class="bigbtn" onclick="coStart([${miss.join(',')}],'${esc(t('co_retest_title'))}')">${gi('loop')} ${esc(tn('co_retest',miss.length))}</button>`:''}
     <button class="g bigbtn" onclick="closeModal();setTab('coach')">${esc(t('co_back_coach'))}</button>`,t('co_done_title'));
 }
 const coMins=ms=>{const m=Math.max(1,Math.round((ms||0)/60000));return tn('co_min',m)};
@@ -153,10 +153,10 @@ function coPanelHtml(){
   const s=coActive();if(!s)return '';
   const i=coCur(s),n=coCounts(s);
   const top=`<div class="rd-test-lbl co-lbl"><b>${esc(t('co_title'))}</b> · ${esc(coRef(i))} · ${s.pos+1}/${s.list.length} · <span class="co-c">✓${n.c}</span> <span class="co-h">~${n.h}</span> <span class="co-m">✗${n.m}</span></div>`;
-  const pause=`<button class="g sm co-ic" aria-label="${esc(t('co_pause'))}" onclick="coQuit()">⏸</button>`;
+  const pause=`<button class="g sm co-ic" aria-label="${esc(t('co_pause'))}" onclick="coQuit()">${gi('pause')}</button>`;
   const back=s.pos?`<button class="g sm co-ic" aria-label="${esc(t('co_undo'))}" onclick="coBack()">↶</button>`:'';
   if(!s.rev)return `<div class="rd-test">${top}<div class="q-testbtns co-btns">${pause}${back}
-      <button class="g sm" onclick="coHint()">💡 ${esc(t('rd_hint'))}</button>
+      <button class="g sm" onclick="coHint()">${gi('bulb')} ${esc(t('rd_hint'))}</button>
       <button class="sm" onclick="coReveal()">${esc(t('co_show'))}</button></div></div>`;
   return `<div class="rd-test">${top}<div class="q-testbtns co-btns">${pause}
       <button class="sm co-bm" onclick="coGrade('m')">✗ ${esc(t('co_mistake'))}</button>

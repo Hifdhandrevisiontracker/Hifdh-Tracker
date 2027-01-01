@@ -1237,9 +1237,9 @@ function rCredits(){
 function rMethods(){
   const h=H();subHeader(h.methods_title,h.methods_tag);
   $('app').innerHTML=`<div class="card hp-intro">${h.methods_intro.map(p=>`<p>${esc(p)}</p>`).join('')}</div>
-    ${h.methods.map((m,k)=>`<details class="card hp-m"${k===0?' open':''}><summary><span class="hp-ico" aria-hidden="true">${m.ico}</span><span><b>${esc(m.name)}</b><span class="mu">${esc(m.short)}</span></span></summary>
+    ${h.methods.map((m,k)=>`<details class="card hp-m"${k===0?' open':''}><summary><span class="hp-ico" aria-hidden="true">${giText(m.ico)}</span><span><b>${esc(m.name)}</b><span class="mu">${esc(m.short)}</span></span></summary>
       <dl class="hp-dl">${m.parts.map(([a,b])=>`<dt>${esc(a)}</dt><dd>${esc(b)}</dd>`).join('')}</dl>
-      <div class="hp-best">${esc(m.best)}</div><div class="mu hp-tip">💡 ${esc(m.tip)}</div></details>`).join('')}
+      <div class="hp-best">${esc(m.best)}</div><div class="mu hp-tip">${gi('bulb')} ${esc(m.tip)}</div></details>`).join('')}
     <div class="sec">${esc(h.choose_title)}</div>
     <div class="list-card">${h.choose.map(([a,b])=>`<div class="hp-ch"><span>${esc(a)}</span><b>${esc(b)}</b></div>`).join('')}</div>
     <div class="sec">${esc(h.terms_title)}</div>
@@ -1249,7 +1249,7 @@ function rMethods(){
 }
 function rGuide(){
   const h=H();subHeader(h.guide_title,h.guide_tag);
-  $('app').innerHTML=h.guide.map(([ico,title,lines],k)=>`<details class="card hp-m"${k===0?' open':''}><summary><span class="hp-ico" aria-hidden="true">${ico}</span><span><b>${esc(title)}</b></span></summary>
-    <ul class="hp-ul">${lines.map(x=>`<li>${esc(x)}</li>`).join('')}</ul></details>`).join('')
-    +`<div class="row" style="gap:8px;margin-top:6px"><button class="g" style="flex:1" onclick="setTab('methods')">📚 ${esc(h.methods_title)}</button><button class="g" style="flex:1" onclick="setTab('credits')">🤝 ${esc(h.credits_title)}</button></div>`;
+  $('app').innerHTML=h.guide.map(([ico,title,lines],k)=>`<details class="card hp-m"${k===0?' open':''}><summary><span class="hp-ico" aria-hidden="true">${giText(ico)}</span><span><b>${esc(title)}</b></span></summary>
+    <ul class="hp-ul">${lines.map(x=>`<li>${giText(esc(x))}</li>`).join('')}</ul></details>`).join('')
+    +`<div class="row" style="gap:8px;margin-top:6px"><button class="g" style="flex:1" onclick="setTab('methods')">${gi('lib')} ${esc(h.methods_title)}</button><button class="g" style="flex:1" onclick="setTab('credits')">${gi('users')} ${esc(h.credits_title)}</button></div>`;
 }

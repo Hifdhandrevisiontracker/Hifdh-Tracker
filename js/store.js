@@ -124,28 +124,28 @@ const api={
         const totalDoneJuz=completedJuzCount(s);
 
         if(newF>=TOTAL&&oldF<TOTAL){
-          celebrate={ico:'👑',title:t('cel_khatmah_t'),body:t('cel_khatmah_b')};
+          celebrate={title:t('cel_khatmah_t'),body:t('cel_khatmah_b')};
         }else if(newlyDoneJuz.length&&newF>oldF){
           const j=newlyDoneJuz[newlyDoneJuz.length-1];
-          celebrate={ico:'🏔️',title:t('cel_juz_t',{j}),body:t('cel_juz_b',{j,n:totalDoneJuz})};
+          celebrate={title:t('cel_juz_t',{j}),body:t('cel_juz_b',{j,n:totalDoneJuz})};
         }else if(newlyDoneSurahs.length&&newF>oldF){
           const nm=newlyDoneSurahs.map(i=>SURAH_AT_PAGE[i][1]);
           const label=nm.length===1?t('surah_one',{name:nm[0]}):t('surahs_few',{list:tList(nm)});
-          celebrate={ico:'✨',title:t('cel_surah_t',{label}),body:t('cel_surah_b',{label})};
+          celebrate={title:t('cel_surah_t',{label}),body:t('cel_surah_b',{label})};
         }
       }else if(String(key).startsWith('r')){
         if(task.isCustom){
-          if(task.wrapped)celebrate={ico:'🔄',title:t('cel_round_t'),body:t('cel_round_b')};
+          if(task.wrapped)celebrate={title:t('cel_round_t'),body:t('cel_round_b')};
         }else if(task.isTikrar){
-          if(task.tourDay===6)celebrate={ico:'🔄',title:t('cel_tour_t',{n:task.tourNum}),body:t('cel_tour_b',{next:task.after.tourNum})};
+          if(task.tourDay===6)celebrate={title:t('cel_tour_t',{n:task.tourNum}),body:t('cel_tour_b',{next:task.after.tourNum})};
         }else{
           const chunks=(Array.isArray(s.chunks)&&s.chunks.length)?s.chunks:[0];
           const wrapped=task.wrapped!==undefined?task.wrapped:false;
           const wrappedPeriod=task.wrappedPeriod!==undefined?task.wrappedPeriod:(task.c+1>=chunks.length);
           if(wrapped){
             celebrate=wrappedPeriod
-              ?{ico:'🌟',title:t('cel_period_t',{p:task.p}),body:t('cel_period_b',{p:task.p,next:task.p+1})}
-              :{ico:'🔄',title:t('cel_cycle_t',{c:task.c+1}),body:t('cel_cycle_b',{c:task.c+1,chunk:chunkName(task.n)})};
+              ?{title:t('cel_period_t',{p:task.p}),body:t('cel_period_b',{p:task.p,next:task.p+1})}
+              :{title:t('cel_cycle_t',{c:task.c+1}),body:t('cel_cycle_b',{c:task.c+1,chunk:chunkName(task.n)})};
           }
         }
       }
