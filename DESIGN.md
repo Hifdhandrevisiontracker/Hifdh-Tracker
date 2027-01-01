@@ -39,6 +39,12 @@ Do not use it as wallpaper or decoration. It always shows real progress.
 - Switcher (`.seg`, `.seg3`, `.switch-pill`): a rounded track with the chosen option raised.
 - Menu: a floating pill. In the Mushaf it sits flat on the edge so nothing covers the page.
 
+## The Mushaf page
+- The page fills the screen: no frame, no card. Only a soft shadow on the spine side.
+- Near-black on warm white (`--rd-page`), with its own night colours. Never the app's glow.
+- The words, marks and line breaks are exact. `mpFitDk()` only changes size and spacing.
+- Ayah numbers: thin circle, pale fill. Gold = has similar ayahs. Filled = bookmarked.
+
 ## Motion
 - Things settle: `--spring` with `--t-spring`. The star's rays draw in order.
 - Always respect `prefers-reduced-motion`.
