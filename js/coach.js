@@ -68,6 +68,7 @@ function coOpen(s){
   const r=rdState();
   s._t=Date.now();s.rev=false;
   r.coach=s;r.sel=null;r.selTo=null;
+  r.ui=false;rdApplyUi();
   if(!r.test){r.test=true;r.shown=new Set();r.hint=new Set();const el=$('rd');if(el)el.classList.add('test')}
   rdMarkAll();rdUpdateAbar();rdRefit();
 }

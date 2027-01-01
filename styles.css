@@ -744,9 +744,9 @@ button.lang-opt:active{transform:scale(.98)}
 .bnav{transition:transform var(--t-med) var(--ease)}
 body.rd-on{overflow:hidden}
 body.rd-on .wrap{height:0;padding:0;overflow:hidden}
-body.rd-nav-off:not(.rd-bar-on) .bnav{transform:translateY(105%)}
-body.rd-bar-on .bnav{transform:translateY(105%)}
-body.rd-on .toast{bottom:calc(var(--nav-h) + 24px + env(safe-area-inset-bottom))}
+/* no bottom menu in the Mushaf: the back arrow in the top bar leaves it */
+body.rd-on .bnav{display:none!important}
+body.rd-on .toast{bottom:calc(100px + env(safe-area-inset-bottom))}
 
 .rd{
   --rd-page:#fffef9;--rd-tx:#12110f;--rd-mu:#77736a;--rd-bar:rgba(255,254,249,.97);--rd-line:#e9e5da;--rd-sh:60,52,34;--rd-sha:.17;--rd-stroke:.3px;
@@ -754,7 +754,7 @@ body.rd-on .toast{bottom:calc(var(--nav-h) + 24px + env(safe-area-inset-bottom))
   position:fixed;inset:0;z-index:30;background:var(--rd-page);color:var(--rd-tx);overflow:hidden;
   -webkit-user-select:none;user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent;
 }
-.rd[data-ui="1"]{--rd-st:57px;--rd-sb:calc(var(--nav-h) + var(--pl-h))}
+/* --rd-st / --rd-sb never depend on data-ui: the bars slide over the page, so a tap moves no text */
 .rd.cmf{--mp-py:12px;--mp-px:12px}
 .rd.has-bar{--rd-sb:var(--tb-h)}
 .rd.has-bar .rd-player{display:none}
@@ -789,7 +789,7 @@ body.rd-on .toast{bottom:calc(var(--nav-h) + 24px + env(safe-area-inset-bottom))
 }
 .rd-probe{position:absolute;left:0;width:0;visibility:hidden;pointer-events:none;
   top:calc(env(safe-area-inset-top) + var(--rd-ct) + var(--mp-py));bottom:calc(env(safe-area-inset-bottom) + var(--rd-cb) + var(--mp-py))}
-.rd-list{max-width:600px;margin:0 auto;padding:6px 16px 90px}
+.rd-list{max-width:600px;margin:0 auto;padding:36px 16px 90px}
 .rd-track{position:absolute;inset:0}
 .rd-sp{position:absolute;inset:0;display:flex;direction:rtl;will-change:transform}
 .rd-msg{height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;gap:6px;padding:20px;color:var(--rd-mu)}
@@ -907,8 +907,6 @@ button.rv-opt.on .list-title{color:var(--ac)}
 @media (prefers-reduced-motion:reduce){.rd-top,.rd-player,.bnav,.rd-hl{transition:none}}
 
 /* night mode reader: dark bottom bar too */
-body.rd-night .bnav{background:rgba(18,36,30,.96);border-top-color:#2a4037;color:#9db0a6}
-body.rd-night .bnav button{color:#9db0a6}
 
 .rd-back{font-size:30px;line-height:1;margin-inline-end:2px}
 html[dir="rtl"] .rd-back{transform:scaleX(-1)}
@@ -931,10 +929,10 @@ html[dir="rtl"] .rd-back{transform:scaleX(-1)}
 .rd-bub-row button:active{background:var(--ac2);transform:none}
 
 /* player bar (shown with the other bars) */
-.rd-player{position:absolute;left:0;right:0;bottom:calc(var(--nav-h) + env(safe-area-inset-bottom));z-index:5;height:var(--pl-h);box-sizing:border-box;
-  background:var(--rd-bar);border-top:1px solid var(--rd-line);padding:4px 8px 4px;display:flex;flex-direction:column;justify-content:center;
+.rd-player{position:absolute;left:0;right:0;bottom:0;z-index:5;height:calc(var(--pl-h) + env(safe-area-inset-bottom));box-sizing:border-box;
+  background:var(--rd-bar);border-top:1px solid var(--rd-line);padding:4px 8px calc(4px + env(safe-area-inset-bottom));display:flex;flex-direction:column;justify-content:center;
   -webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);transition:transform var(--t-med) var(--ease)}
-.rd[data-ui="0"] .rd-player{transform:translateY(calc(100% + var(--nav-h) + 8px));pointer-events:none}
+.rd[data-ui="0"] .rd-player{transform:translateY(calc(100% + 8px));pointer-events:none}
 .rd-pl-top{display:flex;align-items:center;justify-content:space-between;gap:8px;min-height:22px;padding:0 6px}
 .rd-pl-rec{min-height:0;height:24px;padding:0 8px;border-radius:8px;background:transparent;border:0;color:var(--rd-mu);font-size:.76rem;font-weight:600;display:inline-flex;align-items:center;gap:4px;max-width:62%}
 .rd-pl-rec span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
@@ -1346,10 +1344,6 @@ button.card:active{transform:none;background:var(--card2)}
 .bnav button svg{width:20px;height:20px;padding:8px}
 .bnav button.active{color:var(--hd)}
 .bnav button.active svg{background:var(--ac-btn);color:var(--ac-btn-tx)}
-/* In the Mushaf the menu sits flat on the edge, so nothing floats over the page */
-body.rd-on{--nav-h:64px}
-body.rd-on .bnav{left:0;right:0;bottom:0;max-width:none;border-width:1px 0 0;border-radius:0;box-shadow:none;padding:2px 4px env(safe-area-inset-bottom)}
-body.rd-night .bnav button.active{color:#ece8de}
 .toast{border-radius:999px;font-weight:500}
 
 /* Motion that settles */
@@ -1417,8 +1411,7 @@ body.rd-night .bnav button.active{color:#ece8de}
 .rd-backto::before{content:'';position:absolute;inset:-5px 0}      /* a bigger touch area than it looks */
 .rd-backto[hidden],.rd.has-bar .rd-backto{display:none}
 .rd.has-back{--rd-cb:46px}
-.rd[data-ui="1"].has-back:not(.has-bar){--rd-sb:calc(var(--nav-h) + var(--pl-h) + 42px)}
-.rd[data-ui="1"] .rd-backto{bottom:calc(env(safe-area-inset-bottom) + var(--nav-h) + var(--pl-h) + 4px)}
+.rd[data-ui="1"] .rd-backto{bottom:calc(env(safe-area-inset-bottom) + var(--pl-h) + 4px)}
 .sl-row{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
 .sl-c{min-height:44px;padding:4px 6px;font-size:.8rem;font-weight:500;background:var(--card2);color:var(--tx);border:1px solid var(--bd)}
 .sl-c.on{background:var(--ac-btn);color:var(--ac-btn-tx);border-color:transparent}

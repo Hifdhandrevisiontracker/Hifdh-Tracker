@@ -1,6 +1,6 @@
 /* ==========================================================================
    My Companion — Qur'an tab: the reading screen (Steps 13 + 14)
-   • Exact 15-line Madinah (1421H) Mushaf pages, fitted between the bars (or the whole screen when they are hidden)
+   • Exact 15-line Madinah (1421H) Mushaf pages, fitted to the whole screen; the bars slide over the page, so the text never moves
    • Swipe to turn pages · tap anywhere to show/hide the bars · press and hold an ayah for its menu
    • Sheets: translation, search, bookmarks, reading settings, text sources · Go-to page: reader-goto.js · Audio: audio.js
    ========================================================================== */
@@ -64,7 +64,7 @@ function rdShellHtml(r){
   const ib=(fn,label,glyph,cls)=>`<button type="button" class="rd-ib${cls?' '+cls:''}" aria-label="${esc(label)}" onclick="${fn}">${glyph}</button>`;
   return `<div class="rd${r.night?' night':''}${r.test?' test':''}${r.fit==='fill'?'':' cmf'}" id="rd" data-ui="${r.ui?1:0}" data-view="${r.view}" onclick="rdRootClick(event)" oncontextmenu="return false">
     <div class="rd-top">
-      ${RD_RET?`<button type="button" class="rd-ib rd-back" aria-label="${esc(t('btn_back'))}" onclick="rdBack()">‹</button>`:''}
+      <button type="button" class="rd-ib rd-back" aria-label="${esc(t('btn_back'))}" onclick="rdBack()">‹</button>
       ${ib('openReaderGoto()',t('rd_goto'),RD_ICO.goto,'rd-goto')}
       <button type="button" class="rd-title" onclick="openSurahInfo()" aria-label="${esc(t('si_title'))}"><b id="rdT1"></b><span id="rdT2"></span></button>
       ${ib("openReaderGoto('bm')",t('rv_bookmarks'),RD_ICO.bm)}${ib('openReaderTrPicker()',t('tp_title'),RD_ICO.globe)}${ib('openReaderMenu()',t('rv_menu'),RD_ICO.more)}
@@ -99,19 +99,16 @@ function rQuran(){
 function rdLeave(){
   if(rdState().coach&&typeof coPause==='function')coPause(true);
   RD_TOK++;RD_PANELS=null;RD_BUSY=false;clearTimeout(RD_LPT);RD_PT=null;
-  document.body.classList.remove('rd-on','rd-nav-off','rd-night');
+  document.body.classList.remove('rd-on','rd-night');
   setTimeout(wkSync,0);
   const root=$('rdRoot');if(root)root.innerHTML='';
 }
 function rdApplyUi(){
   const r=rdState(),el=$('rd');if(!el)return;
   el.dataset.ui=r.ui?'1':'0';
-  document.body.classList.toggle('rd-nav-off',!r.ui);
 }
-function rdToggleUi(){
-  const r=rdState();r.ui=!r.ui;rdApplyUi();
-  rdRefit();                                    // the page is re-fitted: between the bars, or the whole screen
-}
+/* The bars only slide over the page: nothing is re-fitted here, so the reader keeps their place */
+function rdToggleUi(){const r=rdState();r.ui=!r.ui;rdApplyUi()}
 /* Re-fit the three pages after the space around them changed (the words stay where they are, only the spacing moves) */
 function rdRefit(){
   if(rdState().view==='page'&&RD_PANELS&&RD_PANELS[1].isConnected){
@@ -225,7 +222,7 @@ function rdFitPanel(panel){
   const size=Math.min(...mps.map((mp,k)=>mpSizeDk(mp,box[k][0],box[k][1],HF)));   // facing pages use the same letter size
   mps.forEach((mp,k)=>mpFitDk(mp,box[k][0],box[k][1],size));
 }
-/* Height a page has while the bars are hidden. The letter size is chosen from this, so it stays the same when the menu opens */
+/* Height of a page without the test bar. The letter size is chosen from this, so it stays the same in test mode */
 function rdFullH(){const e=$('rdProbe');return e?e.clientHeight:0}
 
 /* Space for the text inside a page (without its margins) */
@@ -548,7 +545,7 @@ function rdPtrUp(e){
   if(Math.abs(e.clientX-p.x)<10&&Math.abs(e.clientY-p.y)<10&&dt<700){RD_TAPT=Date.now();rdTap(p.tgt)}
 }
 /* A plain tap shows/hides the bars. Tapping a word of the selected ayah marks just that word. Tapping elsewhere closes the menu. */
-/* The page is repainted when the bars toggle, so the click that follows a tap can land on the outer box: ignore it */
+/* The click that follows a tap can land on the outer box: ignore it */
 function rdRootClick(e){if(e.target!==e.currentTarget||Date.now()-RD_TAPT<600)return;rdTap(null)}
 function rdTap(target){
   const r=rdState();
@@ -679,7 +676,7 @@ function rdUpdateAbar(){
   const el=$('rd');
   if(r.test&&r.coach&&typeof coPanelHtml==='function'){
     rdBubbleHide();bar.hidden=false;bar.classList.add('tst');bar.innerHTML=coPanelHtml();
-    if(el)el.classList.add('has-bar');document.body.classList.add('rd-bar-on');return;
+    if(el)el.classList.add('has-bar');return;
   }
   if(r.test){
     rdBubbleHide();
@@ -695,12 +692,10 @@ function rdUpdateAbar(){
       </div></div>`;
     rdTestPlayUpd();
     if(el)el.classList.add('has-bar');
-    document.body.classList.add('rd-bar-on');
     return;
   }
   bar.hidden=true;bar.innerHTML='';bar.classList.remove('tst');
   if(el)el.classList.remove('has-bar');
-  document.body.classList.remove('rd-bar-on');
   if(r.sel==null)rdBubbleHide();
 }
 /* Play the selected range (Repeat and speed from the player still apply) */
@@ -791,6 +786,7 @@ function rdToggleTest(){
   const r=rdState();
   if(r.test&&r.coach&&typeof coPause==='function')coPause();
   r.test=!r.test;r.shown=new Set();r.hint=new Set();r.sel=null;
+  if(r.test){r.ui=false;rdApplyUi()}                // the top bar would cover the first line
   const el=$('rd');if(el)el.classList.toggle('test',r.test);
   if(r.view==='list')rdPaint();else{rdUpdateAbar();rdRefit()}
 }
