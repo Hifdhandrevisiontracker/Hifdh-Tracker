@@ -24,7 +24,11 @@ function sv(k,v){
 
 /* ------------------------------- Safety ------------------------------- */
 const esc=t=>String(t==null?'':t).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const encAttr=t=>encodeURIComponent(t).replace(/'/g,'%27');
+/* Half of an emoji (left when a name is cut at a length limit) would make encodeURIComponent crash. */
+const wellFormed=t=>String(t==null?'':t).replace(/[\uD800-\uDBFF][\uDC00-\uDFFF]|[\uD800-\uDFFF]/g,m=>m.length===2?m:'');
+const encAttr=t=>encodeURIComponent(wellFormed(t)).replace(/'/g,'%27');
+/* A text value used inside onclick="fn(...)". esc() is NOT enough there: the browser turns &#39; back into a quote. */
+const jsArg=t=>`decodeURIComponent('${encAttr(t)}')`;
 
 function safeExternalUrl(raw){
   if(!raw)return null;

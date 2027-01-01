@@ -50,6 +50,16 @@ function isRestDay(dateStr,st){
   const s=st||(typeof loadState==='function'?loadState():null);
   return Boolean(s&&s.method==='custom'&&Array.isArray(s.restDays)&&s.restDays.includes(weekdayOf(dateStr)));
 }
+/* A day that never breaks the streak: a rest day, or a day the plan leaves empty
+   (e.g. a weekday left blank in the fixed weekly revision schedule). */
+function isOffDay(day,dateStr,st){
+  if(day)return Boolean(day.rest||(Array.isArray(day.r)&&!day.n&&!day.sb&&!day.r.length&&!(day.x||[]).length));
+  const s=st||loadState();
+  if(isRestDay(dateStr,s))return true;
+  return s.method==='custom'&&s.mode==='revision'&&s.crType==='weekly'
+    &&!(s.crTasks||[]).some(x=>String(x||'').trim())
+    &&!parsePageRanges((s.crWeekly||[])[weekdayOf(dateStr)]).length;
+}
 /* "1-20, 45, 582-604" → [1..20,45,582..604] */
 function parsePageRanges(txt){
   const out=[];const seen=new Set();

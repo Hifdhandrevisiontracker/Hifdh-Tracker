@@ -586,8 +586,8 @@ function importData(inp){
     if(!o||o.app!=='hifdh'||!o.state||typeof o.state!=='object'||!o.days||typeof o.days!=='object')throw new Error(t('bk_invalid'));
     const now=Date.now();
     const days={};
-    Object.keys(o.days).forEach(k=>{const d=o.days[k];if(/^\d{4}-\d{2}-\d{2}$/.test(k)&&d&&Array.isArray(d.r)&&Array.isArray(d.u))days[k]=Object.assign({},d,{mt:now})});
-    const notes=Array.isArray(o.notes)?o.notes.filter(n=>n&&typeof n==='object'&&n.id!=null).map(n=>Object.assign({},n,{html:sanitizeHtml(n.html||esc(n.body||''))})):[];
+    Object.keys(o.days).forEach(k=>{const d=o.days[k];if(/^\d{4}-\d{2}-\d{2}$/.test(k)&&d&&Array.isArray(d.r)&&Array.isArray(d.u))days[k]=Object.assign({},d,{u:d.u.filter(x=>/^(n|sb|[rx]\d+)$/.test(x)),mt:now})});
+    const notes=Array.isArray(o.notes)?o.notes.filter(n=>n&&typeof n==='object'&&n.id!=null).map((n,i)=>Object.assign({},n,{id:Number.isFinite(Number(n.id))?Number(n.id):now+i,html:sanitizeHtml(n.html||esc(n.body||''))})):[];
     const msg=t('bk_confirm',{d:Object.keys(days).length,n:notes.length});
     if(!confirm(msg))return;
     const cur=loadState();

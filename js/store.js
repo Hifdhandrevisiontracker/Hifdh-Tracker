@@ -73,18 +73,18 @@ const api={
     sv('hifdh_days',days);
     const strip=[];
     // s: 0 nothing · 1 started · 2 all done · 3 rest day (never breaks the streak)
-    for(let i=27;i>=0;i--){const d=addDays(today,-i);const o=days[d];strip.push({d,s:(o&&o.rest)||(!o&&isRestDay(d,s))?3:(o?(allDone(o)?2:(anyDone(o)?1:0)):0)})}
+    for(let i=27;i>=0;i--){const d=addDays(today,-i);const o=days[d];strip.push({d,s:isOffDay(o,d,s)?3:(o?(allDone(o)?2:(anyDone(o)?1:0)):0)})}
     let streak=0;
     for(let k=27;k>=0;k--){const x=strip[k];if(x.s===2){streak++;continue}if(x.s===3||k===27)continue;break}
     if(streak>=26){ // longer than the strip: keep counting back
-      for(let i=28;i<400;i++){const d=addDays(today,-i),o=days[d];if(o&&allDone(o)){streak++;continue}if((o&&o.rest)||(!o&&isRestDay(d,s)))continue;break}
+      for(let i=28;i<400;i++){const d=addDays(today,-i),o=days[d];if(o&&allDone(o)){streak++;continue}if(isOffDay(o,d,s))continue;break}
     }
     // Best streak ever (within the saved history) and active days in the last 30
     let best=0,run=0;
     for(let i=399;i>=0;i--){
       const d=addDays(today,-i),o=days[d];
       if(o&&allDone(o)){run++;if(run>best)best=run}
-      else if((o&&o.rest)||(!o&&isRestDay(d,s))||i===0){}
+      else if(isOffDay(o,d,s)||i===0){}
       else run=0;
     }
     best=Math.max(best,streak);

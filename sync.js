@@ -137,14 +137,14 @@ function calcActivityMetrics(daysObj){
     const key=addDays(today,-offset);
     const d=days[key];
     if(isValidDay(d)&&allDone(d)){streak++;offset++}
-    else if((d&&d.rest)||(!d&&typeof isRestDay==='function'&&isRestDay(key))){offset++}   // rest days never break a streak
+    else if(isOffDay(d,key)){offset++}   // rest days never break a streak
     else break;
   }
   return{activeDays30,streak,doneToday,startedToday};
 }
 
 function displayName(s,user){
-  return String(s.name||user.displayName||user.name||'Member').trim().slice(0,32)||'Member';
+  return wellFormed(String(s.name||user.displayName||user.name||'Member').trim().slice(0,32))||'Member';
 }
 
 function memberSummary(s,user,daysObj){
@@ -420,7 +420,10 @@ async function runCloudSync(trigger='auto'){
     const localDays=cleanDays(loadDays());
     const localNotes=loadNotes();
     const firstKey='hifdh_first_sync_'+user.uid;
-    const isFirst=!LS.getItem(firstKey);
+    // Shared phone: if another account synced here last, the data on this phone may be theirs,
+    // so ask again instead of silently merging it into this account.
+    const lastUid=LS.getItem('hifdh_last_uid');
+    const isFirst=!LS.getItem(firstKey)||Boolean(lastUid&&lastUid!==user.uid);
 
     let mode='merge';
     if(cloudS&&isFirst){
@@ -453,7 +456,7 @@ async function runCloudSync(trigger='auto'){
     delete syncState.aiKey;
     await m.setDoc(userRef,cloudSafeDoc(syncState,finalDays,finalDeleted));
 
-    LS.setItem(firstKey,'1');
+    LS.setItem(firstKey,'1');LS.setItem('hifdh_last_uid',user.uid);
     if(snapshotLocal()===startSnap){
       sv('hifdh_state',finalState);
       sv('hifdh_days',finalDays);
@@ -674,7 +677,7 @@ async function sendNudge(toUid,toName){
     const day=Math.floor(Date.now()/DAY_MS);
     const id=`${user.uid}_${toUid}_${day}`;
     await m.setDoc(m.doc(db,'nudges',id),{
-      fromUid:user.uid,fromName:displayName(loadState(),user).slice(0,30),
+      fromUid:user.uid,fromName:wellFormed(displayName(loadState(),user).slice(0,30)),
       toUid,circleCode:circle.id,day,createdAt:Date.now()
     });
     toast(t('ci_nudge_sent',{name:toName}));
@@ -882,6 +885,8 @@ async function signInGoogle(){
 async function signOutCloud(){
   try{
     const {auth,m}=await ensureFb();
+    // Upload changes still waiting to sync first (but never hang when offline).
+    if(syncTimer){clearTimeout(syncTimer);syncTimer=null;await Promise.race([runCloudSync('auto'),new Promise(r=>setTimeout(r,4000))])}
     clearTimeout(syncTimer);syncTimer=null;
     await m.signOut(auth);
     LS.removeItem('hifdh_has_auth');
@@ -913,6 +918,8 @@ async function deleteCloudAccount(){
       const ns=await m.getDocs(m.query(m.collection(db,'nudges'),m.where(field,'==',user.uid))).catch(()=>null);
       if(ns)for(const d of ns.docs)await m.deleteDoc(d.ref).catch(()=>{});
     }
+    const mySug=await m.getDocs(m.query(m.collection(db,'lesson_suggestions'),m.where('authorUid','==',user.uid))).catch(()=>null);
+    if(mySug)for(const d of mySug.docs)await m.deleteDoc(d.ref).catch(()=>{});
     await m.deleteDoc(m.doc(db,'users',user.uid));
 
     await m.deleteUser(user);
@@ -979,7 +986,7 @@ function circleCardHtml(){
   let nudgeBanner='';
   if(CLOUD_STATE.nudges&&CLOUD_STATE.nudges.length){
     nudgeBanner=CLOUD_STATE.nudges.map(n=>`<div class="media-box nudge-box">
-      <div class="row"><b>🔔 ${esc(t('ci_nudged_you',{name:n.fromName||t('ci_partner')}))}</b><button class="g sm" onclick="dismissNudge('${esc(n.id)}')">${esc(t('ci_dismiss'))}</button></div>
+      <div class="row"><b>🔔 ${esc(t('ci_nudged_you',{name:n.fromName||t('ci_partner')}))}</b><button class="g sm" onclick="dismissNudge(${jsArg(n.id)})">${esc(t('ci_dismiss'))}</button></div>
       <div style="font-size:.86rem;margin-top:4px">${esc(t('ci_nudge_text'))}</div>
     </div>`).join('');
   }
@@ -1022,7 +1029,7 @@ function circleCardHtml(){
             <div class="mu">${esc(t('juz_n',{n:(Number(mInfo.juz)||0)+'/30'}))} · ${esc(tn('amt_pages',Number(mInfo.pages)||0))}</div>
           </div>
         </div>
-        ${!isMe?`<button class="g sm" onclick="sendNudge('${esc(uid)}',decodeURIComponent('${encAttr(mInfo.name||t('ci_partner'))}'))">👋 ${esc(t('ci_nudge'))}</button>`:''}
+        ${!isMe?`<button class="g sm" onclick="sendNudge(${jsArg(uid)},decodeURIComponent('${encAttr(mInfo.name||t('ci_partner'))}'))">👋 ${esc(t('ci_nudge'))}</button>`:''}
       </div>`;
     }).join('')}</div>
     <div class="row" style="margin-top:12px;padding-top:10px;border-top:1px solid var(--bd)">
@@ -1098,8 +1105,8 @@ function communityLessonsHtml(s){
       ${safeExternalUrl(n.link)?`<div style="margin:4px 0"><a href="${esc(safeExternalUrl(n.link))}" target="_blank" rel="noopener noreferrer" style="font-size:.86rem">🔗 ${esc(t('lib_open_link'))}</a></div>`:''}
       <div class="note-reader" dir="auto" style="font-size:.9rem;line-height:1.6;margin-top:6px;max-height:220px;overflow:auto">${sanitizeHtml(n.html||'')}</div>
       <div class="row" style="margin-top:10px;justify-content:flex-end;gap:6px">
-        ${adminHere?`<button class="g sm" style="color:var(--danger)" onclick="rejectSuggestion('${esc(n.docId)}')">✕ ${esc(t('cl_reject'))}</button><button class="sm" onclick="approveSuggestion('${esc(n.docId)}')">✓ ${esc(t('cl_approve'))}</button>`
-          :`<span class="mu" style="flex:1">⏳ ${esc(t('cl_waiting'))}</span><button class="g sm" onclick="rejectSuggestion('${esc(n.docId)}')">${esc(t('btn_delete'))}</button>`}
+        ${adminHere?`<button class="g sm" style="color:var(--danger)" onclick="rejectSuggestion(${jsArg(n.docId)})">✕ ${esc(t('cl_reject'))}</button><button class="sm" onclick="approveSuggestion(${jsArg(n.docId)})">✓ ${esc(t('cl_approve'))}</button>`
+          :`<span class="mu" style="flex:1">⏳ ${esc(t('cl_waiting'))}</span><button class="g sm" onclick="rejectSuggestion(${jsArg(n.docId)})">${esc(t('btn_delete'))}</button>`}
       </div></div>`).join('');
   }
   if(!list.length){
@@ -1117,8 +1124,8 @@ function communityLessonsHtml(s){
       ${safeLink&&!yt?`<div style="margin:4px 0"><a href="${esc(safeLink)}" target="_blank" rel="noopener noreferrer" style="font-size:.86rem">🔗 ${esc(t('lib_open_link'))}</a></div>`:''}
       <div class="note-reader" dir="auto" style="font-size:.92rem;line-height:1.6;margin-top:8px;overflow-x:auto">${sanitizeHtml(n.html||'')}</div>
       ${adminHere?`<div class="row" style="margin-top:12px;padding-top:10px;border-top:1px solid var(--bd);justify-content:flex-end;gap:6px">
-        <button class="g sm" onclick="openCommunityComposer('${esc(docKey)}')">✏️ ${esc(t('btn_edit'))}</button>
-        <button class="g sm" style="color:var(--danger)" onclick="deleteCommunityLesson('${esc(docKey)}')">🗑️ ${esc(t('btn_delete'))}</button>
+        <button class="g sm" onclick="openCommunityComposer(${jsArg(docKey)})">✏️ ${esc(t('btn_edit'))}</button>
+        <button class="g sm" style="color:var(--danger)" onclick="deleteCommunityLesson(${jsArg(docKey)})">🗑️ ${esc(t('btn_delete'))}</button>
       </div>`:''}
     </div>`;
   }).join('');

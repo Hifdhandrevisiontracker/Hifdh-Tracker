@@ -91,6 +91,7 @@ service cloud.firestore {
     // ---------- Lesson suggestions: anyone signed in suggests, an admin approves ----------
     match /lesson_suggestions/{sid} {
       allow create: if signedIn()
+        && sid.matches('^[A-Za-z0-9_-]{1,64}$')
         && request.resource.data.keys().hasOnly(['title','cat','link','html','authorUid','authorName','createdAt'])
         && request.resource.data.authorUid == me()
         && request.resource.data.title is string && request.resource.data.title.size() >= 1 && request.resource.data.title.size() <= 140
