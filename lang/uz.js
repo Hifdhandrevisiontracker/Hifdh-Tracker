@@ -477,5 +477,26 @@ Object.assign(I18N.uz,{
   rs_soon:'Keyingi yangilanişda qöşiladi, In Shaa Allah.',
   rs_tab_tr:'Tarjima',
   rs_tab_tafsir:'Tafsir',
-  rs_tab_gram:'Grammatika'
+  rs_tab_gram:'Grammatika',
+  /* reading tools, white look */
+  ad_btn_ok:'Saqlangan',
+  ad_btn_l:'{s} surasini yuklaş',
+  ad_btn_ok_l:'{s} saqlangan. Öçiriş uçun bosing',
+  ad_btn_run_l:'{s} yuklanmoqda: {p}%',
+  ad_pick:'Qaysi sura?',
+  ad_all_recs:'Barça qorilar va yuklamalar',
+  rd_back_to:'{p}-sahifaga qaytiş',
+  rds_awake:'Ekran öçmasin',
+  rds_awake_sub:'Öqiş yoki tinglaş paytida. Teginiş yoki tilovat bölmasa, 10 daqiqadan keyin töxtaydi.',
+  sl_title:'Uyqu taymeri',
+  sl_off:'Öçiq',
+  sl_min:'{n} daqiqa',
+  sl_end:'Sura oxiri',
+  sl_left:'{n} daqiqa qoldi',
+  sl_done:'Uyqu taymeri: tilovat töxtadi',
+  of_title:'Internet yöq',
+  of_title_err:'Bu tilovatni ijro etib bölmadi',
+  of_sub:'{r} öqigan {s} surasiga ulanib bölmadi. U bu telefonda quyidagi qorilar bilan saqlangan:',
+  set_theme_ivory:'Fil suyagi',
+  set_theme_white:'Oq'
 });

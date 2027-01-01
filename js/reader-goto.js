@@ -36,6 +36,7 @@ function fpBack(){
 let GT_OPEN=false, GT_TAB='surah', GT_Q='';
 function openReaderGoto(tab){
   if(tab)GT_TAB=tab;
+  if(!AU.data)auInit().then(rtDlSync).catch(()=>{});
   GT_OPEN=true;
   gtRender();
   if(GT_TAB==='juz'&&!QTXT.ar)loadQText('ar').then(()=>{if(GT_OPEN&&GT_TAB==='juz')gtRender(true)}).catch(()=>{});
@@ -72,11 +73,11 @@ function gtSurahRows(filter){
     any=true;
     if(!f&&j!==lastJ){h+=`<div class="gt-juzh"><span>${esc(t('juz_n',{n:j}))}</span><span>${JUZ_START[j]}</span></div>`;lastJ=j}
     const p=pageOfAyah(s,1);
-    h+=`<button type="button" class="gt-srow" onclick="rdGo(${p})">
+    h+=`<div class="gt-srw"><button type="button" class="gt-srow" onclick="rdGo(${p})">
       <span class="gt-no">${s}</span>
       <span class="gt-nm"><b>${esc(surahName(s-1))}</b><small>${esc(gtMeta(s))}</small></span>
       <span class="gt-pg">${p}</span>
-    </button>`;
+    </button>${rtDlBtn([s])}</div>`;
   }
   if(!any)h=`<div class="mu" style="margin:16px 4px">${esc(t('rv_search_none'))}</div>`;
   return h;

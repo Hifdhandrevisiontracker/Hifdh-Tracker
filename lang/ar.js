@@ -479,5 +479,26 @@ Object.assign(I18N.ar,{
   rs_soon:'قريبًا في تحديث قادم إن شاء الله.',
   rs_tab_tr:'الترجمة',
   rs_tab_tafsir:'التفسير',
-  rs_tab_gram:'الإعراب'
+  rs_tab_gram:'الإعراب',
+  /* reading tools, white look */
+  ad_btn_ok:'محفوظة',
+  ad_btn_l:'تنزيل {s}',
+  ad_btn_ok_l:'{s} محفوظة. اضغط لحذفها',
+  ad_btn_run_l:'جارٍ تنزيل {s}: {p}%',
+  ad_pick:'أي سورة؟',
+  ad_all_recs:'كل القرّاء والتنزيلات',
+  rd_back_to:'العودة إلى صفحة {p}',
+  rds_awake:'إبقاء الشاشة مضاءة',
+  rds_awake_sub:'أثناء القراءة أو الاستماع. تتوقف بعد 10 دقائق دون لمس أو تلاوة.',
+  sl_title:'مؤقت النوم',
+  sl_off:'إيقاف',
+  sl_min:'{n} دقيقة',
+  sl_end:'نهاية السورة',
+  sl_left:'بقي {n} د',
+  sl_done:'مؤقت النوم: توقفت التلاوة',
+  of_title:'لا يوجد إنترنت',
+  of_title_err:'تعذّر تشغيل هذه التلاوة',
+  of_sub:'تعذّر الوصول إلى {s} بصوت {r}. وهي محفوظة على هذا الهاتف بصوت:',
+  set_theme_ivory:'عاجي',
+  set_theme_white:'أبيض'
 });

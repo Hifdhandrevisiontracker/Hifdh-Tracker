@@ -9,7 +9,7 @@ const DEFAULTS={
   studyDaysPerWeek:6,planCommittedAt:'',
   chunks:[5,10,15,0],cycle:0,juz:1,period:1,
   tourDay:1,tourNum:1,
-  theme:'system',color:'emerald',
+  theme:'system',paper:'ivory',color:'emerald',
   tasbihMode:'ayah',tasbihPhrase:'SubḥānAllāh',
   tasbih:0,tasbihTarget:40,tasbihTotal:0,tasbihTheme:'emerald',
   folders:['Tajweed Lessons','Mutashabihat','Tafsir & Reflections'],

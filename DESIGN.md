@@ -15,7 +15,7 @@ An eight-pointed star with 30 rays. One ray = one juz, filling as it is memorise
 Do not use it as wallpaper or decoration. It always shows real progress.
 
 ## Colour (StudyHub's palette)
-- Paper: ivory `#f6f1e7` by day, green-black `#12241e` by night. The paper never changes.
+- Paper: ivory `#f6f1e7` by day, green-black `#12241e` by night. White (`data-paper="white"`) is the second day look: the user picks it in Settings → Appearance, and Auto keeps it.
 - One accent (`--ac`, `--ac-btn`): emerald by default. The user can pick Sand & gold, Ocean or Lavender; only the accent and its glow change.
 - Text on the accent is always `--ac-btn-tx`, never plain white: at night the accent is light and its text is dark.
 - Gold (`--gold`, `--gold-bg`, `--gold-tx`) = highlights: the streak flame, the hifdh bar, goal tiles. Gold text uses `--gold-tx`.
