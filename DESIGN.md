@@ -43,7 +43,8 @@ Do not use it as wallpaper or decoration. It always shows real progress.
 - The page fills the screen: no frame, no card. Only a soft shadow on the spine side.
 - Near-black on warm white (`--rd-page`), with its own night colours. Never the app's glow.
 - The words, marks and line breaks are exact. `mpFitDk()` only changes size and spacing.
-- Ayah numbers: thin circle, pale fill. Gold = has similar ayahs. Filled = bookmarked.
+- Every 15-line page has the same letter size and row height (`DK.size`). Never size a page from its own lines.
+- Ayah numbers: thin circle, pale fill, all the same. Filled = bookmarked. Gold = has similar ayahs, only when the user turns that on in Settings.
 
 ## Motion
 - Things settle: `--spring` with `--t-spring`. The star's rays draw in order.

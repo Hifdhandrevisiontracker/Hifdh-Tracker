@@ -232,7 +232,7 @@ const HELP={
 "Swipe left or right to turn pages. Tap the page to show or hide the bars.",
 "Tap the surah name at the top for Surah info (pages, juz, sajdah, Listen, Test).",
 "Go to (top left): Surahs, Juz (with the 7 manzil buttons) and Bookmarks.",
-"۩ Sajdah appears at the top on pages with a sajdah ayah. Ayah numbers tinted gold have similar verses.",
+"۩ Sajdah appears at the top on pages with a sajdah ayah. To tint the numbers of ayahs that have similar verses, turn on “Mark ayahs with similar verses” in Settings.",
 "Menu ⋮ → Settings: script, translations, page turning, page spacing (Comfortable or Fill the screen), night mode, word audio."
 ]
 ],
@@ -537,7 +537,7 @@ const HELP={
 "اسحب يمينًا أو يسارًا لتقليب الصفحات، واضغط على الصفحة لإظهار الأشرطة أو إخفائها.",
 "اضغط اسم السورة في الأعلى لمعلومات السورة (الصفحات، الأجزاء، السجدة، استماع، اختبار).",
 "«انتقال» (أعلى اليسار): السور، والأجزاء (مع أزرار المنازل السبعة)، والعلامات.",
-"تظهر «۩ سجدة» في أعلى الصفحات التي فيها آية سجدة، وأرقام الآيات الذهبية لها آيات متشابهة.",
+"تظهر «۩ سجدة» في أعلى الصفحات التي فيها آية سجدة، ولتلوين أرقام الآيات التي لها متشابهات فعّل «تمييز الآيات التي لها متشابهات» من الإعدادات.",
 "القائمة ⋮ ← الإعدادات: الخط، الترجمات، تقليب الصفحات، مسافات الصفحة (مريح أو ملء الشاشة)، الوضع الليلي، صوت الكلمات."
 ]
 ],
@@ -842,7 +842,7 @@ const HELP={
 "Leret ke kiri atau kanan untuk tukar muka. Ketik muka untuk papar atau sembunyi bar.",
 "Ketik nama surah di atas untuk Maklumat surah (muka, juz, sajdah, Dengar, Uji).",
 "Pergi ke (kiri atas): Surah, Juz (dengan 7 butang manzil) dan Penanda.",
-"۩ Sajdah muncul di atas pada muka yang ada ayat sajdah. Nombor ayat berwarna emas ada ayat serupa.",
+"۩ Sajdah muncul di atas pada muka yang ada ayat sajdah. Untuk mewarnakan nombor ayat yang ada ayat serupa, hidupkan “Tanda ayat yang ada ayat serupa” dalam Tetapan.",
 "Menu ⋮ → Tetapan: tulisan, terjemahan, cara tukar muka, jarak halaman (Selesa atau Penuhi skrin), mod malam, audio perkataan."
 ]
 ],
@@ -1147,7 +1147,7 @@ const HELP={
 "Sahifalarni çapga yoki öngga surib varaqlang. Panellarni körsatiş yoki yaşiriş uçun sahifaga bosing.",
 "Sura haqida ma’lumot uçun tepadagi sura nomini bosing (sahifalar, poralar, sajda, Tinglaş, Sinaş).",
 "Ötiş (tepada çapda): Suralar, Poralar (7 ta manzil tugmasi bilan) va Xatçöplar.",
-"Sajda oyati bor sahifalarda tepada «۩ Sajda» çiqadi. Raqami tilla rangdagi oyatlarning öxşaşi bor.",
+"Sajda oyati bor sahifalarda tepada «۩ Sajda» çiqadi. Öxşaşi bor oyatlar raqamini rangli qiliş uçun Sozlamalarda «Öxşaşi bor oyatlarni belgilaş»ni yoqing.",
 "Menyu ⋮ → Sozlamalar: yozuv, tarjimalar, sahifa çeviriş, sahifa oraliği (Qulay yoki Ekranni töldiriş), tungi rejim, söz ovozi."
 ]
 ],
