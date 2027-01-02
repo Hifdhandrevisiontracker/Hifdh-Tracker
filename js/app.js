@@ -27,7 +27,8 @@ function revokeObjUrl(key){
 function applyTheme(s){
   if(typeof applyLanguage==='function')applyLanguage(s);
   const sysDark=Boolean(window.matchMedia&&matchMedia('(prefers-color-scheme: dark)').matches);
-  const theme=s.theme==='dark'?'dark':(s.theme==='system'?(sysDark?'dark':'light'):'light');
+  const own=document.body.classList.contains('rd-on')?rdState().mode:'auto';       // the reading screen can have its own light
+  const theme=own==='day'?'light':own==='night'?'dark':s.theme==='dark'?'dark':(s.theme==='system'?(sysDark?'dark':'light'):'light');
   const color=['emerald','blue','gold','plum'].includes(s.color)?s.color:'emerald';
   const scale=Math.max(0.85,Math.min(1.25,Number(s.uiScale)||1));
   document.documentElement.setAttribute('data-theme',theme);
@@ -37,6 +38,7 @@ function applyTheme(s){
   document.documentElement.style.setProperty('--ui-scale',scale.toFixed(2));
   const mt=$('metaTheme');
   if(mt)mt.setAttribute('content',theme==='dark'?'#12241e':(white?'#ffffff':'#f6f1e7'));
+  rdShowLight();
 }
 /* Tilawah (reading-only) mode: a separate switch, so the hifdh plan is kept safe if the user switches back */
 const isTilawah=s=>Boolean((s||loadState()).tilawah);

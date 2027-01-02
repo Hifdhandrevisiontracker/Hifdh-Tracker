@@ -1,7 +1,7 @@
 /* ==========================================================================
    My Companion — reading tools for the Mushaf
    • Download button: the surah on the page, in the chosen reciter (player bar, surah info, Go to). Files: audio-dl.js
-   • Back to my page after a jump · screen stays on while reading or listening
+   • Screen stays on while reading or listening
    • Sleep timer · help when a recitation is not saved and there is no internet
    ========================================================================== */
 
@@ -79,34 +79,6 @@ function rtDlSheet(){
   if(box){box.innerHTML=html;return}
   rdSheet(`${rdSheetHead(t('ad_title'))}<div class="mu" style="margin:8px 2px 0;font-size:.84rem">${esc(auRecName(rec))}</div><div id="rtDlProg" style="margin-top:10px">${html}</div>
     <button type="button" class="list-row" style="margin-top:10px" onclick="closeModal();openAudioManager()"><span class="rv-ico" aria-hidden="true">${RD_ICO.down}</span><span class="list-body"><span class="list-title">${esc(t('ad_all_recs'))}</span></span><span class="chev">›</span></button>`,t('ad_title'));
-}
-
-/* ---------------------------- Back to my page ---------------------------------- */
-const RB_TURNS=5;                                    // after this many page turns the new place is "my page"
-function rbJump(from,to){
-  const r=rdState();
-  if(rdUnitOf(from)===rdUnitOf(to))return;
-  if(r.back&&rdUnitOf(r.back.p)===rdUnitOf(to)){r.back=null;return}   // came back by another way
-  if(!r.back||r.back.n>0)r.back={p:from,n:0};        // several jumps in a row still lead back to the page you were reading
-}
-function rbTurn(){
-  const r=rdState();if(!r.back)return;
-  if(rdUnitOf(r.back.p)===rdUnitOf(r.page)||++r.back.n>=RB_TURNS)r.back=null;
-  rbDraw();
-}
-function rbGo(){
-  const r=rdState();if(!r.back)return;
-  const p=r.back.p;r.back=null;
-  r.page=p;r.sel=null;r.selTo=null;r.wsel=null;r.focus=null;r.shown=new Set();r.hint=new Set();
-  rdSave();rQuran();
-}
-function rbDraw(){
-  const b=$('rdBackTo'),el=$('rd'),r=rdState();if(!b||!el)return;
-  const on=Boolean(r.back),was=el.classList.contains('has-back');
-  b.hidden=!on;
-  if(on)b.innerHTML=`<span aria-hidden="true">↩</span> ${esc(t('rd_back_to',{p:r.back.p}))}`;
-  el.classList.toggle('has-back',on);
-  if(on!==was)rdRefit();
 }
 
 /* ---------------------------- Screen stays on ----------------------------------- */
