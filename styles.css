@@ -1558,3 +1558,8 @@ button.card.asc-card{padding:0;overflow:hidden;border-radius:var(--r-xl);border:
 .asc-step{display:inline-block;padding:5px 14px;border-radius:999px;background:#e2ab3f;color:#33250a;font-size:.84rem;font-weight:600}
 .asc-win .sc-top{padding-top:20px!important;padding-bottom:4px;text-align:center}
 @media (prefers-reduced-motion:reduce){.sc-dot.ring::after{animation:none!important;opacity:0}}
+/* Profile: one even space between the header, Plan and Settings; the email stays on one line */
+#hdr:has(.me),#hdr .sc-head:has(.me){margin-bottom:0}
+#hdr:has(.me)~#app>.sec{margin:20px 4px 10px}
+#hdr:has(.me)~#app>.sec:first-child{margin-top:0}
+.me .pr-sub{font-size:.8rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
