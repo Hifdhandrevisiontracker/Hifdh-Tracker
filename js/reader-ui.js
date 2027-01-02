@@ -62,7 +62,7 @@ function rdSurahsOn(p){return [...new Set(ayahsOnPage(p).map(x=>x[0]))]}
 /* ------------------------------ Shell ------------------------------------- */
 function rdShellHtml(r){
   const ib=(fn,label,glyph,cls)=>`<button type="button" class="rd-ib${cls?' '+cls:''}" aria-label="${esc(label)}" onclick="${fn}">${glyph}</button>`;
-  return `<div class="rd${r.night?' night':''}${r.test?' test':''}${r.fit==='fill'?'':' cmf'}" id="rd" data-ui="${r.ui?1:0}" data-view="${r.view}" onclick="rdRootClick(event)" oncontextmenu="return false">
+  return `<div class="rd${rdIsNight()?' night':''}${r.test?' test':''}${r.fit==='fill'?'':' cmf'}" id="rd" data-ui="${r.ui?1:0}" data-view="${r.view}" onclick="rdRootClick(event)" oncontextmenu="return false">
     <div class="rd-top">
       <button type="button" class="rd-ib rd-back" aria-label="${esc(t('btn_back'))}" onclick="rdBack()">‹</button>
       ${ib('openReaderGoto()',t('rd_goto'),RD_ICO.goto,'rd-goto')}
@@ -73,7 +73,6 @@ function rdShellHtml(r){
     <div class="rd-probe" id="rdProbe" aria-hidden="true"></div>
     <div class="rd-stage" id="rdStage"></div>
     <div class="rd-foot" id="rdFoot" aria-hidden="true"></div>
-    <button type="button" class="rd-backto" id="rdBackTo" hidden onclick="rbGo()"></button>
     <div class="rd-player" id="rdPlayer"></div>
     <div class="rd-abar" id="rdAbar" hidden></div>
     <div class="rd-bub" id="rdBub" hidden role="menu"></div>
@@ -85,7 +84,8 @@ function rQuran(){
   rdApplySize();
   setHdr('');$('app').innerHTML='';
   document.body.classList.add('rd-on');
-  document.body.classList.toggle('rd-night',!!r.night);
+  applyTheme(loadState());
+  document.body.classList.toggle('rd-night',rdIsNight());
   $('rdRoot').innerHTML=rdShellHtml(r);
   rdApplyUi();
   rdHook();
@@ -93,7 +93,7 @@ function rQuran(){
   if(typeof simLoad==='function'&&!QSIM)simLoad().then(()=>{if(TAB==='quran')rdMarkAll()}).catch(()=>{});
   if(typeof auRenderBar==='function')auRenderBar();
   if(!AU.data)auInit().then(()=>{auRenderBar();adVerify(AU.rec)}).catch(()=>{});
-  rbDraw();wkTouch();
+  wkTouch();
   rdPaint();
 }
 function rdLeave(){
@@ -102,6 +102,7 @@ function rdLeave(){
   document.body.classList.remove('rd-on','rd-night');
   setTimeout(wkSync,0);
   const root=$('rdRoot');if(root)root.innerHTML='';
+  applyTheme(loadState());                            // back to the app's own light
 }
 function rdApplyUi(){
   const r=rdState(),el=$('rd');if(!el)return;
@@ -176,7 +177,7 @@ function rdBuildStage(){
   const r=rdState(),stage=$('rdStage');
   if(!stage)return;
   stage.innerHTML='';
-  const W=stage.clientWidth,H=rdFullH()||stage.clientHeight;
+  const W=stage.clientWidth,H=stage.clientHeight;
   RD_SPREAD=r.view==='page'&&W>=720&&W>H*1.15;
   RD_UNIT=rdUnitOf(r.page);
   if(RD_SPREAD)r.page=RD_UNIT;
@@ -217,13 +218,25 @@ function rdPaintPanel(panel,unit){
 function rdFitPanel(panel){
   const mps=[...panel.querySelectorAll('.mp')];
   if(!mps.length)return;
-  if(!mps[0].classList.contains('dk')){mps.forEach(mp=>{const [W,H]=mpInner(mp);mpFitFlow(mp,W,H)});return}
-  const HF=rdFullH(),box=mps.map(mpInner);
-  const size=Math.min(...mps.map((mp,k)=>mpSizeDk(mp,box[k][0],box[k][1],HF)));   // facing pages use the same letter size
-  mps.forEach((mp,k)=>mpFitDk(mp,box[k][0],box[k][1],size));
+  const g=mps.map(mpFrame);
+  frPaint(g[0],mpInner(mps[0])[1]/15);
+  if(!mps[0].classList.contains('dk')){mps.forEach(mp=>{const [W,H]=mpInner(mp);mpFitFlow(mp,W,H);frFit(mp)});return}
+  const box=mps.map(mpInner);
+  mps.forEach((mp,k)=>{
+    if(mp.classList.contains('open'))mpFitOpen(mp,g[k]);
+    else mpFitDk(mp,box[k][0],box[k][1],mpSizeDk(box[k][0],box[k][1]));
+    frFit(mp);
+  });
 }
-/* Height of a page without the test bar. The letter size is chosen from this, so it stays the same in test mode */
-function rdFullH(){const e=$('rdProbe');return e?e.clientHeight:0}
+/* Put the printed border on a page. The probe marks the space between the bars, so a tap (or the test bar) never moves the page */
+function mpFrame(mp){
+  const e=$('rdProbe'),ph=mp.clientHeight,a=e.offsetTop,b=ph-a-e.clientHeight;
+  const g=frGeo(mp.clientWidth,ph,a,b,a-RD_BARS[0],b-RD_BARS[1],rdState().fit==='fill'),v=(k,x)=>mp.style.setProperty(k,x.toFixed(2)+'px');
+  v('--gx',g.x);v('--gy',g.y);v('--gw',g.w);v('--gh',g.h);v('--gt',g.t);v('--gtp',g.tp);v('--gbp',g.bp);v('--gtx',g.tx);v('--gtw',g.tw);v('--gpw',g.pw);
+  v('--gpx',g.x+g.t+g.pad);v('--gpt',g.y+g.tp+g.t+g.pad*.4);v('--gpb',ph-(g.y+g.tp+g.h-g.t-g.pad*.4));v('--gbw',g.w-2*g.t-2*g.pad*.6);
+  return g;
+}
+const RD_BARS=[54,80];                                // height of the bars without the phone's own edges (same numbers as .rd-probe)
 
 /* Space for the text inside a page (without its margins) */
 function mpInner(mp){
@@ -235,13 +248,13 @@ function mpInner(mp){
 
 /* Exact Mushaf page (Digital Khatt, 15 lines) */
 function mpDkHtml(p){
-  const lines=MUSHAF[p-1];
+  const lines=MUSHAF[p-1],open=p<3;
   const [s0,a0]=QuranData.Page[p];
   let i=ayahIdx(s0,a0),wn=0,h='';
   const bas=mushafBasmala();
   for(const L of lines){
     if(L==='@B'){h+=`<div class="mp-ln mp-bas" lang="ar" dir="rtl"><span class="mp-t">${esc(bas)}</span></div>`;continue}
-    if(L[0]==='@'){const s=+L.slice(2);h+=`<div class="mp-ln mp-sur"><div class="mp-sur-box" lang="ar" dir="rtl">سُورَةُ ${esc(QuranData.Sura[s][4])}</div></div>`;continue}
+    if(L[0]==='@'){const s=+L.slice(2);h+=`<div class="mp-ln mp-sur"><div class="mp-sur-box" lang="ar" dir="rtl">${frSura(s)}</div></div>`;continue}
     const cen=L[0]==='~',txt=cen?L.slice(1):L;
     const ws=txt.split(' ').map(wd=>{
       const mk=wd.charCodeAt(0)===0x06DD;
@@ -253,47 +266,63 @@ function mpDkHtml(p){
     }).join(' ');
     h+=`<div class="mp-ln mp-a${cen?' c':''}" lang="ar" dir="rtl"><span class="mp-t">${ws}</span></div>`;
   }
-  return `<div class="mp dk${DK_W[p]?'':' measure'}" data-p="${p}" data-odd="${p%2}">${h}</div>`;
+  return `<div class="mp dk${open?' open':''}${DK_W[p]?'':' measure'}" data-p="${p}" data-odd="${p%2}">${frHtml(p,open)}${h}</div>`;
 }
 /* Line fitting. Every 15-line page gets the same letter size (DK.size × the text width) and the same row height, like the printed
-   book. Every line is measured once at 100px with a small word gap (DK.gap). It reaches both margins by a sideways stretch (at most
-   DK.hi; the longest line of the whole Mushaf, on page 566, is squeezed to about .85); only what is still left goes between the words. */
-const DK={size:.055,space:.1,gap:.08,hi:1.06,row:.113,lead:1.7,minLead:1.35,safe:.998};   // space = width of the font's own space (em)
-const DK_W={};                                        // page → [{w: width at 100px, n: word gaps, c: centred}]
+   book. Every line is measured once at 100px with a small word gap (DK.gap), word by word, with its normal and its wide letters.
+   A short line first gets wide letters (the long kaf, noon, ba … of the print, made by the font itself), then a small sideways stretch
+   (at most DK.hi; the longest line of the whole Mushaf, on page 566, is squeezed to about .85); only what is left goes between the words. */
+const DK={size:.055,space:.1,gap:.08,hi:1.04,lead:1.7,safe:.998};   // space = width of the font's own space (em)
+/* Before a meem the font keeps the kaf narrow. An invisible joiner (U+200D) between them lets it be wide (عليكم), as in the print.
+   It is only added on screen: no letter or mark changes, and the text files stay as they are. */
+const DK_KAF=/(ك[\u064B-\u065F\u0670\u06D6-\u06ED\u08F0-\u08F3]*)(?=م)/g;
+function dkWide(w,on){
+  if(w.classList.contains('mk'))return;
+  const t0=w.textContent,t1=t0.replace(/\u200D/g,''),t2=on?t1.replace(DK_KAF,'$1\u200D'):t1;
+  if(t2!==t0)w.textContent=t2;
+}
+const DK_W={};                                        // page → [{w: width at 100px, n: word gaps, c: centred, g: what each word gains with wide letters}]
 function mpWidthsDk(mp){
   const p=mp.dataset.p;
   if(DK_W[p])return DK_W[p];
-  mp.classList.add('measure');                       // a new page is already built this way, so this costs one layout only
-  const out=[...mp.querySelectorAll('.mp-a')].map(ln=>{
+  mp.classList.add('measure');                       // a new page is already built this way, so this costs two layouts only
+  const ls=[...mp.querySelectorAll('.mp-a')],wd=ln=>[...ln.firstChild.children].map(w=>w.getBoundingClientRect().width);
+  const out=ls.map(ln=>{
     const t0=ln.firstChild;
-    return {w:t0.getBoundingClientRect().width,n:t0.children.length-1,c:ln.classList.contains('c')};
+    return {w:t0.getBoundingClientRect().width,n:t0.children.length-1,c:ln.classList.contains('c'),g:wd(ln)};
   });
-  mp.classList.remove('measure');
+  mp.classList.add('wide');
+  mp.querySelectorAll('.mp-a .w').forEach(w=>dkWide(w,true));
+  ls.forEach((ln,k)=>{out[k].g=wd(ln).map((x,j)=>x-out[k].g[j])});
+  mp.querySelectorAll('.mp-a .w').forEach(w=>dkWide(w,false));
+  mp.classList.remove('measure','wide');
   return DK_W[p]=out;
 }
-/* Letter size for the width W (no height limit). Pages 1 and 2 have only short centred lines, so they keep their own size */
-function mpWideDk(mp,W){
-  if(mpRowsDk(mp)===15)return W*DK.size;
-  return Math.min(W/1650,W/Math.max(1,...mpWidthsDk(mp).map(l=>l.w)))*100*DK.safe;
-}
-const mpRowsDk=mp=>mp.children.length>8?15:8;
-function mpSizeDk(mp,W,H,HF){
-  const rows=mpRowsDk(mp),wide=mpWideDk(mp,W);
-  return Math.min(wide,Math.max(H,HF||H)/rows/DK.lead,H/rows/DK.minLead);
-}
+/* Letter size from the width, or from the height on low screens */
+const mpSizeDk=(W,H)=>Math.min(W*DK.size,H/15/DK.lead);
 function mpFitDk(mp,W,H,size){
-  const ls=mpWidthsDk(mp),rows=mpRowsDk(mp);
-  const col=W*Math.min(1,size/mpWideDk(mp,W));         // low, wide screens: a narrower column instead of wide word gaps
+  const ls=mpWidthsDk(mp),col=W*Math.min(1,size/(W*DK.size))*DK.safe,k1=size/100;
   mp.style.setProperty('--fs',size+'px');
-  // rows never spread out on tall phones; a page with large letters gets the height its marks need
-  mp.style.setProperty('--rh',Math.min(H/rows,Math.max(col*(rows===15?DK.row:DK.row*1.3),size*DK.lead))+'px');
+  mp.style.setProperty('--rh',H/15+'px');
   mp.querySelectorAll('.mp-a').forEach((ln,k)=>{
     const l=ls[k];if(l.c)return;
-    const nat=l.w*size/100,sx=Math.min(DK.hi,col*DK.safe/nat);
-    const extra=l.n?Math.max(0,(col*DK.safe/sx-nat)/l.n):0;
+    let nat=l.w*k1;
+    const ws=ln.firstChild.children,on=new Set();
+    l.g.map((x,j)=>[x*k1,j]).filter(x=>x[0]>size*.03).sort((a,b)=>b[0]-a[0]||a[1]-b[1]).forEach(([x,j])=>{if(nat+x<=col){nat+=x;on.add(j)}});
+    for(let j=0;j<ws.length;j++){ws[j].classList.toggle('wl',on.has(j));dkWide(ws[j],on.has(j))}
+    const sx=Math.min(DK.hi,col/nat),extra=l.n?Math.max(0,(col/sx-nat)/l.n):0;
     ln.style.setProperty('--sx',sx.toFixed(5));
     ln.style.setProperty('--ws',(size*(DK.gap-DK.space)+extra).toFixed(3)+'px');
   });
+}
+/* Pages 1 and 2: seven lines in a circle. The size is the largest at which every line stays inside it */
+function mpFitOpen(mp,g){
+  const ls=mpWidthsDk(mp),R=g.o.r,row=R*.262,n=7,v=(k,x)=>mp.style.setProperty(k,x.toFixed(2)+'px');
+  const off=n-ls.length;                              // page 2 begins with the basmala line
+  const size=Math.min(R*.165,...ls.map((l,k)=>{const y=Math.abs(k+off-3)*row+row*.25;return 2*Math.sqrt(R*R-y*y)*.94/l.w*100}));
+  v('--fs',size);v('--rh',row);
+  v('--gpx',g.x+g.o.cx-R);v('--gpt',g.y+g.o.cy-R);v('--gpb',mp.clientHeight-(g.y+g.o.cy+R));
+  v('--obx',g.x+g.o.x);v('--oby',g.y+g.o.y);v('--obw',g.o.w);v('--obh',g.o.b);
 }
 
 /* Other scripts: the page's ayahs flow like a paragraph, sized so the whole page fits */
@@ -306,7 +335,7 @@ function mpFlowHtml(p,q,scriptId){
     let text=q[i];
     if(a===1){
       flush();
-      h+=`<div class="mp-ln mp-sur"><div class="mp-sur-box" lang="ar" dir="rtl">سُورَةُ ${esc(QuranData.Sura[s][4])}</div></div>`;
+      h+=`<div class="mp-ln mp-sur"><div class="mp-sur-box" lang="ar" dir="rtl">${frSura(s)}</div></div>`;
       if(scriptId==='indopak'){
         if(s!==1&&s!==9)h+=`<div class="mp-ln mp-bas" lang="ar" dir="rtl"><span class="mp-t">${esc(q[0].split(' ').slice(0,4).join(' '))}</span></div>`;
       }else{
@@ -318,10 +347,10 @@ function mpFlowHtml(p,q,scriptId){
     flow+=words+(scriptId==='indopak'?'':` <span class="w mk q-num" data-i="${i}">${arNum(a)}</span>`)+' ';
   }
   flush();
-  return `<div class="mp flow${scriptId==='indopak'?' ip':''}" data-p="${p}" data-odd="${p%2}"><div class="mp-in">${h}</div></div>`;
+  return `<div class="mp flow${scriptId==='indopak'?' ip':''}" data-p="${p}" data-odd="${p%2}">${frHtml(p)}<div class="mp-in">${h}</div></div>`;
 }
 function mpFitFlow(mp,W,H){
-  const inn=mp.firstChild;
+  const inn=mp.querySelector('.mp-in');
   let lo=10,hi=Math.min(48,W/8),best=lo;
   for(let k=0;k<9;k++){
     const mid=(lo+hi)/2;
@@ -577,7 +606,6 @@ function rdTap(target){
 function rdSetPage(p){
   const r=rdState();
   r.page=Math.min(604,Math.max(1,p));r.sel=null;r.wsel=null;r.focus=null;r.shown=new Set();r.hint=new Set();
-  rbTurn();
   rdSave();
 }
 function rdNav(dir){
@@ -823,7 +851,7 @@ function openReaderMenu(){
   const row=(fn,ico,label,sub)=>`<button type="button" class="list-row" onclick="${fn}"><span class="rv-ico" aria-hidden="true">${ico}</span><span class="list-body"><span class="list-title">${esc(label)}</span>${sub?`<span class="list-sub">${esc(sub)}</span>`:''}</span><span class="chev" aria-hidden="true">›</span></button>`;
   const tile=(fn,ico,label,on)=>`<button type="button" role="switch" aria-checked="${on}" class="rv-tile${on?' on':''}" onclick="${fn}">${ico}<b>${esc(label)}</b><small>${esc(t(on?'rv_on':'rv_off'))}</small></button>`;
   rdSheet(`${rdSheetHead(t('rv_menu'))}
-    <div class="rv-tiles">${tile('rdToggleNight()',gi('moon'),t('rv_night'),r.night)}${tile('closeModal();rdToggleTest()',gi('eyeoff'),t('rd_test'),r.test)}</div>
+    <div class="rv-tiles">${tile('rdToggleNight()',gi('moon'),t('rv_night'),rdIsNight())}${tile('closeModal();rdToggleTest()',gi('eyeoff'),t('rd_test'),r.test)}</div>
     <div class="list-card" style="margin-top:12px">
       ${row('closeModal();openReaderSearch()',gi('search'),t('rv_search'),t('rv_menu_search_sub'))}
       ${row('closeModal();auOpenReciters()',gi('headphones'),t('au_reciter'),auReciterName())}
@@ -832,11 +860,11 @@ function openReaderMenu(){
       ${row('openReaderSources()',RD_ICO.info,t('rv_sources'),t('rv_sources_sub'))}
     </div>`,t('rv_menu'));
 }
-function rdToggleNight(){
-  const r=rdState();r.night=!r.night;rdSave();
-  const el=$('rd');if(el)el.classList.toggle('night',r.night);document.body.classList.toggle('rd-night',r.night);
-  openReaderMenu();
-}
+/* The reading screen has its own light: day, night, or the same as the app. applyTheme() (app.js) reads it while the Mushaf is open */
+const rdIsNight=()=>document.documentElement.getAttribute('data-theme')==='dark';
+function rdLight(m){const r=rdState();r.mode=m;rdSave();applyTheme(loadState())}
+function rdShowLight(){const el=$('rd'),n=rdIsNight();if(!el||el.classList.contains('night')===n)return;el.classList.toggle('night',n);document.body.classList.toggle('rd-night',n);rdRefit()}
+function rdToggleNight(){rdLight(rdIsNight()?'day':'night');openReaderMenu()}
 
 /* ---- Text sources (ⓘ) ---- */
 function openReaderSources(){
@@ -1008,7 +1036,9 @@ function openReaderSettings(){
     <div class="sec-lbl">${esc(t('rv_set_size'))}</div>
     <div class="card row" style="margin:0 0 10px"><div class="mu" style="font-size:.84rem;min-width:0">${esc(t('rv_size_note2'))} <b class="sz-dots">${'●'.repeat(r.size)}${'○'.repeat(5-r.size)}</b></div>
       <span class="q-size-btns"><button class="g sm" aria-label="${esc(t('rd_smaller'))}" onclick="rdSize(-1)">A−</button><button class="g sm" aria-label="${esc(t('rd_bigger'))}" onclick="rdSize(1)">A+</button></span></div>
-    <div class="list-card">${opt(r.night,t('rv_night'),'',"rdToggleNightSet()",'switch')}${'wakeLock' in navigator?opt(wkOn(),t('rds_awake'),t('rds_awake_sub'),'wkToggle()','switch'):''}${opt(r.simMark,t('sim_mark_set'),t('sim_mark_sub'),"rdToggleSimMark()",'switch')}${opt(r.wordAudio===true,t('wa_set'),t('wa_set_sub'),"rdToggleOpt('wordAudio')",'switch')}${opt(r.tapWord,t('wa_tap_set'),t('wa_tap_sub'),"rdToggleOpt('tapWord')",'switch')}</div>
+    <div class="sec-lbl">${esc(t('rv_set_light'))}</div>
+    <div class="list-card" role="radiogroup">${[['auto','rv_light_app'],['day','rv_light_day'],['night','rv_light_night']].map(([m,k])=>opt(r.mode===m,t(k),'',`rdSetLight('${m}')`)).join('')}</div>
+    <div class="list-card" style="margin-top:12px">${'wakeLock' in navigator?opt(wkOn(),t('rds_awake'),t('rds_awake_sub'),'wkToggle()','switch'):''}${opt(r.simMark,t('sim_mark_set'),t('sim_mark_sub'),"rdToggleSimMark()",'switch')}${opt(r.wordAudio===true,t('wa_set'),t('wa_set_sub'),"rdToggleOpt('wordAudio')",'switch')}${opt(r.tapWord,t('wa_tap_set'),t('wa_tap_sub'),"rdToggleOpt('tapWord')",'switch')}</div>
     <div class="row" style="justify-content:flex-end;margin-top:6px"><button class="sm" onclick="closeModal()">${esc(t('rv_done'))}</button></div>`,t('rv_set_title'));
 }
 function rdAfterSetting(){rdSave();rdPaint();openReaderSettingsKeep()}
@@ -1030,7 +1060,7 @@ function rdSize(d){
   if(r.view==='list')rdBuildStage();
   openReaderSettingsKeep();toast(t('rv_size_now',{n:r.size}),1200);
 }
-function rdToggleNightSet(){const r=rdState();r.night=!r.night;rdSave();const el=$('rd');if(el)el.classList.toggle('night',r.night);document.body.classList.toggle('rd-night',r.night);openReaderSettingsKeep()}
+function rdSetLight(m){rdLight(m);openReaderSettingsKeep()}
 
 /* ------------------------------ Audio follows along ------------------------ */
 /* Called by the audio engine when the ayah being recited (or the player state) changes */

@@ -741,12 +741,11 @@ body.rd-on .toast{bottom:calc(100px + env(safe-area-inset-bottom))}
 
 .rd{
   --rd-page:#fffef9;--rd-tx:#12110f;--rd-mu:#77736a;--rd-bar:rgba(255,254,249,.97);--rd-line:#e9e5da;--rd-sh:60,52,34;--rd-sha:.17;--rd-stroke:.3px;
-  --rd-ct:26px;--rd-cb:32px;--rd-st:var(--rd-ct);--rd-sb:var(--rd-cb);--pl-h:76px;--mp-py:2px;--mp-px:6px;--tb-h:78px;
+  --rd-ct:26px;--rd-cb:32px;--rd-st:var(--rd-ct);--rd-sb:var(--rd-cb);--pl-h:76px;--tb-h:78px;
   position:fixed;inset:0;z-index:30;background:var(--rd-page);color:var(--rd-tx);overflow:hidden;
   -webkit-user-select:none;user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent;
 }
 /* --rd-st / --rd-sb never depend on data-ui: the bars slide over the page, so a tap moves no text */
-.rd.cmf{--mp-py:12px;--mp-px:12px}
 .rd.has-bar{--rd-sb:var(--tb-h)}
 .rd.has-bar .rd-player{display:none}
 [data-theme="dark"] .rd,.rd.night{--rd-page:#101f19;--rd-tx:#efebe1;--rd-mu:#9db0a6;--rd-bar:rgba(18,36,30,.96);--rd-line:#2a4037;--rd-sh:0,0,0;--rd-sha:.42;--rd-stroke:.15px}
@@ -767,7 +766,7 @@ body.rd-on .toast{bottom:calc(100px + env(safe-area-inset-bottom))}
   position:absolute;left:14px;right:14px;top:calc(env(safe-area-inset-top) + 8px);display:flex;justify-content:space-between;
   font-size:.74rem;font-weight:500;color:var(--rd-mu);pointer-events:none;z-index:2;opacity:1;transition:opacity var(--t-med);
 }
-.rd[data-ui="1"] .rd-hl{opacity:0}
+.rd[data-ui="1"] .rd-hl,.rd[data-view="page"] .rd-hl,.rd[data-view="page"] .rd-foot{opacity:0}   /* the printed border already says it */
 .rd-foot{
   position:absolute;left:0;right:0;bottom:calc(env(safe-area-inset-bottom) + 12px);text-align:center;font-size:.8rem;font-weight:600;color:var(--rd-mu);pointer-events:none;z-index:2;
 }
@@ -779,24 +778,36 @@ body.rd-on .toast{bottom:calc(100px + env(safe-area-inset-bottom))}
   overflow-y:auto;overflow-x:hidden;-webkit-overflow-scrolling:touch;
 }
 .rd-probe{position:absolute;left:0;width:0;visibility:hidden;pointer-events:none;
-  top:calc(env(safe-area-inset-top) + var(--rd-ct) + var(--mp-py));bottom:calc(env(safe-area-inset-bottom) + var(--rd-cb) + var(--mp-py))}
+  top:calc(env(safe-area-inset-top) + 54px);bottom:calc(env(safe-area-inset-bottom) + 80px)}   /* the space between the bars; same numbers as RD_BARS */
 .rd-list{max-width:600px;margin:0 auto;padding:36px 16px 90px}
 .rd-track{position:absolute;inset:0}
 .rd-sp{position:absolute;inset:0;display:flex;direction:rtl;will-change:transform}
 .rd-msg{height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;gap:6px;padding:20px;color:var(--rd-mu)}
 /* a Mushaf page */
-.mp{position:relative;flex:1;min-width:0;height:100%;box-sizing:border-box;font-family:'DigitalKhatt',var(--quran);
-  padding:calc(env(safe-area-inset-top) + var(--rd-st) + var(--mp-py)) var(--mp-px) calc(env(safe-area-inset-bottom) + var(--rd-sb) + var(--mp-py));
+.mp:not(:only-child){flex-basis:50%!important}
+.mp{position:relative;flex:0 0 100%;min-width:0;height:100%;box-sizing:border-box;font-family:'DigitalKhatt',var(--quran);
+  padding:var(--gpt,60px) var(--gpx,16px) var(--gpb,84px);          /* set by mpFrame(): the space inside the printed border */
   background:var(--rd-page)}
 /* night mode inside a light app: the accent needs its night version on the dark page */
 .rd.night :is(.mp,.rd-list,.rd-player){--ac:#5dcaa5;--ac-btn:#5dcaa5;--ac-btn-tx:#032018;--ac2:#173e30}
 [data-color="gold"] .rd.night :is(.mp,.rd-list,.rd-player){--ac:#f8ba6b;--ac-btn:#f8ba6b;--ac-btn-tx:#221505;--ac2:#3e2c15}
 [data-color="blue"] .rd.night :is(.mp,.rd-list,.rd-player){--ac:#8bbff6;--ac-btn:#8bbff6;--ac-btn-tx:#0b1928;--ac2:#1e3246}
 [data-color="plum"] .rd.night :is(.mp,.rd-list,.rd-player){--ac:#b4b3f3;--ac-btn:#b4b3f3;--ac-btn-tx:#171628;--ac2:#2e2d46}
-/* only a soft shadow where the pages meet: the left edge of odd pages, the right edge of even pages */
-.mp[data-odd]{background-image:linear-gradient(var(--sp-dir),rgba(var(--rd-sh),var(--rd-sha)),rgba(var(--rd-sh),calc(var(--rd-sha)*.45)) 14px,rgba(var(--rd-sh),calc(var(--rd-sha)*.14)) 38px,rgba(var(--rd-sh),0) 72px)}
-.mp[data-odd="1"]{--sp-dir:to right}
-.mp[data-odd="0"]{--sp-dir:to left}
+/* the printed border: drawn by js/frame.js, placed by mpFrame() */
+.fr{position:absolute;left:var(--gx);top:var(--gy);width:var(--gw);height:calc(var(--gh) + var(--gtp) + var(--gbp));background:var(--fr-img) 0 0/100% 100% no-repeat;pointer-events:none;color:var(--rd-tx);
+  font-family:'DigitalKhatt',var(--quran);line-height:1;white-space:nowrap}
+.fr-o{background-image:var(--fr-open)}
+.fr-t{position:absolute;top:calc(var(--gt)*.28);height:calc(var(--gtp) + var(--gt)*.56);width:calc(var(--gtw) - var(--gt)*1.1);display:flex;align-items:center;justify-content:center;font-size:calc(var(--gt)*.9);word-spacing:.12em}
+.fr-t i{flex:none;font-style:normal;margin-top:-.42em}
+.fr-n{display:inline-block;font-weight:400;font-size:1.9em;line-height:0;transform:translateY(-.22em)}   /* the font draws bare digits small and low */
+.fr-j{right:calc(var(--gtx) + var(--gt)*.55)}
+.fr-s{left:calc(var(--gtx) + var(--gt)*.55)}
+.fr-p{position:absolute;left:0;right:0;bottom:calc(var(--gbp)*.9);height:calc(var(--gt)*.9);display:flex;align-items:center;justify-content:center;font-size:calc(var(--gt)*.95);-webkit-text-stroke:.4px currentColor}
+.fr-h{position:absolute;bottom:calc(var(--gbp) + var(--gt)*.14);height:calc(var(--gt)*.76);padding:0 .9em;border-radius:99px;display:flex;align-items:center;gap:.3em;padding-bottom:.3em;box-sizing:border-box;font-size:calc(var(--gt)*.7);background:var(--fr-in);box-shadow:0 0 0 .7px var(--fr-ln),0 0 0 2px var(--fr-ol),0 0 0 2.6px var(--fr-ln)}
+.fr-h.r{right:calc(var(--gt)*1.5)}.fr-h.l{left:calc(var(--gt)*1.5)}
+.fr-d{position:absolute;width:calc(var(--gt)*.95);height:calc(var(--gt)*1.3);margin-top:calc(var(--gt)*-.65);background:var(--fr-in);clip-path:polygon(50% 0,100% 50%,50% 100%,0 50%)}
+.fr-d::after{content:'';position:absolute;inset:18%;background:#ec62b4;clip-path:inherit}
+.fr-d.r{right:0}.fr-d.l{left:0}
 .mp.dk{display:flex;flex-direction:column;justify-content:center}
 .mp-ln{position:relative;z-index:1;height:var(--rh,40px);display:flex;align-items:center;justify-content:center;font-size:var(--fs,20px);line-height:1;white-space:nowrap;color:var(--rd-tx)}
 .mp-t{display:inline-block;flex:none;white-space:nowrap}
@@ -805,24 +816,21 @@ body.rd-on .toast{bottom:calc(100px + env(safe-area-inset-bottom))}
 .mp.dk .mp-a:not(.c) .mp-t{word-spacing:-.02em}                         /* the font's space is .1em wide: a gap of .08em */
 .mp.dk:not(.measure) .mp-a:not(.c) .mp-t{word-spacing:var(--ws,-.02em);transform:scaleX(var(--sx,1))}
 .mp.measure .mp-ln{font-size:100px}
-/* ayah number: a thin circle with a pale fill. --sx is undone here, so the circle stays round on a stretched line */
-.mp.dk .mk{--mk:color-mix(in srgb,var(--ac) 62%,var(--rd-page));--mk-bg:color-mix(in srgb,var(--ac) 9%,var(--rd-page));--mk-tx:var(--rd-tx);
-  position:relative;display:inline-block;width:1.16em;height:1.1em;vertical-align:-.26em;-webkit-text-stroke:0}
-.mp.dk .mk::before{content:'';position:absolute;box-sizing:border-box;left:.03em;top:0;width:1.1em;height:1.1em;border-radius:50%;
-  border:max(1px,.05em) solid var(--mk);background:var(--mk-bg);transform:scaleX(calc(1/var(--sx,1)))}
+.mp.wide .w,.mp .w.wl{font-feature-settings:"jalt"}            /* the font's own wide letters, as in the print */
+.mp.dk:not(.open) .mp-bas .mp-t{font-feature-settings:"basm"}    /* the long basmala above a surah */
+/* ayah number: the marker of the print. --sx is undone here, so it keeps its shape on a stretched line */
+.mp.dk .mk{position:relative;display:inline-block;width:1.06em;height:1.1em;vertical-align:-.26em;-webkit-text-stroke:0}
+.mp.dk .mk::before{content:'';position:absolute;left:.03em;top:-.075em;width:1em;height:1.25em;background:var(--mk-img,var(--fr-mk)) 50%/100% 100% no-repeat;transform:scaleX(calc(1/var(--sx,1)))}
 .mp.dk .mk::after{content:attr(data-n);position:absolute;inset:0;display:flex;align-items:center;justify-content:center;
-  font-size:1.5em;line-height:1;letter-spacing:.05em;padding-right:.05em;color:var(--mk-tx);transform:translateY(-.247em);-webkit-text-stroke:.2px currentColor}
-.mp.dk .mk.n3::after{font-size:1.25em}   /* 3 digits */
+  font-size:1.28em;line-height:1;letter-spacing:.03em;padding-right:.03em;color:var(--mk-tx,var(--rd-tx));transform:translateY(-.247em);-webkit-text-stroke:.3px currentColor}
+.mp.dk .mk.n3::after{font-size:1.02em}   /* 3 digits */
 .mp.dk .mk-t{position:absolute;inset:0;overflow:hidden;opacity:0}
-.mp-sur-box{
-  font-family:var(--quran);font-size:calc(var(--fs,20px)*1.18);line-height:1.75;padding:0 1.4em;box-sizing:border-box;border-radius:.5em;white-space:nowrap;
-  color:var(--ac);border:1.5px solid color-mix(in srgb,var(--ac) 55%,transparent);
-  background:linear-gradient(180deg,color-mix(in srgb,var(--ac) 12%,transparent),color-mix(in srgb,var(--ac) 5%,transparent));
-  box-shadow:inset 0 0 0 3px var(--rd-page),inset 0 0 0 4px color-mix(in srgb,var(--ac) 30%,transparent);
-  min-width:62%;text-align:center;
-}
-/* on the 15-line page the surah box stays inside its own line */
-.mp.dk .mp-sur-box{font-size:min(calc(var(--fs)*1.12),calc(var(--rh)*.58));height:min(calc(var(--rh)*.9),calc(var(--fs)*2));line-height:1;display:flex;align-items:center;justify-content:center;padding-bottom:.28em}
+/* surah name: a band as wide as the page, drawn by js/frame.js */
+.mp-sur{margin:0 calc((100% - var(--gbw))/2)}
+.mp-sur-box{width:100%;height:calc(var(--rh)*.94);display:flex;align-items:center;justify-content:center;box-sizing:border-box;padding-bottom:.1em;white-space:nowrap;
+  font-family:'DigitalKhatt',var(--quran);font-size:calc(var(--rh)*.5);word-spacing:.12em;line-height:1;color:var(--rd-tx);background:var(--fr-band) 0 0/100% 100% no-repeat}
+.mp.open .mp-sur{position:absolute;left:var(--obx);top:var(--oby);width:var(--obw);height:var(--obh);margin:0}
+.mp.open .mp-sur-box{height:100%;background:none;font-size:calc(var(--obh)*.34)}
 .mp-bas .mp-t{font-size:calc(var(--fs,20px)*1.06)}
 .mp .w{border-radius:.25em}
 .mp .w.wsel{background:color-mix(in srgb,var(--ac) 30%,transparent);box-shadow:0 0 0 1px color-mix(in srgb,var(--ac) 40%,transparent)}
@@ -840,7 +848,7 @@ body.rd-on .toast{bottom:calc(100px + env(safe-area-inset-bottom))}
 .mp-flow{font-family:var(--quran);line-height:2.1;text-align:justify;text-align-last:center;color:var(--rd-tx);margin:.1em 0}
 .mp.flow.ip .mp-flow,.mp-flow.ip{font-family:'DigitalKhatt IndoPak',var(--quran);line-height:2.35}
 .mp.flow .mp-ln{height:auto;margin:.25em 0}
-.mp.flow .mp-sur-box{font-size:1.1em;min-width:0;width:100%;line-height:1.9}
+.mp.flow .mp-sur-box{height:calc(var(--gbw)*.115);font-size:calc(var(--gbw)*.056)}
 .mp.flow .q-num{font-size:.6em;border-radius:50%}
 
 /* list view helpers */
@@ -1075,9 +1083,9 @@ body.fp-on{overflow:hidden}
 .mp .w.mk.sim{color:#a8771c}
 [data-theme="dark"] .mp .w.mk.sim,.rd.night .mp .w.mk.sim{color:#e2c27a}
 .mp .w.mk.bm.sim{color:var(--ac)}
-.mp.dk .w.mk.sim{--mk:#c9a45a;--mk-bg:color-mix(in srgb,#d9a93f 15%,var(--rd-page));--mk-tx:#6f4c0c}
-[data-theme="dark"] .mp.dk .w.mk.sim,.rd.night .mp.dk .w.mk.sim{--mk:#b5924d;--mk-tx:#f0d79c}
-.mp.dk .w.mk.bm{--mk:var(--ac-btn);--mk-bg:var(--ac-btn);--mk-tx:var(--ac-btn-tx)}
+.mp.dk .w.mk.sim{--mk-img:var(--fr-mk-sim);--mk-tx:#6f4c0c}
+[data-theme="dark"] .mp.dk .w.mk.sim,.rd.night .mp.dk .w.mk.sim{--mk-tx:#f0d79c}
+.mp.dk .w.mk.bm{--mk-img:var(--fr-mk-bm);--mk-tx:#fff}
 .sim-ar mark{padding:0 3px;-webkit-box-decoration-break:clone;box-decoration-break:clone}
 
 /* Step 20: tafsir & word by word */
@@ -1397,12 +1405,6 @@ button.card:active{transform:none;background:var(--card2)}
 .gt-srw .dl-b{flex:0 0 48px;height:48px;min-height:0;padding:0;margin-inline-end:6px;background:transparent;border:0;color:var(--mu);display:inline-flex;align-items:center;justify-content:center}
 .gt-srw .dl-b.ok,.gt-srw .dl-b.run{color:var(--ac)}
 .si-btns{grid-template-columns:1fr 1fr}
-.rd-backto{position:absolute;z-index:4;inset-inline-start:10px;bottom:calc(env(safe-area-inset-bottom) + 4px);min-height:36px;padding:4px 14px;border-radius:999px;
-  background:var(--rd-page);color:var(--rd-tx);border:1px solid var(--rd-line);box-shadow:0 2px 10px rgba(0,0,0,.14);font-size:.76rem;font-weight:600;white-space:nowrap}
-.rd-backto::before{content:'';position:absolute;inset:-5px 0}      /* a bigger touch area than it looks */
-.rd-backto[hidden],.rd.has-bar .rd-backto{display:none}
-.rd.has-back{--rd-cb:46px}
-.rd[data-ui="1"] .rd-backto{bottom:calc(env(safe-area-inset-bottom) + var(--pl-h) + 4px)}
 .sl-row{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
 .sl-c{min-height:44px;padding:4px 6px;font-size:.8rem;font-weight:500;background:var(--card2);color:var(--tx);border:1px solid var(--bd)}
 .sl-c.on{background:var(--ac-btn);color:var(--ac-btn-tx);border-color:transparent}
@@ -1414,7 +1416,6 @@ button.card:active{transform:none;background:var(--card2)}
 .rv-tile .gi{width:22px;height:22px;grid-row:1/3}
 .rv-tile b{font-weight:500;font-size:.92rem;line-height:1.2;align-self:end}.rv-tile small{color:var(--mu);font-size:.76rem;align-self:start}
 .rv-tile.on{background:var(--ac-btn);color:var(--ac-btn-tx);border-color:transparent}.rv-tile.on small{color:inherit;opacity:.85}
-.rd.has-back .rd-foot{text-align:end;padding-inline-end:16px;left:0;right:0;box-sizing:border-box}
 .rd-title span{max-width:100%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .gt-search{box-sizing:border-box;max-width:calc(100% - 28px)}
 

@@ -40,11 +40,16 @@ Do not use it as wallpaper or decoration. It always shows real progress.
 - Menu: a floating pill. It is not shown in the Mushaf: the back arrow in the top bar leaves the page.
 
 ## The Mushaf page
-- The page fills the screen: no frame, no card. Only a soft shadow on the spine side.
-- Near-black on warm white (`--rd-page`), with its own night colours. Never the app's glow.
-- The words, marks and line breaks are exact. `mpFitDk()` only changes size and spacing.
-- Every 15-line page has the same letter size and row height (`DK.size`). Never size a page from its own lines.
-- Ayah numbers: thin circle, pale fill, all the same. Filled = bookmarked. Gold = has similar ayahs, only when the user turns that on in Settings.
+- It looks like the printed Madinah Mushaf (large size, blue border): pale blue page, blue border with vines, juz tab on the right, surah tab on the left, page number below. Pages 1 and 2 have the round text field and the flower border.
+- Everything is our own SVG drawing in `js/frame.js`. Never paste scans or artwork from a printed Mushaf.
+- The border stands between the top and bottom bars, so it is whole with or without them, and a tap never moves the page.
+- The frame keeps its blue whatever accent the user picks. It has its own night colours (`FR_PAL`).
+- The light of this screen is its own setting: same as the app, day or night (`rdState().mode`, read by `applyTheme()`).
+- The words, marks and line breaks are exact. `mpFitDk()` only changes size, spacing and letter width: wide letters from the font first, then word gaps.
+- Every 15-line page has the same letter size and row height. Never size a page from its own lines.
+- Ayah numbers: the marker of the print. Filled blue = bookmarked. Gold = has similar ayahs, only when the user turns that on in Settings.
+- Nothing floats over the page: no "back to page" button or other pill.
+- A new quarter of a hizb: a pink diamond on the outer border beside its line, and its name in the bottom border.
 
 ## Motion
 - Things settle: `--spring` with `--t-spring`. The star's rays draw in order.
