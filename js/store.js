@@ -124,10 +124,10 @@ const api={
         const totalDoneJuz=completedJuzCount(s);
 
         if(newF>=TOTAL&&oldF<TOTAL){
-          celebrate={title:t('cel_khatmah_t'),body:t('cel_khatmah_b')};
+          celebrate={juz:ascOrder(s)[29],title:t('cel_khatmah_t'),body:t('cel_khatmah_b')};
         }else if(newlyDoneJuz.length&&newF>oldF){
           const j=newlyDoneJuz[newlyDoneJuz.length-1];
-          celebrate={title:t('cel_juz_t',{j}),body:t('cel_juz_b',{j,n:totalDoneJuz})};
+          celebrate={juz:j,title:t('cel_juz_t',{j}),body:t('cel_juz_b',{j,n:totalDoneJuz})};
         }else if(newlyDoneSurahs.length&&newF>oldF){
           const nm=newlyDoneSurahs.map(i=>SURAH_AT_PAGE[i][1]);
           const label=nm.length===1?t('surah_one',{name:nm[0]}):t('surahs_few',{list:tList(nm)});

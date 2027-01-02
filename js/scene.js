@@ -97,11 +97,11 @@ function scRoute(n,{y0=100,first=94,shrink=.88,min=70,tail=112}={}){
   return {H,st,pts,at:i=>pts.length-4-i};   // at(i) = the point of stop i, for "from"
 }
 /* One stop. state: 'done' | 'now' | '' */
-function scStop(p,H,{mood,state='',mark='',title='',sub='',fn='',aria='',tag='button',right=null,out=false}){
+function scStop(p,H,{mood,state='',mark='',title='',sub='',fn='',aria='',tag='button',right=null,out=false,extra='',ring=-1}){
   const toRight=(right===null?p.x<200:right)!==out,d=toRight?1:-1,bgs=[40,90,130].flatMap(x=>[-14,8].map(y=>SC_AT(p.x+d*x,p.y+y))),ink=scInk(bgs),bg=bgs.reduce((a,b)=>(scLum(a)<scLum(b))===(ink==='#ffffff')?a:b);
   const x=p.x/4,w=p.r/4;
-  const lab=`<span class="sc-lab${out?' out':''}" style="--hb:${bg};${toRight?`inset-inline-start:calc(${(x+w).toFixed(2)}% + 12px)`:`inset-inline-end:calc(${(100-x+w).toFixed(2)}% + 12px);text-align:end`};top:${(p.y/H*100).toFixed(2)}%;color:${ink}"><b>${esc(title)}</b>${sub?`<span>${esc(sub)}</span>`:''}</span>`;
-  const dot=`<${tag} ${tag==='button'?`type="button" onclick="${fn}" aria-label="${esc(aria||title)}"`:'aria-hidden="true"'} class="sc-dot ${state}" style="inset-inline-start:${x.toFixed(2)}%;top:${(p.y/H*100).toFixed(2)}%;width:${(p.r/2).toFixed(2)}%"><i>${state==='done'&&!mark?gi('check'):mark}</i></${tag}>`;
+  const lab=`<span class="sc-lab${out?' out':''}" style="--hb:${bg};${toRight?`inset-inline-start:calc(${(x+w).toFixed(2)}% + 12px)`:`inset-inline-end:calc(${(100-x+w).toFixed(2)}% + 12px);text-align:end`};top:${(p.y/H*100).toFixed(2)}%;color:${ink}"><b>${esc(title)}</b>${sub?`<span>${esc(sub)}</span>`:''}${extra}</span>`;
+  const dot=`<${tag} ${tag==='button'?`type="button" onclick="${fn}" aria-label="${esc(aria||title)}"`:'aria-hidden="true"'} class="sc-dot ${state}${ring>=0?' ring':''}" style="${ring>=0?`--rp:${ring};`:''}inset-inline-start:${x.toFixed(2)}%;top:${(p.y/H*100).toFixed(2)}%;width:${(p.r/2).toFixed(2)}%"><i>${state==='done'&&!mark?gi('check'):mark}</i></${tag}>`;
   return lab+dot;
 }
 const scVars=mood=>{const m=SC[mood];return `--sc0:${m.sky[0]};--sc1:${m.sky[1]};--sc2:${m.sky[2]};--sc-tx:${m.tx};--sc-mu:${m.mu}`};

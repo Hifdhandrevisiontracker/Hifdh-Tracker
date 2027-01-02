@@ -53,12 +53,20 @@ Do not use it as wallpaper or decoration. It always shows real progress.
 ## The Journey (the landscape)
 - One picture for the whole app, drawn by `js/scene.js`: sky, hills, a path and its stops. No image files.
 - It always shows real progress. Today: each task is a stop, gold once ticked; the sky goes from dawn (nothing done) to sunrise to full day (all done, with the Khatam star as the sun). The dark theme keeps the night.
-- Ascension (`rAscent`, from Stats): thirty steps, one juz each, in the order the user memorises. Gold = complete.
+- Ascension: see below.
 - Full scenes only on Today, Stats, Ascension, the welcome and the win. Every other screen gets the thin strip of hills behind its title (`scHead`, done by `setHdr`).
 - Never behind the Qur'an page.
 - Labels take dark or light ink from the hill they stand on (`SC_AT`): never set a label colour by hand.
 - At most four stops on Today; more would crowd a small phone. The full list is below.
 - In Arabic the whole picture is mirrored.
+
+## The Ascension (`js/ascent.js`)
+- One mountain, thirty steps, one juz each, in the order the user memorises: green valley, blue hills, bare rock, snow, then the Khatam star above the summit.
+- Gold stairs = memorised, as far as the page you are on. The ring around the current step = its pages. A gate stands after 10 and after 20 juz and turns gold once passed.
+- Opening it carries you up from the valley to your step (a touch stops it; no movement with reduced motion).
+- The card at the bottom stays: your step, its pages, one button to the Mushaf.
+- Completing a juz shows the small mountain (`peakPic`) with you one step higher, instead of the star.
+- Steps are juz, never ranks or titles: a person's rank is with Allah. The quote stays exactly as it is.
 
 ## Icons
 - One set, drawn as 1.8 outlines on a 24 grid: `gi('name')`. Never use emoji as icons.

@@ -1489,8 +1489,6 @@ button.card.asc-card{padding:0;overflow:hidden;border-radius:var(--r-xl);border:
 .asc-card .sc-top{padding:18px 20px 0}
 .asc-t{display:block;font-family:var(--serif);font-size:1.45rem;font-weight:var(--hw);letter-spacing:-.015em;line-height:1.2}
 .asc-s{display:block;font-size:.9rem;color:var(--sc-mu);margin-top:3px}
-.asc-q{font-family:var(--serif);font-size:1.12rem;line-height:1.45;margin:18px 0 26px;max-width:22em;text-wrap:pretty}
-.sc-asc .sc-lab{max-width:56%}
 
 /* Tools: a small picture for each */
 .tool-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,8.6rem),1fr));gap:12px}
@@ -1525,3 +1523,37 @@ button.card.asc-card{padding:0;overflow:hidden;border-radius:var(--r-xl);border:
 .khatam-in svg{width:1em;height:1em}
 .ob:has(.sc-main){padding-top:0}
 .ob-welcome:has(.sc-main){padding-top:0}
+
+/* ==================== The Ascension (js/ascent.js) ==================== */
+.asc-q{font-family:var(--serif);font-size:1.16rem;line-height:1.45;margin:20px 0 6px;max-width:21em;text-wrap:balance}
+.asc-q small{display:block;font-family:var(--sans);font-size:.8rem;color:var(--sc-mu);margin-top:8px}
+.sc-asc .sc-lab{max-width:56%}
+.asc-weak{display:inline-block;margin-top:4px;padding:1px 8px;border-radius:999px;background:#fff1d4;color:#7a4300;font-style:normal;font-size:.72rem;font-weight:600;line-height:1.5;text-shadow:none}
+/* the step you are on: a ring that fills with its pages */
+.sc-dot.ring{z-index:2}
+.sc-dot.ring::before{content:'';position:absolute;inset:-9px;border-radius:50%;background:conic-gradient(#e2ab3f calc(var(--rp)*1%),rgba(255,255,255,.5) 0);box-shadow:0 5px 16px rgba(6,26,24,.38)}
+.sc-dot.ring i{inset:-3px;box-shadow:none}
+.sc-dot.ring+.sc-lab,.sc-lab:has(+.sc-dot.ring){margin-inline:8px}
+@keyframes hereGlow{50%{transform:scale(1.28);opacity:0}}
+.sc-dot.ring::after{inset:-9px;border-radius:50%;border:2px solid #ffe2a0;animation:hereGlow 2.6s ease-out infinite}
+.asc-gate{position:absolute;left:50%;transform:translateX(-50%);display:inline-flex;align-items:center;gap:5px;padding:4px 12px;border-radius:999px;white-space:nowrap;font-size:.8rem;font-weight:600;background:rgba(6,30,27,.62);color:#fff}
+.asc-gate.on{background:#e2ab3f;color:#33250a}
+.asc-gate .gi{width:14px;height:14px;stroke-width:3}
+/* stays above the menu while you look around */
+.asc-here{position:sticky;z-index:6;bottom:calc(var(--nav-h) + 12px + env(safe-area-inset-bottom));display:flex;align-items:center;gap:12px;margin-top:12px;padding:12px 12px 12px 18px;border-radius:24px;background:var(--raised);border:1px solid var(--bd);box-shadow:var(--sh-lg)}
+[dir="rtl"] .asc-here{padding:12px 18px 12px 12px}
+.asc-me{flex:1;min-width:0;padding:0;min-height:44px;border:0;border-radius:8px;background:none;color:var(--tx);text-align:start;display:block;box-shadow:none}
+.asc-me b{font-family:var(--serif);font-size:1.16rem;font-weight:var(--hw);color:var(--hd);line-height:1.2;display:block}
+.asc-me bdi{white-space:nowrap}
+.asc-me span{display:block;font-size:.78rem;font-weight:400;color:var(--mu);line-height:1.35;margin-top:1px}
+.asc-bar{display:block;height:5px;border-radius:5px;background:color-mix(in srgb,var(--tx) 11%,transparent);margin-top:7px;overflow:hidden}
+.asc-bar i{display:block;height:100%;border-radius:5px;background:var(--gold)}
+.asc-go{flex:none;max-width:54%;min-height:48px;padding:0 18px;border-radius:999px}
+/* the small mountain */
+.pk-me{position:absolute;display:block;width:0;height:0}
+.pk-me i{position:absolute;left:0;top:0;transform:translate(-50%,-50%);width:30px;height:30px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-style:normal;font-family:var(--serif);font-size:.95rem;font-weight:500;background:#fffdf6;color:#0f3d30;box-shadow:0 0 0 3px #e2ab3f,0 4px 12px rgba(6,26,24,.45)}
+.pk-me b{position:absolute;top:0;inset-inline-start:26px;transform:translateY(-50%);white-space:nowrap;padding:5px 11px;border-radius:999px;background:#fffdf6;color:#0f3d30;font-size:.8rem;font-weight:600;box-shadow:0 3px 10px rgba(6,26,24,.3)}
+.asc-card .asc-t,.asc-card .asc-s{position:relative;z-index:1}
+.asc-step{display:inline-block;padding:5px 14px;border-radius:999px;background:#e2ab3f;color:#33250a;font-size:.84rem;font-weight:600}
+.asc-win .sc-top{padding-top:20px!important;padding-bottom:4px;text-align:center}
+@media (prefers-reduced-motion:reduce){.sc-dot.ring::after{animation:none!important;opacity:0}}

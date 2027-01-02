@@ -310,42 +310,6 @@ function strengthCard(s){
 }
 
 /* ---------------------------------- Stats -------------------------------- */
-/* ------------------------------- The ascent ------------------------------
-   "Read and ascend": thirty steps, one juz each, from the valley to the summit. */
-const ascTitle=()=>t('st_path',{d:0,p:0}).split(' · ')[0];
-/* The juz in the order they are climbed: the first one is at the foot */
-function ascOrder(s){const o=Array.from({length:30},(_,i)=>i+1);return validOrder(s.order)==='fwd'?o:o.reverse()}
-const juzFill=(s,j)=>{const c=pstCount(s,JUZ_START[j],juzEnd(j));return (c.g+c.w)/c.n};
-const juzPct=(s,j)=>{const f=juzFill(s,j);return f>=1?100:Math.min(99,Math.round(f*100))};
-/* A short look at the climb on Stats: the step behind you, the one you are on, and the next */
-function ascentCard(s,juzDone,pct){
-  const ord=ascOrder(s),f=ord.map(j=>juzFill(s,j)),mood=themeIsDark()?'night':'rise';
-  let at=ord.indexOf(juzOf(nextSeqPage(s)));if(f[at]>=1){const k=f.findIndex(x=>x<1);at=k<0?29:k}
-  const a=Math.max(0,Math.min(27,at-1)),show=[a,a+1,a+2],R=scRoute(3,{first:74,min:64,tail:74});
-  let run=0;while(run<3&&f[show[run]]>=1)run++;
-  const land=scLand({mood,H:R.H,pts:R.pts,from:run?R.at(run-1):-1,end:SC[mood].h[5],seed:6,wide:32});
-  const stops=show.map((i,n)=>scStop(R.st[n],R.H,{mood,tag:'span',state:f[i]>=1?'done':(i===at?'now':''),mark:String(ord[i]),title:t('juz_n',{n:ord[i]}),sub:i===at&&f[i]<1?t('st_current',{p:juzPct(s,ord[i])}):t('st_step',{n:i+1})})).join('');
-  return `<button type="button" class="card asc-card" onclick="setTab('ascent')">${scene(mood,`<span class="asc-t">${esc(ascTitle())}</span><span class="asc-s">${esc(t('st_path',{d:juzDone,p:pct}).split(' · ').slice(1).join(' · '))}</span>`,land+`<span class="sc-stops">${stops}</span>`).replace(/<(\/?)(section|div)/g,'<$1span')}</button>`;
-}
-function rAscent(s,st){
-  setHdr('');
-  const mem=memCount(s),pct=Math.round(mem/TOTAL*100),ord=ascOrder(s),f=ord.map(j=>juzFill(s,j)),doneN=f.filter(x=>x>=1).length;
-  let at=ord.indexOf(juzOf(nextSeqPage(s)));if(f[at]>=1)at=f.findIndex(x=>x<1);      // -1 = all thirty are done
-  const mood=themeIsDark()?'night':'rise',y0=130,R=scRoute(30,{y0,first:100,shrink:.992,min:80,tail:120});
-  R.pts.splice(0,2,[205,y0-8],[196,y0+14],[208,y0+38]);      // the path comes out of the light
-  let run=0;while(run<30&&f[run]>=1)run++;
-  const land=scLand({mood,y0,H:R.H,pts:R.pts,from:run?R.at(run-1):-1,top:'',star:scStar(s,200,y0-58,62),gap:118,wide:38,seed:4});
-  const stops=ord.map((j,i)=>({j,i})).reverse().map(({j,i})=>{const now=i===at,pc=juzPct(s,j);
-    return scStop(R.st[i],R.H,{mood,state:f[i]>=1?'done':(now?'now':''),mark:String(j),title:t('juz_n',{n:j})+(now||(pc>0&&pc<100)?' · '+pc+'%':''),sub:juzSurahRange(j),fn:`ascOpen(${j})`,aria:`${t('juz_n',{n:j})} · ${t('st_step',{n:i+1})} · ${now?t('st_current',{p:pc}):pc+'%'}`})}).join('');
-  const quote=LANG==='ar'?'«اقرأ وارتقِ ورتّل كما كنت ترتّل في الدنيا، فإنّ منزلتك عند آخر آية تقرؤها»':esc(t('st_summit_quote'));
-  $('app').innerHTML=scene(mood,`<div class="sub-hdr"><button class="back-btn" aria-label="${esc(t('btn_back'))}" onclick="setTab('journey')">←</button><div><h1 class="brand">${esc(ascTitle())}</h1><div class="tagline">${esc(t('st_path',{d:doneN,p:pct}).split(' · ').slice(1).join(' · '))}</div></div></div>
-      <p class="asc-q">${quote}</p>`,land+`<div class="sc-stops">${stops}</div>`,'sc-main sc-asc')
-    +`<section class="hero now"><div class="hero-title">${esc(t('st_memorized',{n:mem}))}</div><div class="hero-sub">${st.eta&&mem<TOTAL?esc(t('st_eta',{date:fmt(st.eta)})):esc(t('st_all'))}</div></section>`;
-}
-/* Opening the climb brings you to the step you are on */
-function ascShow(){const e=document.querySelector('.sc-asc .sc-dot.now')||document.querySelector('.sc-asc');if(e)e.scrollIntoView({block:e.classList.contains('now')?'center':'start'})}
-function ascOpen(j){SELECTED_JUZ=j;setTab('journey');setTimeout(()=>{const el=$('juzInspector');if(el)el.scrollIntoView({block:'start',behavior:'smooth'})},60)}
-
 function rStats(s,st){
   setHdr('');
   const mem=memCount(s), pct=Math.round(mem/TOTAL*100), juzDone=completedJuzCount(s);

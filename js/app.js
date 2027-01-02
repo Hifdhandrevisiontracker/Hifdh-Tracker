@@ -182,14 +182,16 @@ function jumpToTasbih(targetCount){
 }
 
 /* The win: the Khatam star lights up ray by ray. */
-function showCelebration(title,body,big,small){
+/* juz = the juz just completed: shows your new step on the mountain instead of the star */
+function showCelebration(title,body,big,small,juz){
   const s=loadState();
   $('modalRoot').innerHTML=`<div class="modal-bg" onclick="closeModal()">
     <div class="modal-card win" role="dialog" aria-modal="true" aria-label="${esc(title)}" onclick="event.stopPropagation()">
-      ${scene(scDayMood(),khatamStar(s,{big:big||gi('check'),small:small||'',label:title,lit:true}),scLand({mood:scDayMood(),y0:34,H:120,rows:5,top:'',seed:8,end:'var(--card)'}))}
+      ${juz?ascentWin(juz):scene(scDayMood(),khatamStar(s,{big:big||gi('check'),small:small||'',label:title,lit:true}),scLand({mood:scDayMood(),y0:34,H:120,rows:5,top:'',seed:8,end:'var(--card)'}))}
       <div class="win-t">${esc(title)}</div>
       <div class="win-b">${esc(body)}</div>
       <button style="width:100%" onclick="closeModal()">${esc(t('cel_continue'))}</button>
+      ${juz?`<button class="g" style="width:100%;margin-top:10px" onclick="closeModal();setTab('ascent')">${esc(ascTitle())} ${gi('arrow')}</button>`:''}
     </div>
   </div>`;
 }
@@ -204,7 +206,7 @@ function call(fn,...a){
     const r=api[fn](T(),...a);
     if(r&&r.error){toast(r.error,4000);if(r.refresh)D=null;render();return false}
     if(r)D=r;
-    if(r&&r.celebrate)showCelebration(r.celebrate.title,r.celebrate.body);
+    if(r&&r.celebrate)showCelebration(r.celebrate.title,r.celebrate.body,null,'',r.celebrate.juz);
   }catch(e){toast(e.message||t('err_generic'),4000);return false}
   render();
   return true;
