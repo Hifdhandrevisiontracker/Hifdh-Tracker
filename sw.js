@@ -1,13 +1,13 @@
 /* My Companion — offline helper.
    Tries the internet first (so updates arrive quickly), but if the connection
    is slow or missing it shows the saved copy after 3 seconds. */
-const C='companion-v41-1';
+const C='companion-v42-1';
 const QC='companion-quran-v1';   // kept across app updates (text is fingerprint-checked)
 const AC='companion-audio-v1';
 const TC='companion-tafsir-v1';  // tafsir surahs saved from QuranEnc.com: kept across app updates   // downloaded recitations: never deleted by an app update
 const ASSETS=[
   './','./index.html','./styles.css',
-  './data/quran-data.js','./data/quran-pages-1421.js','./js/util.js','./js/i18n.js','./lang/en.js','./lang/ar.js','./lang/uz.js','./lang/ms.js','./js/quran.js','./js/plan.js','./js/icons.js','./js/store.js','./js/today.js','./js/tools.js','./js/onboard.js','./js/reader.js','./js/reader-ui.js','./js/reader-goto.js','./js/coach.js','./js/similar.js','./js/tafsir.js','./js/extras.js','./js/help.js','./data/meta2.json','./data/similar.json','./js/audio.js','./js/audio-dl.js','./js/reader-tools.js','./data/audio/reciters.json','./js/quiz.js','./js/profile.js','./js/app.js',
+  './data/quran-data.js','./data/quran-pages-1421.js','./js/util.js','./js/i18n.js','./lang/en.js','./lang/ar.js','./lang/uz.js','./lang/ms.js','./js/quran.js','./js/plan.js','./js/icons.js','./js/scene.js','./js/store.js','./js/today.js','./js/tools.js','./js/onboard.js','./js/reader.js','./js/reader-ui.js','./js/reader-goto.js','./js/coach.js','./js/similar.js','./js/tafsir.js','./js/extras.js','./js/help.js','./data/meta2.json','./data/similar.json','./js/audio.js','./js/audio-dl.js','./js/reader-tools.js','./data/audio/reciters.json','./js/quiz.js','./js/profile.js','./js/app.js',
   './sync.js','./delete-account.html','./manifest.webmanifest','./icon-192.png','./icon-512.png','./apple-touch-icon.png','./favicon-32.png','./logo.svg'
 ];
 // The two interface fonts: saved with the Qur'an fonts, so a first visit is enough to have them offline

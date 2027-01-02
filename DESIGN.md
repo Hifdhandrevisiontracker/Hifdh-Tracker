@@ -9,7 +9,7 @@ No mascot: a cartoon character does not belong next to the Qur'an.
 ## What we own: the Khatam star
 An eight-pointed star with 30 rays. One ray = one juz, filling as it is memorised.
 - Stats: the full star (`khatamStar()` in `js/icons.js`), with pages memorised in the centre.
-- Today: the star's outline draws itself as tasks are ticked, and fills when all are done.
+- Today: when every task is done, the star rises as the sun over the path.
 - The win: the same star lights up ray by ray. This is the moment people screenshot.
 
 Do not use it as wallpaper or decoration. It always shows real progress.
@@ -33,7 +33,7 @@ Do not use it as wallpaper or decoration. It always shows real progress.
 - Cards 24px, the hero 28px, icon tiles and inputs 14px, buttons fully round. Use the `--r-*` tokens.
 
 ## The shared pieces
-- Hero card (`.hero`): one per screen. Small caps line, serif title, one big button, three figures.
+- Hero card (`.hero`): one per screen. Serif title, one big button, three figures. Under a landscape it is `.hero.now` and overlaps the hills.
 - List (`.list-card` with rows): icon tile, title, one grey line, chevron. Tasks use it too, with a circle to tick.
 - Buttons: filled pill = the main action, glass pill (`.g`) = the second one.
 - Switcher (`.seg`, `.seg3`, `.switch-pill`): a rounded track with the chosen option raised.
@@ -49,6 +49,16 @@ Do not use it as wallpaper or decoration. It always shows real progress.
 ## Motion
 - Things settle: `--spring` with `--t-spring`. The star's rays draw in order.
 - Always respect `prefers-reduced-motion`.
+
+## The Journey (the landscape)
+- One picture for the whole app, drawn by `js/scene.js`: sky, hills, a path and its stops. No image files.
+- It always shows real progress. Today: each task is a stop, gold once ticked; the sky goes from dawn (nothing done) to sunrise to full day (all done, with the Khatam star as the sun). The dark theme keeps the night.
+- Ascension (`rAscent`, from Stats): thirty steps, one juz each, in the order the user memorises. Gold = complete.
+- Full scenes only on Today, Stats, Ascension, the welcome and the win. Every other screen gets the thin strip of hills behind its title (`scHead`, done by `setHdr`).
+- Never behind the Qur'an page.
+- Labels take dark or light ink from the hill they stand on (`SC_AT`): never set a label colour by hand.
+- At most four stops on Today; more would crowd a small phone. The full list is below.
+- In Arabic the whole picture is mirrored.
 
 ## Icons
 - One set, drawn as 1.8 outlines on a 24 grid: `gi('name')`. Never use emoji as icons.
@@ -70,7 +80,7 @@ Never guilt the user about missed days. Every line exists in English, Arabic, Ma
 ## Before shipping a screen
 - [ ] One job and one hero element
 - [ ] One accent, and every other colour means something
-- [ ] No emoji as icons, no gradient except the shared glow
+- [ ] No emoji as icons, no gradient except the shared glow and the landscape
 - [ ] Motion settles
 - [ ] Empty, error and win states designed
 - [ ] Checked in all 4 languages, light and dark, and right-to-left

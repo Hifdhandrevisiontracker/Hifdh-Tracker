@@ -364,16 +364,7 @@ details.adv>summary{min-height:var(--tap);display:flex;align-items:center}
 .strip .s.s1{background:var(--ac2);border-color:var(--ac)}
 .strip .s.s2{background:var(--ac-btn);border-color:var(--ac-btn)}
 
-.winding-map{margin-top:12px}
-.summit-crown{text-align:center;padding:14px;border-radius:var(--r-lg);background:var(--ac2);margin-bottom:12px}
 .summit-badge{font-size:1.8rem;margin-bottom:4px}
-.path-container{display:flex;flex-direction:column;gap:8px}
-.path-node{display:flex;align-items:center;gap:10px;padding:10px 12px;border-radius:var(--r-md);background:var(--card2);border:1px solid var(--bd)}
-.path-node.climbed{background:var(--ac2);border-color:var(--ac)}
-.path-node.current{border:2px solid var(--ac);background:var(--card)}
-.node-bubble{width:32px;height:32px;border-radius:999px;background:var(--card);border:1.5px solid var(--bd);display:flex;align-items:center;justify-content:center;font-size:.8rem;font-weight:600;color:var(--mu);flex-shrink:0}
-.path-node.climbed .node-bubble,.path-node.current .node-bubble{background:var(--ac-btn);border-color:var(--ac-btn);color:var(--ac-btn-tx)}
-.node-info{flex:1;min-width:0}
 
 /* ------------------------------ Tasbih ------------------------------------ */
 .tasbih-stage{border-radius:var(--r-xl);padding:18px;color:#fff;min-height:440px;display:flex;flex-direction:column;justify-content:space-between;position:relative;box-shadow:var(--sh-lg)}
@@ -1426,3 +1417,111 @@ button.card:active{transform:none;background:var(--card2)}
 .rd.has-back .rd-foot{text-align:end;padding-inline-end:16px;left:0;right:0;box-sizing:border-box}
 .rd-title span{max-width:100%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .gt-search{box-sizing:border-box;max-width:calc(100% - 28px)}
+
+/* ==================== The Journey: one landscape for every screen (js/scene.js) ==================== */
+.sc{position:relative;display:block;margin:calc(-1*max(16px,env(safe-area-inset-top))) -16px 0;color:var(--sc-tx);isolation:isolate;overflow-x:clip}
+.sc-top{position:relative;display:flow-root;padding:max(16px,env(safe-area-inset-top)) 20px 0}
+.sc-top::before{content:'';position:absolute;inset:0 0 -1px;z-index:-1;background:linear-gradient(var(--sc0),var(--sc1) 45%,var(--sc2))}
+.sc-land{position:relative;display:block;z-index:-1}      /* above the sky, below the words */
+.sc-svg{display:block;width:100%;height:auto;overflow:visible}
+[dir="rtl"] .sc-svg{transform:scaleX(-1)}
+.sc h1,.sc h2,.sc .brand,.sc .hero-title,.sc .mark-row h1,.sc .pr-name{color:var(--sc-tx)}
+.sc .mu,.sc .tagline,.sc .eyebrow{color:var(--sc-mu)}
+.sc .th-pill,.sc .back-btn,.sc .me-edit{background:color-mix(in srgb,var(--sc-tx) 12%,transparent);border-color:color-mix(in srgb,var(--sc-tx) 18%,transparent);color:var(--sc-tx)}
+.sc .th-pill span{opacity:.7}
+.sc .th-pill span.on{background:color-mix(in srgb,var(--sc-tx) 90%,transparent);color:var(--sc0);opacity:1}
+.sc-dawn .mark-row svg,.sc-night .mark-row svg{--ac:#f0d9a0;--bg:#14223f}
+.sc .greet h2{font-size:min(2rem,8.6vw)}
+@media (min-width:572px){.sc{overflow:clip;border-radius:28px 28px 0 0}.sc{margin-top:0}.sc-top{padding-top:22px}}
+
+/* stops on the path */
+.sc-stops{position:absolute;inset:0;display:block}
+.sc-dot{position:absolute;transform:translate(-50%,-62%);aspect-ratio:1;min-height:0;min-width:26px;padding:0;border:0;border-radius:50%;background:none;display:block;overflow:visible}
+[dir="rtl"] .sc-dot{transform:translate(50%,-62%)}
+.sc-dot:active{transform:translate(-50%,-62%) scale(.94)}
+[dir="rtl"] .sc-dot:active{transform:translate(50%,-62%) scale(.94)}
+.sc-dot::after{content:'';position:absolute;inset:-9px}                  /* a thumb-sized target */
+.sc-dot i{position:absolute;inset:0;border-radius:50%;display:flex;align-items:center;justify-content:center;font-style:normal;font-family:var(--serif);font-size:1.02rem;font-weight:500;line-height:1;background:#e4e9e0;color:#2c4a42;box-shadow:0 3px 7px rgba(6,26,24,.3)}
+.sc-dot.done i{background:#e2ab3f;color:#33250a}
+.sc-dot.now i{background:#fffdf6;color:#0f3d30;box-shadow:0 0 0 7px rgba(255,255,255,.3),0 4px 10px rgba(6,26,24,.3)}
+.sc-dot .gi{width:60%;height:60%;stroke-width:2.6;vertical-align:0}
+.sc-lab{position:absolute;transform:translateY(-62%);max-width:50%;display:block;line-height:1.25;pointer-events:none}
+.sc-lab{text-shadow:0 0 5px var(--hb),0 0 5px var(--hb),0 0 9px var(--hb)}
+.sc-lab.out{max-width:29%}
+.sc-lab b{display:block;font-size:.98rem;font-weight:600}
+.sc-lab span{display:block;font-size:.84rem;margin-top:2px}
+.sc-walk{opacity:.9}
+
+/* the card at the end of the path */
+.hero.now{position:relative;z-index:3;margin-top:-58px}
+.sc-stats+.hero.now{margin-top:-46px}
+.now .hero-title{margin-top:0}
+.now-act{display:flex;gap:10px;align-items:center;margin-top:18px}
+.now-act .bigbtn{margin:0;flex:1}
+.now-tick{width:56px;height:56px;min-width:56px;padding:0;border-radius:50%;flex:none;background:none;border:1.5px solid var(--bd2);color:var(--ac)}
+.now-tick .gi{width:24px;height:24px;stroke-width:2.3;vertical-align:0}
+.juz-bar{display:flex;gap:3px;margin-top:16px}
+.juz-bar i{flex:1;height:7px;border-radius:3px;background:color-mix(in srgb,var(--tx) 10%,transparent)}
+.juz-bar i.on{background:var(--gold)}
+
+/* title strips */
+.sc-head{margin-bottom:10px}
+.sc-head .sub-hdr{margin:0}
+.sc-head .me{margin:10px 0 0}
+.sc-head+#msg{position:relative}
+
+/* Stats */
+.sc-stats .khatam{margin-top:22px}
+.sc-stats .khatam .kr,.win .khatam .kr{stroke:#fff;opacity:.62}
+.sc-night.sc-stats .khatam .kr,.win .sc-night .khatam .kr{stroke:#6c8479;opacity:.45}
+.khatam .kr.g,.khatam .kr.w{opacity:1!important}
+.sc-stats .khatam .kr.g,.win .khatam .kr.g{stroke:var(--ac)!important}
+.sc-stats .khatam .kr.w,.win .khatam .kr.w{stroke:var(--warn-bd)!important}
+.sc-stats .khatam .ks,.win .khatam .ks{fill:color-mix(in srgb,var(--raised) 88%,transparent)}
+.sc-stats .st-say{color:var(--sc-tx);text-align:center;margin-bottom:0}
+.st-hero .st-facts{margin-top:0;border-top:0;padding-top:0}
+.st-hero .legend{border-top:1px solid var(--bd);padding-top:14px;margin-top:10px}
+.sc-night .ob-bismillah{color:#f0d9a0}
+
+/* the climb */
+button.card.asc-card{padding:0;overflow:hidden;border-radius:var(--r-xl);border:0}
+.asc-card .sc{margin:0}
+.asc-card .sc-top{padding:18px 20px 0}
+.asc-t{display:block;font-family:var(--serif);font-size:1.45rem;font-weight:var(--hw);letter-spacing:-.015em;line-height:1.2}
+.asc-s{display:block;font-size:.9rem;color:var(--sc-mu);margin-top:3px}
+.asc-q{font-family:var(--serif);font-size:1.12rem;line-height:1.45;margin:18px 0 26px;max-width:22em;text-wrap:pretty}
+.sc-asc .sc-lab{max-width:56%}
+
+/* Tools: a small picture for each */
+.tool-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,8.6rem),1fr));gap:12px}
+.tool-grid .tool-card{display:flex;flex-direction:column;align-items:stretch;gap:0;padding:0;margin:0;overflow:hidden;text-align:start;border-radius:var(--r-lg);background:var(--card);border:1px solid var(--bd);box-shadow:var(--sh);white-space:normal}
+.tool-pic{display:block;aspect-ratio:180/108;overflow:hidden}
+.tool-pic svg{display:block;width:100%;height:100%}
+.tool-grid .tool-card-body{display:flex;flex-direction:column;align-items:flex-start;gap:4px;padding:13px 14px 15px;flex:1}
+.tool-grid .tool-card-body b{font-family:var(--serif);font-size:1.14rem;font-weight:var(--hw);color:var(--hd);line-height:1.2}
+.tool-grid .mu{font-size:.82rem;line-height:1.4;font-weight:400}
+.tool-tag{margin-top:auto;padding-top:6px;font-size:.78rem;font-weight:600;color:var(--ac)}
+
+/* Tasbih: hills in the colour the user picked */
+.tasbih-stage{overflow:hidden;isolation:isolate}
+.tb-hills{position:absolute;left:0;right:0;bottom:0;width:100%;height:46%;z-index:-1}
+.tb-hills path{fill:#000;opacity:.13}
+
+/* Welcome and the win */
+.ob-welcome .sc{text-align:center}
+.ob-welcome .ob-title{margin-top:0;font-size:2.1rem;line-height:1.12}
+.ob-welcome .ob-benefits{position:relative;z-index:3;margin-top:-30px}
+.modal-card.win{padding:0 0 24px;overflow:hidden}
+.win .sc{margin:0}.win .sc-top{padding-top:28px}
+.win-t,.win-b{padding:0 24px}.win-t{margin-top:4px}
+.modal-card.win>button{width:calc(100% - 48px)!important}
+
+/* the sun settles when the light changes */
+@keyframes sunUp{from{transform:translateY(46px)}to{transform:none}}
+#app.enter .sc-sun{animation:sunUp 1.1s var(--ease) both}
+@media (prefers-reduced-motion:reduce){.sc *{animation:none!important}}
+#hdr:empty{margin:0}
+@media (max-width:360px){.sc{margin-inline:-12px}.sc-top{padding-inline:16px}}
+.khatam-in svg{width:1em;height:1em}
+.ob:has(.sc-main){padding-top:0}
+.ob-welcome:has(.sc-main){padding-top:0}

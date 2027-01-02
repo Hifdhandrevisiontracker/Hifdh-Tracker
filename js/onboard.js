@@ -121,10 +121,9 @@ function renderOnboarding(){
   }
   else if(cur==='welcome'){
     h=`<div class="ob-welcome">
-        <div class="ob-bismillah" lang="ar" dir="rtl">${BISMILLAH_TXT}</div>
-        <img class="ob-logo-img" src="icon-192.png" alt="My Companion" width="96" height="96">
+        ${scene(themeIsDark()?'night':'rise',`<div class="ob-bismillah" lang="ar" dir="rtl">${BISMILLAH_TXT}</div>
         <h1 class="ob-title">${esc(t('ob_welcome_title'))}</h1>
-        <div class="mu ob-lead">${esc(t('ob_welcome_sub'))}</div>
+        <div class="mu ob-lead">${esc(t('ob_welcome_sub'))}</div>`,scLand({mood:themeIsDark()?'night':'rise',H:320,pts:[[200,122],[214,140],[266,176],[150,226],[96,286],[70,340]]}),'sc-main')}
         <ul class="ob-benefits">
           <li><span>${gi('cal')}</span>${esc(t('ob_b1'))}</li>
           <li><span>${gi('compass')}</span>${esc(t('ob_b2'))}</li>

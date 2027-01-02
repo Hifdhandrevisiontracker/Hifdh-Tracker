@@ -117,6 +117,7 @@ function rTasbih(s){
   const portion=isAyah?tasbihPortionLabel():'';
   const themes=[['emerald','tb_th_emerald'],['midnight','tb_th_midnight'],['sand','tb_th_sand'],['gold','tb_th_gold'],['ocean','tb_th_ocean']];
   $('app').innerHTML=`<div class="tasbih-stage t-theme-${esc(s.tasbihTheme||'emerald')}">
+    <svg class="tb-hills" viewBox="0 0 400 190" preserveAspectRatio="none" aria-hidden="true"><path d="M0 70C70 20 130 30 200 62S330 80 400 30V190H0Z"/><path d="M0 112C80 70 150 84 230 112S350 116 400 84V190H0Z"/><path d="M0 158C100 112 190 136 270 154S370 148 400 134V190H0Z"/></svg>
     <div class="row">
       <div style="min-width:0">
         <span class="pill" style="background:rgba(255,255,255,.18);color:#fff">${isAyah?gi('book')+' '+esc(t('tb_mode_ayah')):gi('tasbih')+' '+esc(t('tb_mode_dhikr'))}</span>
@@ -477,14 +478,12 @@ function rTools(s){
   const notesCount=loadNotes().length;
   const commCount=(typeof CLOUD_STATE!=='undefined'&&CLOUD_STATE.communityLessons)?CLOUD_STATE.communityLessons.length:0;
   setHdr(`<h1 class="brand">${esc(t('tl_title'))}</h1><div class="tagline">${esc(t('tl_tag'))}</div>`);
-  const gold=['quiz','recite'];
   const card=(tab,ico,title,sub,pill)=>`<button type="button" class="tool-card" onclick="setTab('${tab}')">
-    <div class="tool-card-ico ${gold.includes(tab)?'tone-gold':''}">${ic(ico)}</div>
-    <div class="tool-card-body"><b>${esc(title)}</b><div class="mu">${esc(sub)}</div><div style="margin-top:6px"><span class="pill">${esc(pill)}</span></div></div>
-    <span class="chev" aria-hidden="true">›</span>
+    <span class="tool-pic">${scTool(tab)}</span>
+    <span class="tool-card-body"><b>${esc(title)}</b><span class="mu">${esc(sub)}</span><span class="tool-tag">${esc(pill)}</span></span>
   </button>`;
   const nudges=(typeof CLOUD_STATE!=='undefined'&&CLOUD_STATE.nudges)?CLOUD_STATE.nudges.length:0;
-  $('app').innerHTML='<div class="list-card">'+card('quiz','quiz',t('qz_title'),t('tl_quiz_sub'),qzToolPill())
+  $('app').innerHTML='<div class="tool-grid">'+card('quiz','quiz',t('qz_title'),t('tl_quiz_sub'),qzToolPill())
     +card('coach','coach',t('co_title'),t('co_tool_sub'),coToolPill())
     +card('community','users',t('nav_community'),t('tl_comm_sub'),nudges?t('tl_comm_pill_nudge',{n:nudges}):t('tl_comm_pill'))
     +card('tasbih','tasbih',t('tb_title'),t('tl_tasbih_sub'),t('tb_target',{n:s.tasbihTarget||40}))
