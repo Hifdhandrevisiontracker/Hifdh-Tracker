@@ -97,6 +97,7 @@ function commitUiScale(pct){
 
 const navKey=t=>{
   if(['tasbih','recite','library','quiz','community','coach'].includes(t))return 'tools';
+  if(t==='ascent')return 'journey';
   if(['plan','ai','backup','profile_edit','privacy','about','language','appearance','credits','methods','guide'].includes(t))return 'settings';
   return t;
 };
@@ -116,6 +117,7 @@ function setTab(t){
   const activeKey=navKey(t);
   NAV.forEach(n=>{const e=$('nav-'+n[0]);if(e)e.classList.toggle('active',n[0]===activeKey)});
   render();window.scrollTo(0,0);
+  if(t==='ascent')ascShow();
   const a=$('app');if(a){a.classList.remove('enter');void a.offsetWidth;a.classList.add('enter')}
   bkSync();
 }
@@ -180,14 +182,16 @@ function jumpToTasbih(targetCount){
 }
 
 /* The win: the Khatam star lights up ray by ray. */
-function showCelebration(title,body,big,small){
+/* juz = the juz just completed: shows your new step on the mountain instead of the star */
+function showCelebration(title,body,big,small,juz){
   const s=loadState();
   $('modalRoot').innerHTML=`<div class="modal-bg" onclick="closeModal()">
     <div class="modal-card win" role="dialog" aria-modal="true" aria-label="${esc(title)}" onclick="event.stopPropagation()">
-      ${khatamStar(s,{big:big||gi('check'),small:small||'',label:title,lit:true})}
+      ${juz?ascentWin(juz):scene(scDayMood(),khatamStar(s,{big:big||gi('check'),small:small||'',label:title,lit:true}),scLand({mood:scDayMood(),y0:34,H:120,rows:5,top:'',seed:8,end:'var(--card)'}))}
       <div class="win-t">${esc(title)}</div>
       <div class="win-b">${esc(body)}</div>
       <button style="width:100%" onclick="closeModal()">${esc(t('cel_continue'))}</button>
+      ${juz?`<button class="g" style="width:100%;margin-top:10px" onclick="closeModal();setTab('ascent')">${esc(ascTitle())} ${gi('arrow')}</button>`:''}
     </div>
   </div>`;
 }
@@ -202,7 +206,7 @@ function call(fn,...a){
     const r=api[fn](T(),...a);
     if(r&&r.error){toast(r.error,4000);if(r.refresh)D=null;render();return false}
     if(r)D=r;
-    if(r&&r.celebrate)showCelebration(r.celebrate.title,r.celebrate.body);
+    if(r&&r.celebrate)showCelebration(r.celebrate.title,r.celebrate.body,null,'',r.celebrate.juz);
   }catch(e){toast(e.message||t('err_generic'),4000);return false}
   render();
   return true;
@@ -681,7 +685,10 @@ function qTabTipHtml(){
     <button class="sm" onclick="dismissQTip()">${esc(t('rv_got_it'))}</button></div>`;
 }
 function dismissQTip(){sv('hifdh_tip_qtab',1);const e=$('qTip');if(e)e.remove()}
-function setHdr(h){$('hdr').innerHTML=h}
+/* A title stands in front of a thin strip of hills; screens with their own scene pass nothing */
+function setHdr(h){$('hdr').innerHTML=h?scHead(h):''}
+/* The phone's status bar takes the colour of the sky */
+function skyBar(){const e=document.querySelector('#app .sc-main,#hdr .sc'),mt=$('metaTheme');if(e&&mt&&TAB!=='quran')mt.setAttribute('content',getComputedStyle(e).getPropertyValue('--sc0').trim())}
 function skipIntro(){const s=loadState();s.seenIntro=true;saveState(s);DR=null;D=null;render()}
 
 
@@ -1041,7 +1048,7 @@ async function render(){
   if(TAB!=='quran')rdLeave();
 
   if(TAB==='today'&&isTilawah(s)){rTilawahHome(s)}
-  else if(TAB==='today'){rToday(s,st,day);const tip=qTabTipHtml();if(tip)$('app').insertAdjacentHTML('afterbegin',tip)}
+  else if(TAB==='today'){rToday(s,st,day);const tip=qTabTipHtml();const hero=$('app').querySelector('.hero.now');if(tip&&hero)hero.insertAdjacentHTML('afterend',tip)}
   else if(TAB==='community'){rCommunity(s)}
   else if(TAB==='tools'){rTools(s)}
   else if(TAB==='settings'){rSettings(s)}
@@ -1057,12 +1064,14 @@ async function render(){
   else if(TAB==='language'){rLanguagePage(s)}
   else if(TAB==='appearance'){rAppearancePage(s)}
   else if(TAB==='journey'){rStats(s,st)}
+  else if(TAB==='ascent'){rAscent(s,st)}
   else if(TAB==='quran'){rQuran()}
   else if(TAB==='quiz'){rQuiz()}
   else if(TAB==='coach'){rCoach(s)}
   else if(TAB==='tasbih'){rTasbih(s)}
   else if(TAB==='recite'){await rRecite(s,seq)}
   else if(TAB==='library'){await rLibrary(s,seq)}
+  skyBar();
 }
 
 // Coming back to the app: refresh data, but never throw away a draft (notes and plan drafts are kept).
@@ -1077,7 +1086,7 @@ if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(
 (function(){
   try{
     const want=new URLSearchParams(location.search).get('tab');
-    const ok=['today','journey','quran','quiz','tasbih','library','recite','tools','community','settings','coach','credits','methods','guide'];
+    const ok=['today','journey','ascent','quran','quiz','tasbih','library','recite','tools','community','settings','coach','credits','methods','guide'];
     if(want&&ok.includes(want)&&loadState().onboarded)TAB=want;
   }catch(e){}
 })();

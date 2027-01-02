@@ -3,15 +3,7 @@
    ========================================================================== */
 
 /* ------------------------------ Shared bits ------------------------------ */
-/* Today's progress, drawn along the outline of the star; it fills when everything is done. */
-function heroRing(done,total){
-  const pct=total>0?Math.min(1,done/total):0,d=khatamPath(32,29);
-  return `<div class="ring-wrap${pct>=1?' full':''}" role="img" aria-label="${esc(t('td_ring',{d:done,n:total}))}">
-    <svg class="ring-svg" viewBox="0 0 64 64"><path class="ring-bg" d="${d}"/><path class="ring-fg" pathLength="100" stroke-dasharray="100" stroke-dashoffset="${(100-pct*100).toFixed(1)}"${pct?'':' style="opacity:0"'} d="${d}"/></svg>
-    <span class="ring-txt">${done}/${total}</span>
-  </div>`;
-}
-/* Top of the two home screens: the name, the date, and a greeting */
+/* Top of the two home screens: the name, the date, and a greeting. They stand in the sky of the scene. */
 function homeHeader(s,line){
   let d='';
   try{
@@ -20,9 +12,10 @@ function homeHeader(s,line){
     if(LANG!=='uz')d+=' · '+new Intl.DateTimeFormat(loc+'-u-ca-islamic-umalqura',{day:'numeric',month:'long'}).format(now);
   }catch(e){}
   const name=String(s.name||'').trim();
-  setHdr(`<div class="top-bar"><div class="mark-row" dir="ltr">${brandMark()}<h1>My Companion</h1></div>
+  setHdr('');
+  return `<div class="top-bar"><div class="mark-row" dir="ltr">${brandMark()}<h1>My Companion</h1></div>
     <button class="th-pill" role="switch" aria-checked="${themeIsDark()}" aria-label="${esc(t('th_toggle'))}" onclick="quickTheme()"><span class="${themeIsDark()?'':'on'}" aria-hidden="true">${gi('sun')}</span><span class="${themeIsDark()?'on':''}" aria-hidden="true">${gi('moon')}</span></button></div>
-    <div class="greet"><p class="eyebrow">${esc(d)}</p><h2>${esc(name?t('hi_name',{name}):t('hi'))}</h2>${line?`<p class="mu">${esc(line)}</p>`:''}</div>`);
+    <div class="greet"><p class="eyebrow">${esc(d)}</p><h2>${esc(name?t('hi_name',{name}):t('hi'))}</h2>${line?`<p class="mu">${esc(line)}</p>`:''}</div>`;
 }
 const fig=(fn,val,lbl)=>`<button type="button" onclick="${fn}"><b>${val}</b><span>${esc(lbl)}</span></button>`;
 /* This week: one dot a day. Full = all done, pale = started, dashed = rest day. */
@@ -48,9 +41,28 @@ const mushafPill=p=>`<button type="button" class="pl c0 pl-btn" onclick="event.s
 const softPill=txt=>`<span class="pl soft">${esc(txt)}</span>`;
 
 /* ---------------------------------- Today -------------------------------- */
+/* The Mushaf page a task starts on (a task you typed yourself has none) */
+const taskPage=x=>{const k=x.task;return x.key[0]==='x'?0:Number(Array.isArray(k.pages)&&k.pages.length?k.pages[0]:k.a)||0};
+let TD_PICK=null;                                  // a stop the user tapped: its card is shown under the path
+function pickStop(k){TD_PICK=k;$('app').classList.remove('enter');render()}
+/* Today's tasks as stops on the path. At most four are drawn: the one you are at and its neighbours. */
+function journeyScene(s,tasks,cur,top){
+  const n=tasks.length,done=tasks.filter(x=>x.task.done).length,f=n?done/n:0;
+  const mood=n?scMood(f):(themeIsDark()?'night':'rise');
+  const MAX=4,ci=Math.max(0,tasks.findIndex(x=>!x.task.done)),start=f>=1?Math.max(0,n-MAX):Math.max(0,Math.min(n-MAX,ci-1)),show=tasks.slice(start,start+MAX);
+  const R=scRoute(show.length);
+  let run=0;while(run<show.length&&show[run].task.done)run++;
+  const full=n>0&&f>=1,y0=full?132:100,lift=y0-100;
+  if(lift){R.H+=lift;R.st.forEach(p=>p.y+=lift);R.pts.forEach(p=>p[1]+=lift)}
+  const land=scLand({mood,y0,H:R.H,pts:R.pts,from:run?R.at(run-1):-1,star:full?scStar(s,200,y0-74,40):'',seed:show.length%2?4:3});
+  const stops=show.map((x,i)=>{const d=x.task.done,now=cur&&x.key===cur.key&&!d;
+    return scStop(R.st[i],R.H,{mood,state:d?'done':(now?'now':''),mark:d?'':String(start+i+1),title:x.title,sub:d?t('btn_done'):(i>0&&i===show.length-1&&innerWidth/(Number(s.uiScale)||1)<330?'':(x.short||'')),out:i>0&&i===show.length-1,fn:`pickStop('${x.key}')`,aria:x.title+(d?': '+t('btn_done'):'')})}).join('');
+  return scene(mood,top,land+`<div class="sc-stops">${stops}</div>`,'sc-main');
+}
 function todayTasks(s,day){
   const ord=validOrder(day.ord||s.order);
   const out=[];
+  const pg=a=>{const l=(a||[]).filter(Boolean);return l.length?fmtPageList(l):''};
   if(day.n){
     const nOrd=validOrder(day.n.ord||ord);
     const nPages=Array.isArray(day.n.pages)&&day.n.pages.length?day.n.pages:rangeArr(day.n.a,Math.ceil(day.n.b));
@@ -68,7 +80,7 @@ function todayTasks(s,day){
     // no Mushaf button here: the hero's big button opens this same page
     const amount=s.newPerDay===0.5?t('amt_half'):tn('amt_pages',Number(s.newPerDay)||nPages.length);
     out.push({key:'n',task:day.n,title:t('td_memorize'),
-      sub:`${amount} · ${locLabelPages(nPages)} (${rngUnits(day.n.uA,day.n.uB,day.n.useHalf,nOrd)})`,pills});
+      sub:`${amount} · ${locLabelPages(nPages)} (${rngUnits(day.n.uA,day.n.uB,day.n.useHalf,nOrd)})`,short:pg(nPages),pills});
   }
   if(day.sb){
     const sbOrd=validOrder(day.sb.ord||ord);
@@ -77,21 +89,21 @@ function todayTasks(s,day){
     const isConn=s.method==='tikrar';
     const pills=(isConn?softPill(t('td_pill_rabt'))+softPill(t('td_pill_memory')):(s.method==='simple'?softPill(t('td_pill_6day')):''))+mushafPill(day.sb.a);
     out.push({key:'sb',task:day.sb,title:isConn?t('td_connect'):t('td_recent'),
-      sub:`${sbRng} · ${sbCount===0.5?t('amt_half'):tn('amt_pages',sbCount)}`,pills});
+      sub:`${sbRng} · ${sbCount===0.5?t('amt_half'):tn('amt_pages',sbCount)}`,short:pg(day.sb.pages||rangeArr(day.sb.a,day.sb.b)),pills});
   }
   (day.r||[]).forEach((r,i)=>{
     const rOrd=validOrder(r.ord||ord);
     const rPages=Array.isArray(r.pages)&&r.pages.length?r.pages:rangeArr(r.a,r.b);
     if(r.isCustom){
-      out.push({key:'r'+i,task:r,title:t('task_revision'),sub:`${fmtPageList(rPages)} · ${tn('amt_pages',rPages.length)}`,
+      out.push({key:'r'+i,task:r,short:pg(rPages),title:t('task_revision'),sub:`${fmtPageList(rPages)} · ${tn('amt_pages',rPages.length)}`,
         pills:softPill(r.kind==='weekly'?t('cp_rev_weekly'):t('cp_rev_rotate'))+mushafPill(rPages[0])});
     }else if(r.isTikrar){
-      out.push({key:'r'+i,task:r,title:t('td_old_tour',{n:r.tourNum}),
+      out.push({key:'r'+i,task:r,short:pg(rPages),title:t('td_old_tour',{n:r.tourNum}),
         sub:`${rngUnits(r.uA,r.uB,r.useHalf,rOrd)} · ${t('td_day_of6',{d:r.tourDay})}`,
         pills:softPill(t('td_pill_circuit'))+mushafPill(r.a)});
     }else{
       const isOtt=s.method==='ottoman';
-      out.push({key:'r'+i,task:r,
+      out.push({key:'r'+i,task:r,short:pg(rPages),
         title:isOtt?t('td_ottoman',{c:r.c+1}):t('td_juz_rev',{j:r.j}),
         sub:isOtt?`${t('juz_n',{n:r.j})} · ${chunkName(r.n)} (${pageRunsText(rPages)})`:`${fmtPageList(rPages)} · ${chunkName(r.n)}`,
         pills:softPill(t('td_pill_cycle',{a:r.c+1,b:(s.chunks||[0]).length}))+softPill(t('td_pill_period',{p:r.p}))+mushafPill(rPages[0])});
@@ -106,17 +118,18 @@ function todayTasks(s,day){
 /* Today in Tilawah mode: a calm reading home */
 function rTilawahHome(s){
   const r=rdState(),p=r.page||1,names=rdSurahsOn(p).map(x=>surahName(x-1)).join(' · ');
-  homeHeader(s);
-  const pct=Math.round(p/604*100);
+  const top=homeHeader(s),pct=Math.round(p/604*100);
+  // one traveller on one path: the place shows how far through the Mushaf you are
+  const mood=themeIsDark()?'night':'rise',H=372,pts=[[200,122],[214,140],[262,168],[128,206],[242,254],[150,312],[80,392]],C=scCurve(pts),at=1+(1-p/604)*3,q=C[Math.round(at*14)];
+  const sc=scene(mood,top,scLand({mood,H,pts,from:at})+`<div class="sc-stops">${scStop({x:q[0],y:q[1]-6,r:17},H,{mood,state:'now',mark:gi('book'),title:pct+'%',sub:t('juz_n',{n:juzOf(p)}),right:true,fn:`openReader(${p})`,aria:t('tw_ring',{p:pct})})}</div>`,'sc-main');
   const bms=bmLoad().slice(0,3);
   const tile=(fn,ico,title,sub)=>`<button type="button" class="tl-tile" onclick="${fn}"><span class="tl-ico" aria-hidden="true">${ico}</span><b>${esc(title)}</b><span>${esc(sub)}</span></button>`;
-  $('app').innerHTML=`<section class="hero"><div class="hero-top">
+  $('app').innerHTML=sc+`<section class="hero now"><div class="hero-top">
       <div style="min-width:0">
         <p class="eyebrow">${esc(t('tw_continue'))}</p>
         <div class="hero-title">${esc(names)}</div>
         <div class="hero-sub">${esc(t('juz_n',{n:juzOf(p)}))} · ${esc(t('rd_page_n',{p}))}</div>
       </div>
-      ${heroRing(p,604).replace(/aria-label="[^"]*"/,`aria-label="${esc(t('tw_ring',{p:pct}))}"`).replace(/>\s*\d+\/604\s*</,'>'+pct+'%<')}
     </div>
     <button class="bigbtn" onclick="openReader(${p})">${esc(t('tw_read_now'))} ${gi('arrow')}</button></section>
     <div class="tl-grid">
@@ -136,33 +149,29 @@ function rToday(s,st,day){
   const isFull=totalCount>0&&doneCount===totalCount;
 
   const activePage=day.n?(day.n.pages?day.n.pages[0]:day.n.a):((day.r[0]&&(day.r[0].pages?day.r[0].pages[0]:day.r[0].a))||nextSeqPage(s));
-  const kicker=day.n
-    ?t('td_kicker_new',{range:rngUnits(day.n.uA,day.n.uB,day.n.useHalf,day.n.ord||s.order)})
-    :(s.mode==='revision'?t('td_kicker_rev',{j:completedJuzCount(s)}):t('td_kicker_prog',{p:memCount(s),j:completedJuzCount(s)}));
+  // The card under the path: the stop you tapped, else the next task
+  const open=x=>!x.task.done,cur=day.rest||isFull?null:(tasks.find(x=>x.key===TD_PICK&&open(x))||tasks.find(open)||null);
   // A running streak gets one kind line under the greeting
-  homeHeader(s,!day.rest&&!st.doneToday&&st.streak>0&&totalCount>0?t('td_keep_streak',{n:st.streak,m:st.streak+1}):'');
+  const top=homeHeader(s,!day.rest&&!st.doneToday&&st.streak>0&&totalCount>0?t('td_keep_streak',{n:st.streak,m:st.streak+1}):'');
+  const figs=`<div class="figs">${fig("setTab('ascent')",`<bdi dir="ltr">${completedJuzCount(s)} / 30</bdi>`,t('st_juz'))}${fig("setTab('journey')",pstCount(s,1,TOTAL).w,t('fg_weak'))}${fig("setTab('journey')",gi('flame')+st.streak,t('st_streak'))}</div>`;
+  const openBtn=p=>`<button class="bigbtn" onclick="openReader(${Math.min(604,Math.max(1,Number(p)||1))})">${esc(t('td_mushaf'))} ${gi('arrow')}</button>`;
+  let h=journeyScene(s,day.rest?[]:tasks,cur,top);
+  if(cur){
+    const p=taskPage(cur),tick=`tickTask('${cur.key}')`;
+    h+=`<section class="hero now"><div class="hero-title">${esc(cur.title)}</div><div class="hero-sub">${esc(cur.sub||t('td_ring',{d:doneCount,n:totalCount}))}</div>
+      <div class="now-act">${p?openBtn(p)+`<button type="button" class="now-tick" aria-label="${esc(cur.title+': '+t('btn_done'))}" onclick="${tick}">${gi('check')}</button>`:`<button class="bigbtn" onclick="${tick}">${gi('check')} ${esc(t('btn_done'))}</button>`}</div>${figs}</section>`;
+  }else if(isFull){
+    const nj=juzOf(nextSeqPage(s)),c=pstCount(s,JUZ_START[nj],juzEnd(nj)),left=c.n-c.g-c.w,all=memCount(s)>=TOTAL;
+    h+=`<section class="hero now"><div class="hero-title">${esc(t('win_t'))}</div><div class="hero-sub">${esc(all?t('st_say_all'):t('st_say_next',{j:nj,p:Math.max(1,left)}))}</div>
+      ${all?'':`<div class="juz-bar" aria-hidden="true">${Array.from({length:c.n},(_,i)=>`<i class="${i<c.g+c.w?'on':''}"></i>`).join('')}</div>`}<button class="g bigbtn" onclick="setTab('ascent')">${esc(ascTitle())} ${gi('arrow')}</button>${figs}</section>`;
+  }else h+=`<section class="hero now"><div class="hero-title">${esc(day.rest?t('rest_title'):t('surah_one',{name:surahOf(activePage)}))}</div><div class="hero-sub">${esc(day.rest?(day.manualRest?t('td_rest_body_manual'):t('rest_body')):t('juz_n',{n:juzOf(activePage)}))}</div>
+      <div class="now-act">${openBtn(activePage)}</div>${day.manualRest?`<button class="g" style="width:100%;margin-top:10px" onclick="call('setRestToday',false)">${esc(t('td_rest_undo'))}</button>`:''}${figs}</section>`;
 
-  let h=`<section class="hero"><div class="hero-top">
-      <div style="min-width:0">
-        <p class="eyebrow">${esc(kicker)}</p>
-        <div class="hero-title">${esc(t('surah_one',{name:surahOf(activePage)}))}</div>
-        <div class="hero-sub">${esc(t('juz_n',{n:juzOf(activePage)}))} · ${esc(t('hizb_n',{n:hzLast(activePage)}))}</div>
-      </div>
-      ${day.rest?`<div class="ring-wrap rest-ring">${gi('leaf')}</div>`:heroRing(doneCount,totalCount)}
-    </div>
-    <button class="bigbtn" onclick="openReader(${Math.min(604,Math.max(1,Number(activePage)||1))})">${esc(t('td_mushaf'))} ${gi('arrow')}</button>
-    <div class="figs">${fig("setTab('journey')",`<bdi dir="ltr">${completedJuzCount(s)} / 30</bdi>`,t('st_juz'))}${fig("setTab('journey')",pstCount(s,1,TOTAL).w,t('fg_weak'))}${fig("setTab('journey')",gi('flame')+st.streak,t('st_streak'))}</div>
-  </section>`;
-
-  h+=`<div class="row sec-row"><div class="sec-lbl" style="margin:0">${esc(t('td_plan'))}</div>
+  h+=`<div class="row sec-row"><div class="sec-lbl" style="margin:0">${day.rest?'':esc(t('td_plan'))}</div>
     <button class="g sm" onclick="openTodayEditor()">${gi('edit')} ${esc(t('td_edit'))}</button></div>`;
   h+=tipCard('today',[t('tip_today'),t('tip_terms')]);
 
-  if(day.rest){
-    h+=`<div class="card rest-card"><div class="rest-ico">${gi('leaf')}</div><b>${esc(t('rest_title'))}</b>
-      <div class="mu">${esc(day.manualRest?t('td_rest_body_manual'):t('rest_body'))}</div>
-      ${day.manualRest?`<button class="g sm" style="margin-top:12px" onclick="call('setRestToday',false)">${esc(t('td_rest_undo'))}</button>`:''}
-    </div>`;
+  if(day.rest){                                      // the card under the path already says it
   }else if(!tasks.length){
     h+=`<div class="card empty-card"><div class="rest-ico">${gi('clip')}</div><div class="mu" style="margin-bottom:12px">${esc(t('td_empty'))}</div>
       <button class="sm" onclick="setTab('plan')">${esc(t('td_open_plan'))}</button></div>`;
@@ -202,6 +211,7 @@ function rToday(s,st,day){
 
 /* Ticking with a little feedback */
 function tickTask(key){
+  TD_PICK=null;
   const wasDone=(()=>{try{const d=D.day,k=String(key);const tk=k==='n'?d.n:(k==='sb'?d.sb:(k[0]==='x'?d.x[+k.slice(1)]:d.r[+k.slice(1)]));return tk&&tk.done}catch(e){return false}})();
   if(call('tick',key)){
     if(navigator.vibrate)navigator.vibrate(wasDone?8:18);
@@ -301,50 +311,25 @@ function strengthCard(s){
 
 /* ---------------------------------- Stats -------------------------------- */
 function rStats(s,st){
-  setHdr(`<h1 class="brand">${esc(t('st_title'))}</h1><div class="tagline">${esc(t('st_tag'))}</div>`);
+  setHdr('');
   const mem=memCount(s), pct=Math.round(mem/TOTAL*100), juzDone=completedJuzCount(s);
   // What the number means, in one plain sentence
   const all=pstCount(s,1,TOTAL),nj=juzOf(nextSeqPage(s)),nc=pstCount(s,JUZ_START[nj],juzEnd(nj));
   const say=!mem?t('st_say_none'):mem>=TOTAL&&!all.w?t('st_say_all'):all.w?t('st_say_weak',{n:all.w}):t('st_say_next',{j:nj,p:Math.max(1,nc.n-nc.g-nc.w)});
-  const tiles=`<section class="hero st-hero">
+  const mood=scDayMood();
+  const tiles=scene(mood,`<h1 class="brand">${esc(t('st_title'))}</h1><div class="tagline">${esc(t('st_tag'))}</div>
     ${khatamStar(s,{big:String(mem),small:t('st_hero_lbl'),label:t('st_memorized',{n:mem})+' · '+t('st_juz')+': '+juzDone+'/30'})}
-    <p class="st-say">${esc(say)}</p>
+    <p class="st-say">${esc(say)}</p>`,scLand({mood,y0:34,H:150,rows:5,top:'',seed:8}),'sc-main sc-stats')
+  +`<section class="hero now st-hero">
+    <dl class="st-facts"><div><dt>${esc(t('st_juz'))}</dt><dd><bdi dir="ltr">${juzDone}/30</bdi></dd></div><div><dt>${esc(t('st_streak'))}</dt><dd>${esc(tn('td_streak',st.streak))}</dd></div><div><dt>${esc(t('st_best'))}</dt><dd>${esc(tn('td_streak',st.best||0))}</dd></div></dl>
     <div class="legend"><span><i class="lg-strong"></i>${esc(t('st_strong'))} ${all.g}</span><span><i class="lg-weak"></i>${esc(t('st_weak'))} ${all.w}</span><span><i class="lg-none"></i>${esc(t('st_notyet'))} ${TOTAL-mem}</span></div>
-    <dl class="st-facts"><div><dt>${esc(t('st_juz'))}</dt><dd>${juzDone}/30</dd></div><div><dt>${esc(t('st_streak'))}</dt><dd>${esc(tn('td_streak',st.streak))}</dd></div><div><dt>${esc(t('st_best'))}</dt><dd>${esc(tn('td_streak',st.best||0))}</dd></div></dl>
   </section>`;
 
-  // Ascension path
-  const activeJuz=juzOf(nextSeqPage(s));
-  const pathJuz=[];
-  if(validOrder(s.order)==='fwd'){for(let j=30;j>=1;j--)pathJuz.push(j)}else{for(let j=1;j<=30;j++)pathJuz.push(j)}
-  let pathHtml=`<div class="summit-crown"><div class="summit-badge">${gi('star')}</div>
-    <div style="font-weight:600;font-size:.98rem">${esc(t('st_summit'))}</div>
-    <div class="mu">${LANG==='ar'?'«اقرأ وارتقِ ورتّل كما كنت ترتّل في الدنيا، فإنّ منزلتك عند آخر آية تقرؤها»':esc(t('st_summit_quote'))}</div></div><div class="path-container">`;
-  pathJuz.forEach((j,idx)=>{
-    const fill=Math.round(st.juz[j-1]*100), isClimbed=fill===100;
-    const isCurrent=(j===activeJuz&&!isClimbed)||(idx===0&&s.frontier>=TOTAL);
-    pathHtml+=`<div class="path-node ${isCurrent?'current':(isClimbed?'climbed':'')}">
-      <div class="node-bubble">${isClimbed?'✓':j}</div>
-      <div class="node-info"><div class="row"><b>${esc(t('juz_n',{n:j}))} · ${esc(t('st_step',{n:30-idx}))}</b>
-        ${isCurrent?`<span class="pill">${esc(t('st_current',{p:fill}))}</span>`:`<span class="mu">${fill}%</span>`}</div>
-        <div class="mu">${esc(juzSurahRange(j))}</div></div>
-    </div>`;
-  });
-  pathHtml+='</div>';
-
   const lg=(c,k)=>`<span><i class="s s${c}"></i>${esc(t(k))}</span>`;
-  $('app').innerHTML=tipCard('stats',[t('tip_stats')])+tiles+strengthCard(s)+`
+  $('app').innerHTML=tiles+ascentCard(s,juzDone,pct)+tipCard('stats',[t('tip_stats')])+strengthCard(s)+`
     <div class="card">
       <div class="row"><h2 style="margin:0">${esc(t('st_28'))}</h2><span class="pill">${esc(t('st_active_n',{n:st.active30||0}))}</span></div>
       <div class="strip">${st.strip.map(x=>`<div class="s s${x.s}" title="${esc(fmt(x.d))}"></div>`).join('')}</div>
       <div class="legend strip-legend">${lg(2,'st_lg_done')}${lg(1,'st_lg_started')}${lg(3,'rest_title')}${lg(0,'st_lg_missed')}</div>
-    </div>
-    <details class="card">
-      <summary>${esc(t('st_path',{d:juzDone,p:pct}))}</summary>
-      <div class="row mu" style="margin-top:10px">
-        <span>${esc(t('st_memorized',{n:mem}))}</span>
-        <span>${st.eta?esc(t('st_eta',{date:fmt(st.eta)})):esc(t('st_all'))}</span>
-      </div>
-      <div class="winding-map">${pathHtml}</div>
-    </details>`;
+    </div>`;
 }

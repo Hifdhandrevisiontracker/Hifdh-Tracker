@@ -41,9 +41,7 @@ function rSettings(s){
   const lookNow=[t(s.theme==='dark'?'set_theme_dark':(s.theme==='light'?(s.paper==='white'?'set_theme_white':'set_theme_ivory'):'set_theme_auto')),t('sz_'+uiSizeKey(s.uiScale))].join(' · ');
   const syncLabel=u?(CLOUD_STATE.status==='synced'?t('pr_synced',{time:CLOUD_STATE.lastSync}):(CLOUD_STATE.status==='syncing'?t('pr_syncing'):(CLOUD_STATE.status==='error'?t('pr_sync_error'):t('pr_connected')))):t('pr_offline');
 
-  setHdr(`<div class="top-bar"><div class="mark-row"><h1>${esc(t('nav_profile'))}</h1></div></div>`);
-
-  $('app').innerHTML=`
+  setHdr(`<h1 class="sr-only">${esc(t('nav_profile'))}</h1>
     <section class="me">
       <div class="avatar avatar-lg">${safeImageData(s.avatar)?`<img src="${safeImageData(s.avatar)}" alt="">`:esc(initials(s.name||(u?u.email:'M')))}</div>
       <div style="flex:1;min-width:0">
@@ -52,8 +50,9 @@ function rSettings(s){
         <div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:6px"><span class="pill">${esc(syncLabel)}</span>${adminHere?`<span class="pill tone-gold">${esc(t('pr_admin'))}</span>`:''}</div>
       </div>
       <button class="g me-edit" aria-label="${esc(t('pr_edit'))}" onclick="setTab('profile_edit')">${ic('edit').replace('<svg','<svg class="gi"')}</button>
-    </section>
+    </section>`);
 
+  $('app').innerHTML=`
     ${!u&&typeof accountCardHtml==='function'?accountCardHtml():''}
 
     <div class="sec">${esc(t('pr_sec_plan'))}</div>
